@@ -94,17 +94,6 @@
                     android:textColor="?attr/mutedTextColor"
                     android:textSize="12sp" />
 
-                <TextView
-                    android:id="@+id/about_engine"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:lineSpacingExtra="2dp"
-                    android:text="@string/about_offline_engine"
-                    android:textColor="?attr/dialogTextColor"
-                    android:textSize="12sp" />
-
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -121,6 +110,23 @@
                     android:textColor="?attr/dialogTextColor"
                     android:textColorLink="?attr/colorAccent"
                     android:textSize="13sp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:background="?attr/outlineColor" />
+
+                <TextView
+                    android:id="@+id/about_engine"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/about_offline_engine"
+                    android:textColor="?attr/mutedTextColor"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout

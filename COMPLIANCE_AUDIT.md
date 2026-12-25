@@ -132,7 +132,7 @@
 - 依赖解析：`releaseRuntimeClasspath` 114 个坐标、`debugUnitTestRuntimeClasspath` 149 个坐标、`debugAndroidTestRuntimeClasspath` 21 个坐标；逐个 POM 许可证核对完成（Guava 等未声明项按上游确认）。
 - 五语本地化字符串键集合一致（各 757 项；基础资源另含 3 项 `translatable=false` 的开源模块许可清单，共 760 项）。
 - 定向单测：`AboutPageUiTest`、`PaperThemeUiTest` → `BUILD SUCCESSFUL`（覆盖五语、窄屏、深浅主题、滚动、链接与返回交互）。
-- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；APK 522,415,049 bytes（SHA-256 `6B6E194410083B04316712EE2E9DDC00BD2591A7A396FE4307A07BCB8D0F40C3`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
+- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；APK 522,415,049 bytes（SHA-256 `07DC6CD178D0A786C10C87A601E4501F1FD6FC592C258CD2F4BE53CFC4B807FA`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
 - 本次新增「关于与鸣谢」页并同步文档与五语资源，未改依赖；全量 `testDebugUnitTest` 存在与本次改动无关的既有失败（AtomicFileWrite IO、翻译流程等），未在本次处理。
 
 ## 四、发布前检查清单
