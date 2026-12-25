@@ -28,8 +28,8 @@ android {
         applicationId = "com.longmaomanga.manga"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0-offline"
+        versionCode = 2
+        versionName = "0.1.1-offline"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
