@@ -103,7 +103,6 @@ class FloatingOverlayModeTest {
             singleTapAction = FloatingBallGestureAction.START_TRANSLATE,
             doubleTapAction = FloatingBallGestureAction.NONE,
             longPressAction = FloatingBallGestureAction.OPEN_MENU,
-            tripleTapAction = FloatingBallGestureAction.NONE,
             overlayMode = FloatingOverlayMode.OPAQUE_BLOCKING
         )
         assertEquals(FloatingOverlayMode.TRANSLUCENT_PASSTHROUGH, imported.effectiveOverlayMode())
@@ -123,8 +122,7 @@ class FloatingOverlayModeTest {
             actions = {
                 FloatingTapActions(
                     single = FloatingBallGestureAction.START_TRANSLATE,
-                    double = FloatingBallGestureAction.CLEAR_SCREEN,
-                    triple = FloatingBallGestureAction.OPEN_MENU,
+                    double = FloatingBallGestureAction.TOGGLE_DISPLAY,
                     longPress = FloatingBallGestureAction.SWIPE_TRANSLATE
                 )
             },
@@ -160,19 +158,25 @@ class FloatingOverlayModeTest {
         h.idle(100)
         h.tap()
         h.idle(600)
-        assertEquals(listOf(FloatingBallGestureAction.CLEAR_SCREEN), h.fired)
+        assertEquals(listOf(FloatingBallGestureAction.TOGGLE_DISPLAY), h.fired)
     }
 
-    @Test fun tripleTapFiresImmediately() {
+    @Test fun thirdTapStartsNewTapWithoutTripleAction() {
         val h = DetectorHarness()
         h.tap()
         h.idle(50)
         h.tap()
+        assertEquals(listOf(FloatingBallGestureAction.TOGGLE_DISPLAY), h.fired)
         h.idle(50)
         h.tap()
-        assertEquals(listOf(FloatingBallGestureAction.OPEN_MENU), h.fired)
         h.idle(600)
-        assertEquals(1, h.fired.size)
+        assertEquals(
+            listOf(
+                FloatingBallGestureAction.TOGGLE_DISPLAY,
+                FloatingBallGestureAction.START_TRANSLATE
+            ),
+            h.fired
+        )
     }
 
     @Test fun longPressFiresOnceAndSuppressesTap() {

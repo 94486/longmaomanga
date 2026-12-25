@@ -179,13 +179,12 @@ data class FloatingTranslateApiSettings(
     val singleTapAction: FloatingBallGestureAction,
     val doubleTapAction: FloatingBallGestureAction,
     val longPressAction: FloatingBallGestureAction,
-    val tripleTapAction: FloatingBallGestureAction,
     val detectionTopInsetPercent: Int = 0,
     val detectionBottomInsetPercent: Int = 0,
     val overlayMode: FloatingOverlayMode = SettingsStore.DEFAULT_FLOATING_OVERLAY_MODE
 ) {
     val gestureActions: List<FloatingBallGestureAction>
-        get() = listOf(singleTapAction, doubleTapAction, longPressAction, tripleTapAction)
+        get() = listOf(singleTapAction, doubleTapAction, longPressAction)
 
     /** Imported settings without a clear-screen gesture must not freeze the screen. */
     fun effectiveOverlayMode(): FloatingOverlayMode {
@@ -602,9 +601,8 @@ class SettingsStore(context: Context, private val offlineOnly: Boolean = false) 
         internal const val KEY_FLOATING_SINGLE_TAP_ACTION = "floating_single_tap_action"
         internal const val KEY_FLOATING_DOUBLE_TAP_ACTION = "floating_double_tap_action"
         internal const val KEY_FLOATING_LONG_PRESS_ACTION = "floating_long_press_action"
-        internal const val KEY_FLOATING_TRIPLE_TAP_ACTION = "floating_triple_tap_action"
-        internal const val KEY_FLOATING_TRIPLE_TAP_RETRANSLATE_MIGRATED =
-            "floating_triple_tap_retranslate_migrated"
+        internal const val KEY_FLOATING_GESTURE_ACTIONS_MIGRATED =
+            "floating_gesture_actions_v2_migrated"
         internal const val KEY_FLOATING_OVERLAY_MODE = "floating_overlay_mode"
         internal const val KEY_FLOATING_ONLY_RECOGNIZE_BUBBLES = "floating_only_recognize_bubbles"
         internal const val KEY_FLOATING_DETECTION_TOP_INSET_PERCENT =
@@ -713,9 +711,8 @@ class SettingsStore(context: Context, private val offlineOnly: Boolean = false) 
         internal const val MIN_FLOATING_AI_API_CONCURRENCY = 1
         internal const val MAX_FLOATING_AI_API_CONCURRENCY = 50
         internal val DEFAULT_FLOATING_SINGLE_TAP_ACTION = FloatingBallGestureAction.START_TRANSLATE
-        internal val DEFAULT_FLOATING_DOUBLE_TAP_ACTION = FloatingBallGestureAction.CLEAR_SCREEN
+        internal val DEFAULT_FLOATING_DOUBLE_TAP_ACTION = FloatingBallGestureAction.TOGGLE_DISPLAY
         internal val DEFAULT_FLOATING_LONG_PRESS_ACTION = FloatingBallGestureAction.OPEN_MENU
-        internal val DEFAULT_FLOATING_TRIPLE_TAP_ACTION = FloatingBallGestureAction.RETRANSLATE
         internal val DEFAULT_FLOATING_OVERLAY_MODE = FloatingOverlayMode.TRANSLUCENT_PASSTHROUGH
         internal const val DEFAULT_FLOATING_API_TIMEOUT_SECONDS = 300
         const val MIN_FLOATING_API_TIMEOUT_SECONDS = 30

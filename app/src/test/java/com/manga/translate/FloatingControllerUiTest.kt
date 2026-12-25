@@ -218,7 +218,7 @@ class FloatingControllerUiTest {
             assertTrue(sessionLabels.contains(service.getString(R.string.floating_action_clear)))
             assertTrue(sessionLabels.contains(service.getString(R.string.floating_menu_session_hint)))
 
-            invokeGesture(service, FloatingBallGestureAction.START_TRANSLATE, menu)
+            invokeGesture(service, FloatingBallGestureAction.TOGGLE_DISPLAY, menu)
             shadowOf(Looper.getMainLooper()).idle()
             assertFalse(settings.loadFloatingTranslationVisible())
             assertEquals(FloatingBallView.SessionDisplay.ORIGINAL, ball.sessionDisplay)
@@ -228,7 +228,7 @@ class FloatingControllerUiTest {
             val originalLabels = descendantTextViews(menu).map { it.text.toString() }
             assertTrue(originalLabels.contains(service.getString(R.string.floating_action_show_translation)))
 
-            invokeGesture(service, FloatingBallGestureAction.START_TRANSLATE, menu)
+            invokeGesture(service, FloatingBallGestureAction.TOGGLE_DISPLAY, menu)
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue(settings.loadFloatingTranslationVisible())
             assertEquals(FloatingBallView.SessionDisplay.TRANSLATION, ball.sessionDisplay)
@@ -245,6 +245,11 @@ class FloatingControllerUiTest {
             val idleLabels = descendantTextViews(menu).map { it.text.toString() }
             assertTrue(idleLabels.contains(service.getString(R.string.overlay_translate_screen_button)))
             assertTrue(idleLabels.contains(service.getString(R.string.floating_menu_idle_hint)))
+
+            invokeGesture(service, FloatingBallGestureAction.TOGGLE_DISPLAY, menu)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(field<TextView>(service, "progressStatusView").text.toString()
+                .contains(service.getString(R.string.floating_toggle_unavailable_feedback)))
 
             FloatingBallOverlayService::class.java.getDeclaredMethod(
                 "setMenuVisibility", View::class.java, Boolean::class.javaPrimitiveType
@@ -341,6 +346,50 @@ class FloatingControllerUiTest {
             assertTrue(labels.any {
                 it.text.toString() == service.getString(R.string.overlay_retranslate_screen_button)
             })
+        } finally {
+            controller.destroy()
+        }
+    }
+
+    @Test fun singleTapRetranslatesEvenWhenSessionExists() {
+        val controller = Robolectric.buildService(FloatingBallOverlayService::class.java).create()
+        val service = controller.get()
+        try {
+            invoke(service, "showControllerOverlay")
+            invoke(service, "showDetectionOverlay")
+            shadowOf(Looper.getMainLooper()).idle()
+            val settings = SettingsStore(service)
+            settings.saveFloatingTranslationVisible(true)
+            val menu = field<ViewGroup>(service, "controllerMenuPanel")
+            val ball = field<FloatingBallView>(service, "controllerBallView")
+            setSession(
+                service,
+                TranslationResult(
+                    imageName = "",
+                    width = 100,
+                    height = 100,
+                    bubbles = listOf(
+                        BubbleTranslation(
+                            id = 1,
+                            rect = RectF(10f, 10f, 90f, 60f),
+                            originalText = "こんにちは",
+                            translatedText = "你好",
+                            source = BubbleSource.BUBBLE_DETECTOR
+                        )
+                    )
+                )
+            )
+            invoke(service, "syncOverlaySession")
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(FloatingBallView.SessionDisplay.TRANSLATION, ball.sessionDisplay)
+
+            invokeGesture(service, FloatingBallGestureAction.START_TRANSLATE, menu)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(settings.loadFloatingTranslationVisible())
+            assertEquals(FloatingBallView.SessionDisplay.TRANSLATION, ball.sessionDisplay)
+            assertEquals(FloatingBallView.State.ERROR, ball.state)
+            assertTrue(field<TextView>(service, "progressStatusView").text.toString()
+                .contains(service.getString(R.string.floating_capture_not_ready)))
         } finally {
             controller.destroy()
         }

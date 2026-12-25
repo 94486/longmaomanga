@@ -168,30 +168,30 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun `floating triple tap defaults to retranslate and migrates legacy none once`() {
+    fun `floating gestures default to translate and toggle and migrate legacy double tap once`() {
         val fresh = SettingsStore(context)
-        assertEquals(
-            FloatingBallGestureAction.RETRANSLATE,
-            fresh.loadFloatingTranslateApiSettings().tripleTapAction
-        )
+        val freshSettings = fresh.loadFloatingTranslateApiSettings()
+        assertEquals(FloatingBallGestureAction.START_TRANSLATE, freshSettings.singleTapAction)
+        assertEquals(FloatingBallGestureAction.TOGGLE_DISPLAY, freshSettings.doubleTapAction)
+        assertEquals(FloatingBallGestureAction.OPEN_MENU, freshSettings.longPressAction)
+
         val prefs = context.getSharedPreferences("manga_translate_settings", Context.MODE_PRIVATE)
         prefs.edit()
-            .putString("floating_triple_tap_action", "none")
-            .remove("floating_triple_tap_retranslate_migrated")
+            .putString("floating_single_tap_action", "retranslate")
+            .putString("floating_double_tap_action", "clear_screen")
+            .remove("floating_gesture_actions_v2_migrated")
             .commit()
         val legacy = SettingsStore(context)
-        assertEquals(
-            FloatingBallGestureAction.RETRANSLATE,
-            legacy.loadFloatingTranslateApiSettings().tripleTapAction
-        )
+        val migrated = legacy.loadFloatingTranslateApiSettings()
+        assertEquals(FloatingBallGestureAction.START_TRANSLATE, migrated.singleTapAction)
+        assertEquals(FloatingBallGestureAction.TOGGLE_DISPLAY, migrated.doubleTapAction)
+
         legacy.saveFloatingTranslateApiSettings(
-            legacy.loadFloatingTranslateApiSettings().copy(
-                tripleTapAction = FloatingBallGestureAction.NONE
-            )
+            migrated.copy(doubleTapAction = FloatingBallGestureAction.CLEAR_SCREEN)
         )
         assertEquals(
-            FloatingBallGestureAction.NONE,
-            SettingsStore(context).loadFloatingTranslateApiSettings().tripleTapAction
+            FloatingBallGestureAction.CLEAR_SCREEN,
+            SettingsStore(context).loadFloatingTranslateApiSettings().doubleTapAction
         )
     }
 

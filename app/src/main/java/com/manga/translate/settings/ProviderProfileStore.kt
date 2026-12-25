@@ -320,10 +320,6 @@ internal class ProviderProfileStore(
                         profile.floatingTranslateSettings.longPressAction.prefValue
                     )
                     .put(
-                        "tripleTapAction",
-                        profile.floatingTranslateSettings.tripleTapAction.prefValue
-                    )
-                    .put(
                         "overlayMode",
                         profile.floatingTranslateSettings.overlayMode.prefValue
                     )
@@ -495,10 +491,6 @@ internal class ProviderProfileStore(
                 longPressAction = FloatingBallGestureAction.fromPref(
                     floatingJson.optStringOrNull("longPressAction"),
                     SettingsStore.DEFAULT_FLOATING_LONG_PRESS_ACTION
-                ),
-                tripleTapAction = FloatingBallGestureAction.fromPref(
-                    floatingJson.optStringOrNull("tripleTapAction"),
-                    SettingsStore.DEFAULT_FLOATING_TRIPLE_TAP_ACTION
                 ),
                 overlayMode = FloatingOverlayMode.fromPref(
                     floatingJson.optStringOrNull("overlayMode"),

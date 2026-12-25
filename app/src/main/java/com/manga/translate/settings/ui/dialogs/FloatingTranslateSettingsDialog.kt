@@ -55,10 +55,6 @@ internal class FloatingTranslateSettingsDialog(
             dialogBinding.floatingLongPressActionInput,
             currentSettings.longPressAction
         )
-        setupFloatingGestureActionDropdown(
-            dialogBinding.floatingTripleTapActionInput,
-            currentSettings.tripleTapAction
-        )
         setupOverlayModeSection(dialogBinding, currentSettings.overlayMode)
         dialogBinding.floatingVlTranslateConcurrencyInput.setText(
             fragment.formatNumber(currentSettings.ocrConcurrencyLimit)
@@ -99,10 +95,6 @@ internal class FloatingTranslateSettingsDialog(
                 longPressAction = parseFloatingGestureAction(
                     dialogBinding.floatingLongPressActionInput,
                     currentSettings.longPressAction
-                ),
-                tripleTapAction = parseFloatingGestureAction(
-                    dialogBinding.floatingTripleTapActionInput,
-                    currentSettings.tripleTapAction
                 ),
                 detectionTopInsetPercent = detectionTopInsetPercent,
                 detectionBottomInsetPercent = detectionBottomInsetPercent,

@@ -137,7 +137,6 @@ class FloatingBallOverlayService : Service() {
                 FloatingTapActions(
                     single = settings.singleTapAction,
                     double = settings.doubleTapAction,
-                    triple = settings.tripleTapAction,
                     longPress = settings.longPressAction
                 )
             },
@@ -1791,14 +1790,27 @@ class FloatingBallOverlayService : Service() {
                     editConfirmCoordinator.isEditing -> {
                         showProgressStatus(R.string.floating_edit_mode_active_hint, autoHide = true)
                     }
-                    hasDisplayableSession() -> toggleTranslationDisplay()
                     else -> runTextDetection()
                 }
             }
 
-            FloatingBallGestureAction.RETRANSLATE -> {
+            FloatingBallGestureAction.TOGGLE_DISPLAY -> {
                 setMenuVisibility(menuPanel, false)
-                if (isTranslationBusy()) cancelActiveTranslation() else runTextDetection()
+                when {
+                    editConfirmCoordinator.isEditing -> {
+                        showProgressStatus(R.string.floating_edit_mode_active_hint, autoHide = true)
+                    }
+                    hasDisplayableSession() -> toggleTranslationDisplay()
+                    isTranslationBusy() -> {
+                        showProgressStatus(R.string.floating_menu_busy_hint, autoHide = true)
+                    }
+                    else -> {
+                        showProgressStatus(
+                            R.string.floating_toggle_unavailable_feedback,
+                            autoHide = true
+                        )
+                    }
+                }
             }
 
             FloatingBallGestureAction.OPEN_MENU -> {
@@ -2349,11 +2361,8 @@ class FloatingBallOverlayService : Service() {
             if (isPointerDown) {
                 return@Runnable
             }
-            val gestureSettings = settingsStore.loadFloatingTranslateApiSettings()
-            when (tapCount.coerceAtMost(3)) {
-                1 -> target.performClick()
-                2 -> performFloatingBallGestureAction(gestureSettings.doubleTapAction, menuPanel)
-                3 -> performFloatingBallGestureAction(gestureSettings.tripleTapAction, menuPanel)
+            if (tapCount == 1) {
+                target.performClick()
             }
             tapCount = 0
         }
@@ -2445,11 +2454,11 @@ class FloatingBallOverlayService : Service() {
                         longPressTriggered = false
                         return@setOnTouchListener true
                     }
-                    tapCount = (tapCount + 1).coerceAtMost(3)
+                    tapCount = (tapCount + 1).coerceAtMost(2)
                     mainHandler.removeCallbacks(commitTapRunnable)
-                    if (tapCount >= 3) {
+                    if (tapCount >= 2) {
                         performFloatingBallGestureAction(
-                            settingsStore.loadFloatingTranslateApiSettings().tripleTapAction,
+                            settingsStore.loadFloatingTranslateApiSettings().doubleTapAction,
                             menuPanel
                         )
                         tapCount = 0

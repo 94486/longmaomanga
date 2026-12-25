@@ -8,13 +8,12 @@ import kotlin.math.abs
 internal data class FloatingTapActions(
     val single: FloatingBallGestureAction,
     val double: FloatingBallGestureAction,
-    val triple: FloatingBallGestureAction,
     val longPress: FloatingBallGestureAction
 )
 
 /**
- * Resolves single, double, triple and long press on the touch-capturing overlay with the same
- * timing rules as the floating ball, and reports the action configured for the recognized gesture.
+ * Resolves single, double and long press on the touch-capturing overlay with the same timing
+ * rules as the floating ball, and reports the action configured for the recognized gesture.
  */
 internal class FloatingScreenTapDetector(
     private val handler: Handler,
@@ -86,11 +85,11 @@ internal class FloatingScreenTapDetector(
                     longPressTriggered = false
                     return true
                 }
-                tapCount = (tapCount + 1).coerceAtMost(3)
+                tapCount = (tapCount + 1).coerceAtMost(2)
                 handler.removeCallbacks(commitTapRunnable)
-                if (tapCount >= 3) {
+                if (tapCount >= 2) {
                     tapCount = 0
-                    onAction(actions().triple)
+                    onAction(actions().double)
                 } else {
                     handler.postDelayed(commitTapRunnable, doubleTapTimeoutMs)
                 }
