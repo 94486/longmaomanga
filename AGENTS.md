@@ -1,6 +1,6 @@
 # 龙猫漫画（LongMaoManga）AI Agent 指南
 
-> 本项目 fork 自 [jedzqer/manga-translator-android](https://github.com/jedzqer/manga-translator-android)（Manga Translator，AGPL-3.0），保留原项目版权与许可声明于 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`。离线分支已移除在线 AI 翻译、在线 OCR、VL 直译及其配置入口，翻译统一走本地 VoxNexus-MT-0.6B；应用内菜单与「关于软件」不展示原项目链接、声明或在线服务说明。
+> 本项目 fork 自 [jedzqer/manga-translator-android](https://github.com/jedzqer/manga-translator-android)（Manga Translator，AGPL-3.0），保留原项目版权与许可声明于 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`。离线分支已移除在线 AI 翻译、在线 OCR、VL 直译及其配置入口，翻译统一走本地 VoxNexus-MT-0.6B；应用内菜单与「关于与鸣谢」页不展示原项目链接、声明或在线服务说明。
 
 ## 文档导航
 
@@ -71,8 +71,8 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 
 ### 离线产品与声明边界
 
-- 应用内界面、菜单、关于弹窗与错误提示不得出现原项目名称/链接/声明，也不得引导用户前往已移除的「AI 配置」「API 设置」「OCR 设置」等入口；离线引擎不可用时提示检查完整应用或重启。
-- 原项目归属、修改说明与完整第三方许可文档保留在 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md`，不得从仓库文档中删除；应用内「关于软件」只做许可要求的最简展示：应用版本、离线引擎名称与 “Powered by VoxNexus”，不展示原项目链接/声明或第三方许可全文，也不得把完整许可文本、许可说明页或无关声明塞进应用界面或 APK 资源。单独分发 APK 时需随附仓库中的 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`。开源合规以许可证义务为依据做合适展示与开发文档说明，依赖增删需同步更新鸣谢与许可清单，详细清单与整改项见 `COMPLIANCE_AUDIT.md`。
+- 应用内界面、菜单、关于与鸣谢页与错误提示不得出现原项目名称/链接/声明，也不得引导用户前往已移除的「AI 配置」「API 设置」「OCR 设置」等入口；离线引擎不可用时提示检查完整应用或重启。
+- 原项目归属、修改说明与完整第三方许可文档保留在 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md`，不得从仓库文档中删除；应用内「关于与鸣谢」页（`AboutActivity`）展示软件名称、作者（略懂的大龙猫）、仓库地址、离线引擎名称与 “Powered by VoxNexus”，并集中列出所用开源模块名称与许可协议，协议栏显示 MITNC-1.0；不展示原项目链接/名称、修改说明或完整许可正文，也不得把完整许可文本、许可说明页或无关声明塞进应用界面或 APK 资源。仓库根 `LICENSE` 仍保留上游 AGPL-3.0 声明，界面展示调整不得删除或替换兼容文档。单独分发 APK 时需随附仓库中的 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`。开源合规以许可证义务为依据做合适展示与开发文档说明，依赖增删需同步更新鸣谢与许可清单，详细清单与整改项见 `COMPLIANCE_AUDIT.md`。
 - 不再新增在线 AI/OCR 供应商、提示词编辑、在线更新检查或使用教程入口；翻译统一使用本地 VoxNexus 引擎。
 
 ### 用户数据与兼容性
@@ -126,7 +126,7 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 | 悬浮窗 | `floating/FloatingBallOverlayService.kt`、`FloatingDetectionOverlayView.kt`、`FloatingEmptyBubbleCoordinator.kt`、`ProjectionCaptureSession.kt` |
 | 悬浮翻译协调 | `translation/FloatingBubbleTranslationCoordinator.kt` |
 | 后台任务 | `background/TranslationKeepAliveService.kt`、`ServiceLibraryUiCallbacks.kt`、`library/LibraryUiBridge.kt` |
-| 设置 | `settings/ui/SettingsFragment.kt`、`settings/SettingsStore.kt` 及同目录各领域 Store |
+| 设置 | `settings/ui/SettingsFragment.kt`、`settings/ui/AboutActivity.kt`、`settings/SettingsStore.kt` 及同目录各领域 Store |
 | 持久化 | `storage/TranslationStore.kt`、`OcrStore.kt`、`GlossaryStore.kt`、`TranslationProgressStore.kt`、`TranslationTaskPersistence.kt` |
 | 平台能力 | `platform/AppLogger.kt`、`PromptAssetResolver.kt`、`ModelErrorDialogs.kt`、`ErrorDialogFormatter.kt`、`PerformanceTrace.kt`、`RequestPerfTrace.kt` |
 

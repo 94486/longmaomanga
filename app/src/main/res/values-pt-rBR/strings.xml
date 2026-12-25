@@ -575,7 +575,16 @@
     <string name="reading_bubble_size_minus">Diminuir balão</string>
     <string name="reading_bubble_size_plus">Ampliar balão</string>
     <string name="image_not_translated">Não traduzido</string>
-    <string name="about_button">Sobre</string>
+    <string name="about_button">Sobre e créditos</string>
+    <string name="about_page_title">Sobre e créditos</string>
+    <string name="about_navigate_back">Voltar</string>
+    <string name="about_version_format">Versão %1$s</string>
+    <string name="about_info"><![CDATA[<b>Autor</b>: 略懂的大龙猫<br/><b>Endereço do código-fonte</b>: <a href="https://github.com/94486/longmaomanga">https://github.com/94486/longmaomanga</a><br/><b>Licença</b>: MITNC-1.0 (MIT + NO CLAUDE)]]></string>
+    <string name="about_ack_title">Créditos de código aberto</string>
+    <string name="about_ack_subtitle">Outros módulos de código aberto e licenças usados neste app</string>
+    <string name="about_ack_group_models">Modelos e mecanismos de tradução</string>
+    <string name="about_ack_group_detection">Detecção, OCR e processamento de imagem</string>
+    <string name="about_ack_group_components">Frameworks e bibliotecas de execução</string>
     <string name="backup_export_button">Exportar mangás e configurações</string>
     <string name="backup_import_button">Importar mangás e configurações</string>
     <string name="backup_export_success">Backup do aplicativo exportado</string>
@@ -585,10 +594,6 @@
     <string name="backup_export_running">Exportando backup do aplicativo, aguarde…</string>
     <string name="backup_import_running">Importando backup do aplicativo, aguarde…</string>
     <string name="backup_operation_canceled">Operação de backup cancelada</string>
-    <string name="about_dialog_title">Sobre o LongMao Mangá</string>
-    <string name="about_dialog_message">Versão atual: %1$s</string>
-    <string name="about_dialog_message_with_group">Versão atual: %1$s
-Grupo de comunicação e feedback: %2$s</string>
     <string name="crash_dialog_title">Saída anormal detectada na última execução</string>
     <string name="crash_dialog_message">Pode ter ocorrido uma falha na última execução. Deseja compartilhar o registro para solucionar o problema?</string>
     <string name="crash_dialog_share">Compartilhar registros de falhas</string>

@@ -575,7 +575,16 @@
     <string name="reading_bubble_size_minus">Shrink Bubble</string>
     <string name="reading_bubble_size_plus">Expand Bubble</string>
     <string name="image_not_translated">Not Translated</string>
-    <string name="about_button">About</string>
+    <string name="about_button">About &amp; acknowledgments</string>
+    <string name="about_page_title">About &amp; acknowledgments</string>
+    <string name="about_navigate_back">Back</string>
+    <string name="about_version_format">Version %1$s</string>
+    <string name="about_info"><![CDATA[<b>Author</b>: 略懂的大龙猫<br/><b>Open-source address</b>: <a href="https://github.com/94486/longmaomanga">https://github.com/94486/longmaomanga</a><br/><b>License</b>: MITNC-1.0 (MIT + NO CLAUDE)]]></string>
+    <string name="about_ack_title">Open-source acknowledgments</string>
+    <string name="about_ack_subtitle">Other open-source modules and licenses used by this app</string>
+    <string name="about_ack_group_models">Translation models &amp; engines</string>
+    <string name="about_ack_group_detection">Detection, OCR &amp; image processing</string>
+    <string name="about_ack_group_components">App frameworks &amp; runtime libraries</string>
     <string name="backup_export_button">Export manga and settings</string>
     <string name="backup_import_button">Import manga and settings</string>
     <string name="backup_export_success">App backup exported</string>
@@ -585,10 +594,6 @@
     <string name="backup_export_running">Exporting app backup, please wait…</string>
     <string name="backup_import_running">Importing app backup, please wait…</string>
     <string name="backup_operation_canceled">Backup operation canceled</string>
-    <string name="about_dialog_title">About LongMao Manga</string>
-    <string name="about_dialog_message">Current version: %1$s</string>
-    <string name="about_dialog_message_with_group">Current version: %1$s
-Communication and feedback group: %2$s</string>
     <string name="crash_dialog_title">Last abnormal exit detected</string>
     <string name="crash_dialog_message">A crash may have occurred during the last run. Do you want to share the log for troubleshooting?</string>
     <string name="crash_dialog_share">Share Crash Logs</string>

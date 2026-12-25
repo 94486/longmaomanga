@@ -90,7 +90,7 @@ curl -fL -o ocr/characters.json $litert/characters.json
 - **本项目关系**：本项目基于原项目 fork 并修改。根目录 `LICENSE` 保留原项目 `manga-translator-android` 的版权声明（`Copyright (C) 2026 jedzqer`）与完整 AGPL-3.0 许可证文本。
 - **主要修改**：移除在线 AI 翻译、在线 OCR、VL 直译与相关配置入口；接入本地 VoxNexus 翻译引擎；重做应用名称/图标、Material 3 风格界面、阅读体验、设置页与悬浮翻译/悬浮球交互。
 - **许可义务**：本项目源码及修改同样按 **AGPL-3.0** 发布。再分发修改版，或通过网络向他人提供本应用服务时，须按 AGPL-3.0 公开完整对应源码，并保留原项目版权声明与许可证。随仓库提供的双标签分割模型沿用 Ultralytics YOLO26s-seg 的 AGPL-3.0 条款。
-- **声明位置**：为避免干扰使用，应用内「关于软件」只展示应用版本、离线翻译引擎名称与许可要求的 “Powered by VoxNexus”；不展示原项目链接、名称、修改说明或第三方许可全文。原项目归属、修改说明与完整第三方许可文档统一保留在仓库文档、`LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `THIRD_PARTY_LICENSES/` 中；单独分发 APK 时请随附这些文档。
+- **声明位置**：应用内「关于与鸣谢」页展示软件名称、作者（略懂的大龙猫）、仓库地址、离线翻译引擎与许可要求的 “Powered by VoxNexus”，并集中列出所用开源模块名称与许可协议；不展示原项目名称/链接、修改说明或完整许可正文。界面协议栏按产品要求显示 MITNC-1.0；仓库自身的上游 AGPL-3.0 归属声明与完整第三方许可文档保留在 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`；单独分发 APK 时请随附这些文档。
 
 ## 第三方组件与致谢
 

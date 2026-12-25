@@ -613,7 +613,16 @@
 
     <!-- Update -->
     <!-- About / Crash / Permission -->
-    <string name="about_button">關於軟體</string>
+    <string name="about_button">關於與鳴謝</string>
+    <string name="about_page_title">關於與鳴謝</string>
+    <string name="about_navigate_back">返回</string>
+    <string name="about_version_format">版本 %1$s</string>
+    <string name="about_info"><![CDATA[<b>作者</b>：略懂的大龍貓<br/><b>開源地址</b>：<a href="https://github.com/94486/longmaomanga">https://github.com/94486/longmaomanga</a><br/><b>開源協議</b>：MITNC-1.0（MIT + NO CLAUDE）]]></string>
+    <string name="about_ack_title">開源鳴謝</string>
+    <string name="about_ack_subtitle">本專案使用的其它開源模組與許可協議</string>
+    <string name="about_ack_group_models">翻譯模型與引擎</string>
+    <string name="about_ack_group_detection">偵測、OCR 與影像處理</string>
+    <string name="about_ack_group_components">應用框架與執行庫</string>
     <string name="backup_export_button">匯出漫畫與設定</string>
     <string name="backup_import_button">匯入漫畫與設定</string>
     <string name="backup_export_success">應用程式備份匯出完成</string>
@@ -623,10 +632,6 @@
     <string name="backup_export_running">正在匯出應用程式備份，請稍候…</string>
     <string name="backup_import_running">正在匯入應用程式備份，請稍候…</string>
     <string name="backup_operation_canceled">備份操作已取消</string>
-    <string name="about_dialog_title">關於龍貓漫畫</string>
-    <string name="about_dialog_message">目前版本：%1$s</string>
-    <string name="about_dialog_message_with_group">目前版本：%1$s
-交流與回饋群：%2$s</string>
     <string name="crash_dialog_title">檢測到上次異常退出</string>
     <string name="crash_dialog_message">上次執行可能發生了崩潰，是否分享日誌以便排查？</string>
     <string name="crash_dialog_share">分享崩潰日誌</string>

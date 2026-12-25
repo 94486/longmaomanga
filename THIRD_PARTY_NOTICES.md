@@ -18,7 +18,7 @@
 
 ## 应用内展示边界
 
-- 为保持界面简洁，应用内「关于软件」只展示**应用版本**、**离线翻译引擎名称**及许可要求的 **“Powered by VoxNexus”**；不展示原项目链接、名称、修改说明、第三方许可全文或额外的许可说明入口。
+- 应用内「关于与鸣谢」页集中展示软件名称、作者、仓库地址、离线翻译引擎名称与许可要求的 **“Powered by VoxNexus”**，以及所用第三方开源模块名称与许可协议列表（界面协议栏按产品要求显示 **MITNC-1.0**）；不展示原项目链接/名称、修改说明或完整第三方许可正文，也不提供额外许可说明页。
 - 完整的原项目归属、修改说明、第三方依赖清单与许可证文本统一保存在仓库开发文档中：`LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md`。
 - 应用 APK 中仅内置 `assets/licenses/opencv-fsr.txt`（供随原生库分发的 OpenCV FSR 许可声明）；VoxNexus 等完整许可文档不再打入应用界面或 APK 资源。**单独分发 APK 时，请将本文件、`LICENSE`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/` 随安装包一并提供**，以满足 VoxNexus §5.1(a)、Apache-2.0、MIT、BSD 等许可的附随义务。
 
@@ -29,7 +29,7 @@
   - 许可证：**VoxNexus MT Community License 1.0 + Gemma Terms of Use**。这不是 OSI 认可的开源许可证：
     - 非商业使用与评估免费；商业使用须满足年营收（含关联方）不超过 USD 1,000,000，并在首次商业使用前完成注册（<https://voxnexus.ai/community-license/register> 或模型 Hugging Face 仓库的 access request）。
     - 超过营收阈值需 Enterprise License（`partner@voxnexus.ai`）。
-    - 商业使用时须在网站、产品 UI、产品文档、「关于」页或公开发布材料中至少一处显著展示 “Powered by VoxNexus”（§5.2）；本应用在「关于软件」与仓库文档中展示。
+    - 商业使用时须在网站、产品 UI、产品文档、「关于」页或公开发布材料中至少一处显著展示 “Powered by VoxNexus”（§5.2）；本应用在「关于与鸣谢」页与仓库文档中展示。
     - 分发模型或其集成产品时须随附 Agreement 与 Gemma Terms 副本，并原样保留 VoxNexus 提供的 NOTICE（§5.1(a)(b)）。
   - 完整原文：`THIRD_PARTY_LICENSES/voxnexus-mt/VoxNexus-LICENSE`、`VoxNexus-GEMMA_TERMS`、`VoxNexus-NOTICE`。
 - **VoxNexus Native Libraries**（`app/src/main/jniLibs/arm64-v8a/libvoxnexus_cli.so`、`libvoxnexus-mt.so`、`libllama.so`、`libggml*.so`）

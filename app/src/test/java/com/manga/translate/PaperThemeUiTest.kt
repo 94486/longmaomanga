@@ -11,7 +11,6 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import com.manga.translate.app.MainPagerAdapter
 import com.manga.translate.databinding.ActivityMainBinding
-import com.manga.translate.databinding.DialogAboutBinding
 import com.manga.translate.databinding.FragmentLibraryBinding
 import com.manga.translate.databinding.FragmentReadingBinding
 import com.manga.translate.databinding.FragmentSettingsBinding
@@ -205,17 +204,6 @@ class PaperThemeUiTest {
         settings.root.fullScroll(View.FOCUS_DOWN)
         assertTrue(settings.root.scrollY > 0)
         savePreview(main.root, "$name-settings-bottom")
-
-        val about = DialogAboutBinding.inflate(inflater)
-        about.aboutDialogMessage.text = listOf(
-            context.getString(R.string.about_dialog_message, "0.1.0-offline"),
-            context.getString(R.string.about_offline_engine)
-        ).joinToString("\n\n")
-        page.removeAllViews()
-        page.addView(about.root)
-        measure(main.root)
-        assertTextFits(about.aboutDialogClose)
-        savePreview(main.root, "$name-about")
 
         val readingSettings = library.folderReadingSettings
         (readingSettings.parent as android.view.ViewGroup).removeView(readingSettings)

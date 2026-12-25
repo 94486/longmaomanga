@@ -55,6 +55,9 @@
                 android:resource="@xml/file_paths" />
         </provider>
         <activity
+            android:name="com.manga.translate.settings.ui.AboutActivity"
+            android:exported="false" />
+        <activity
             android:name="com.manga.translate.app.MainActivity"
             android:exported="true">
             <intent-filter>

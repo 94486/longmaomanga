@@ -575,7 +575,16 @@
     <string name="reading_bubble_size_minus">Уменьшить пузырь</string>
     <string name="reading_bubble_size_plus">Увеличить пузырь</string>
     <string name="image_not_translated">Не переведено</string>
-    <string name="about_button">О приложении</string>
+    <string name="about_button">О программе и благодарности</string>
+    <string name="about_page_title">О программе и благодарности</string>
+    <string name="about_navigate_back">Назад</string>
+    <string name="about_version_format">Версия %1$s</string>
+    <string name="about_info"><![CDATA[<b>Автор</b>: 略懂的大龙猫<br/><b>Исходный код</b>: <a href="https://github.com/94486/longmaomanga">https://github.com/94486/longmaomanga</a><br/><b>Лицензия</b>: MITNC-1.0 (MIT + NO CLAUDE)]]></string>
+    <string name="about_ack_title">Благодарности open source</string>
+    <string name="about_ack_subtitle">Другие open-source модули и лицензии, используемые в приложении</string>
+    <string name="about_ack_group_models">Модели и движки перевода</string>
+    <string name="about_ack_group_detection">Детекция, OCR и обработка изображений</string>
+    <string name="about_ack_group_components">Фреймворки и библиотеки среды выполнения</string>
     <string name="backup_export_button">Экспорт манги и настроек</string>
     <string name="backup_import_button">Импорт манги и настроек</string>
     <string name="backup_export_success">Резервная копия экспортирована</string>
@@ -585,10 +594,6 @@
     <string name="backup_export_running">Экспорт резервной копии приложения, подождите…</string>
     <string name="backup_import_running">Импорт резервной копии приложения, подождите…</string>
     <string name="backup_operation_canceled">Операция резервного копирования отменена</string>
-    <string name="about_dialog_title">О приложении LongMao Manga</string>
-    <string name="about_dialog_message">Текущая версия: %1$s</string>
-    <string name="about_dialog_message_with_group">Текущая версия: %1$s
-Группа связи и обратной связи: %2$s</string>
     <string name="crash_dialog_title">Обнаружен последний ненормальный выход</string>
     <string name="crash_dialog_message">Возможно, во время последнего запуска произошел сбой. Хотите поделиться журналом для устранения неполадок?</string>
     <string name="crash_dialog_share">Поделиться логами сбоя</string>

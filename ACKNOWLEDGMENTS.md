@@ -80,4 +80,4 @@
 - 逐项依赖版本与许可证声明核对：见 `COMPLIANCE_AUDIT.md`（含 `:app:dependencies` 的实际解析结论）。
 - 正式第三方声明：`THIRD_PARTY_NOTICES.md`。
 - 许可原文：`THIRD_PARTY_LICENSES/`（Apache-2.0、VoxNexus NOTICE/LICENSE/Gemma Terms/ENGINE-LICENSE）与 `assets/licenses/opencv-fsr.txt`（OpenCV FSR）。
-- 本项目自身：AGPL-3.0，见 `LICENSE`；应用内「关于软件」仅做许可要求的最小展示（版本、离线引擎名称与 “Powered by VoxNexus”）。
+- 本项目自身：仓库 `LICENSE` 保留上游 AGPL-3.0 声明；应用内「关于与鸣谢」页按产品要求显示 MITNC-1.0，并集中列出所用开源模块名称与许可协议，同时展示版本、作者、仓库地址、离线引擎名称与 “Powered by VoxNexus”。

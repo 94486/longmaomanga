@@ -104,7 +104,7 @@
 
 ### F-04【条件性 / 中】VoxNexus MT Community License 1.0 与 Gemma 条款（全量清单中的一项）
 
-- 非 OSI 开源；商业使用须先注册，年营收（含关联方）不超过 USD 1,000,000，超过需 Enterprise License；商业使用需展示 “Powered by VoxNexus”（§5.2，应用「关于软件」与文档已展示）；分发须随附 Agreement 与 Gemma Terms 副本并原样保留 NOTICE（§5.1(a)(b)）。
+- 非 OSI 开源；商业使用须先注册，年营收（含关联方）不超过 USD 1,000,000，超过需 Enterprise License；商业使用需展示 “Powered by VoxNexus”（§5.2，应用「关于与鸣谢」页与文档已展示）；分发须随附 Agreement 与 Gemma Terms 副本并原样保留 NOTICE（§5.1(a)(b)）。
 - `THIRD_PARTY_LICENSES/voxnexus-mt/` 已保存 NOTICE、Community License、Gemma Terms、Engine MIT 原文；重复的 `LICENSE` 副本已移除；NOTICE 未删改。
 - 单独分发 APK 时需随附 `THIRD_PARTY_NOTICES.md` 与 `THIRD_PARTY_LICENSES/voxnexus-mt/`；若修改模型权重形成 Derivative Model，须遵守 §5.3。
 
@@ -124,16 +124,16 @@
 
 ### F-08【信息】应用内展示边界与离线条款
 
-- 「关于软件」仅显示版本、离线引擎名称与 “Powered by VoxNexus”；无原项目链接/声明、无第三方许可全文列表、无许可查看页、无 VoxNexus 许可副本资源打入 APK；仅保留 `assets/licenses/opencv-fsr.txt` 随原生 FSR 二进制分发。
+- 应用内「关于与鸣谢」页展示软件名称、作者、仓库地址、离线引擎名称与 “Powered by VoxNexus”，集中列出第三方开源模块名称与许可协议（协议栏按产品要求显示 MITNC-1.0）；不展示原项目链接/名称、修改说明或完整第三方许可全文，无额外许可查看页，无 VoxNexus 许可副本资源打入 APK；仅保留 `assets/licenses/opencv-fsr.txt` 随原生 FSR 二进制分发。
 - 应用无 `INTERNET` 权限，暂不触发 AGPL §13；未来若增加联网功能需重新审查。
 
 ## 三、验证记录
 
 - 依赖解析：`releaseRuntimeClasspath` 114 个坐标、`debugUnitTestRuntimeClasspath` 149 个坐标、`debugAndroidTestRuntimeClasspath` 21 个坐标；逐个 POM 许可证核对完成（Guava 等未声明项按上游确认）。
-- 五语字符串键集合一致（各 751 项）。
-- 定向单测：`PaperThemeUiTest`、`FullTranslationInfoDialogTest`、`NormalBubbleExpansionDialogTest` → `BUILD SUCCESSFUL`。
-- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；APK 522,407,991 bytes；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
-- 本次仅调整文档、代码注释、可见文案与布局，未改依赖或功能逻辑，未推送设备或远端仓库；完整 `testDebugUnitTest` 未执行。
+- 五语本地化字符串键集合一致（各 757 项；基础资源另含 3 项 `translatable=false` 的开源模块许可清单，共 760 项）。
+- 定向单测：`AboutPageUiTest`、`PaperThemeUiTest` → `BUILD SUCCESSFUL`（覆盖五语、窄屏、深浅主题、滚动、链接与返回交互）。
+- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；APK 522,415,049 bytes（SHA-256 `6B6E194410083B04316712EE2E9DDC00BD2591A7A396FE4307A07BCB8D0F40C3`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
+- 本次新增「关于与鸣谢」页并同步文档与五语资源，未改依赖；全量 `testDebugUnitTest` 存在与本次改动无关的既有失败（AtomicFileWrite IO、翻译流程等），未在本次处理。
 
 ## 四、发布前检查清单
 

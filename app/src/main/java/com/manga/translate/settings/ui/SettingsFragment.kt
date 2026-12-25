@@ -35,7 +35,6 @@ import com.manga.translate.platform.AppLogger
 import com.manga.translate.platform.PromptAssetResolver
 import com.manga.translate.rendering.BubbleFont
 import com.manga.translate.settings.SettingsStore
-import com.manga.translate.settings.ui.dialogs.AboutDialog
 import com.manga.translate.settings.ui.dialogs.BackupOperationCancelHost
 import com.manga.translate.settings.ui.dialogs.BackupProgressDialog
 import com.manga.translate.settings.ui.dialogs.BackupExportOptionsDialog
@@ -339,7 +338,7 @@ class SettingsFragment : Fragment(), BackupOperationCancelHost, BackupExportOpti
         }
 
         binding.aboutRow.setOnClickListener {
-            showAboutDialog()
+            startActivity(Intent(requireContext(), AboutActivity::class.java))
         }
     }
 
@@ -493,9 +492,6 @@ class SettingsFragment : Fragment(), BackupOperationCancelHost, BackupExportOpti
 
     private fun showFloatingBubbleRenderSettingsDialog() =
         FloatingBubbleRenderSettingsDialog(this, settingsStore).show()
-
-
-    private fun showAboutDialog() = AboutDialog(this).show()
 
     private fun showFloatingTranslateSettingsDialog() =
         FloatingTranslateSettingsDialog(this, settingsStore).show()
