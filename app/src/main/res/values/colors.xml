@@ -1,33 +1,33 @@
 <resources>
-    <!-- Material 3 inspired palette (light / dark / optional accent themes). -->
-    <color name="light_base">#F4F5F9</color>
-    <color name="light_surface">#FFFFFF</color>
-    <color name="light_surface_alt">#F0F2F8</color>
-    <color name="light_accent">#4338CA</color>
-    <color name="light_decor">#6366F1</color>
-    <color name="light_button">#EEF0FF</color>
-    <color name="light_button_text">#3730A3</color>
-    <color name="light_foreground">#1A1C24</color>
-    <color name="light_outline">#E2E4EE</color>
-    <color name="light_muted_text">#686D82</color>
-    <color name="light_hero_start">#E0E7FF</color>
-    <color name="light_hero_end">#C7D2FE</color>
-    <color name="light_hero_text">#312E81</color>
+    <!-- Warm washi paper and cinnabar ink palette (light / dark / optional accent themes). -->
+    <color name="light_base">#F6F1E7</color>
+    <color name="light_surface">#FFFDF8</color>
+    <color name="light_surface_alt">#F2EADC</color>
+    <color name="light_accent">#B23A2A</color>
+    <color name="light_decor">#C65A3F</color>
+    <color name="light_button">#F2E4DB</color>
+    <color name="light_button_text">#7D2A1D</color>
+    <color name="light_foreground">#221E1A</color>
+    <color name="light_outline">#E5DAC8</color>
+    <color name="light_muted_text">#6B6257</color>
+    <color name="light_hero_start">#F2D8CC</color>
+    <color name="light_hero_end">#E7BFAF</color>
+    <color name="light_hero_text">#632015</color>
 
-    <color name="dark_base">#0E1014</color>
-    <color name="dark_surface">#171A21</color>
-    <color name="dark_surface_alt">#222631</color>
-    <color name="dark_accent">#A5B4FC</color>
-    <color name="dark_foreground">#ECEEF7</color>
-    <color name="dark_decor">#818CF8</color>
-    <color name="dark_button">#2A3047</color>
-    <color name="dark_button_text">#DDE3FF</color>
-    <color name="dark_outline">#333949</color>
-    <color name="dark_muted_text">#9CA3B8</color>
-    <color name="dialog_accent">#4338CA</color>
-    <color name="dark_hero_start">#4F46E5</color>
-    <color name="dark_hero_end">#4338CA</color>
-    <color name="dark_hero_text">#FFFFFF</color>
+    <color name="dark_base">#12100E</color>
+    <color name="dark_surface">#1B1815</color>
+    <color name="dark_surface_alt">#27221D</color>
+    <color name="dark_accent">#E8876F</color>
+    <color name="dark_foreground">#F3ECE2</color>
+    <color name="dark_decor">#E0A58D</color>
+    <color name="dark_button">#2E2620</color>
+    <color name="dark_button_text">#F4DCD2</color>
+    <color name="dark_outline">#3A312A</color>
+    <color name="dark_muted_text">#B8ADA0</color>
+    <color name="dialog_accent">#B23A2A</color>
+    <color name="dark_hero_start">#8F3A2A</color>
+    <color name="dark_hero_end">#7C3022</color>
+    <color name="dark_hero_text">#FFF4EA</color>
 
     <color name="pastel_base">#FFF7FB</color>
     <color name="pastel_surface">#FFFFFF</color>
@@ -56,10 +56,10 @@
     <color name="retro_outline">#D9DAE5</color>
     <color name="retro_highlight">#FFFFFF</color>
 
-    <color name="custom_light_foreground">#1B1B22</color>
-    <color name="custom_light_muted">#5F6378</color>
-    <color name="custom_light_outline">#D9DAE5</color>
-    <color name="custom_dark_foreground">#E6E8F5</color>
-    <color name="custom_dark_muted">#A8AEC2</color>
-    <color name="custom_dark_outline">#3F4456</color>
+    <color name="custom_light_foreground">#221E1A</color>
+    <color name="custom_light_muted">#6B6257</color>
+    <color name="custom_light_outline">#E5DAC8</color>
+    <color name="custom_dark_foreground">#F3ECE2</color>
+    <color name="custom_dark_muted">#B8ADA0</color>
+    <color name="custom_dark_outline">#3A312A</color>
 </resources>

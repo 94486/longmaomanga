@@ -12,15 +12,15 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class ThemePaletteTest {
     @Test
-    fun `custom theme defaults match the white theme colors`() {
+    fun `custom theme defaults match the warm paper theme colors`() {
         val defaults = CustomThemeColors.DEFAULT
 
-        assertEquals(0xFFFFFFFF.toInt(), defaults.background)
-        assertEquals(0xFFFFFFFF.toInt(), defaults.surface)
-        assertEquals(0xFF245FC2.toInt(), defaults.accent)
-        assertEquals(0xFF243247.toInt(), defaults.foreground)
-        assertEquals(0xFF56677E.toInt(), defaults.mutedForeground)
-        assertEquals(0xFFF0F6FF.toInt(), defaults.surfaceAlt)
+        assertEquals(0xFFF6F1E7.toInt(), defaults.background)
+        assertEquals(0xFFFFFDF8.toInt(), defaults.surface)
+        assertEquals(0xFFB23A2A.toInt(), defaults.accent)
+        assertEquals(0xFF221E1A.toInt(), defaults.foreground)
+        assertEquals(0xFF6B6257.toInt(), defaults.mutedForeground)
+        assertEquals(0xFFF2EADC.toInt(), defaults.surfaceAlt)
         assertTrue(ColorUtils.calculateContrast(defaults.foreground, defaults.surface) >= 4.5)
     }
 

@@ -134,7 +134,7 @@ open class FloatingBallView @JvmOverloads constructor(
         // 渐变球体
         fillPaint.shader = LinearGradient(
             cx - radius, cy - radius, cx + radius, cy + radius,
-            intArrayOf(0xFF7B84FF.toInt(), 0xFF585CE8.toInt(), 0xFF3F42B8.toInt()),
+            intArrayOf(0xFFD96C4F.toInt(), 0xFFBE4E35.toInt(), 0xFF983623.toInt()),
             null, Shader.TileMode.CLAMP
         )
         fillPaint.alpha = 0xFF

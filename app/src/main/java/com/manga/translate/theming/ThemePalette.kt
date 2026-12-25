@@ -47,7 +47,7 @@ data class ThemePalette(
         private fun opaque(color: Int): Int = color or 0xFF000000.toInt()
 
         private fun readableOn(background: Int): Int {
-            val dark = Color.rgb(20, 24, 32)
+            val dark = Color.rgb(34, 30, 26)
             val light = Color.rgb(255, 250, 240)
             val darkContrast = ColorUtils.calculateContrast(dark, background)
             val lightContrast = ColorUtils.calculateContrast(light, background)

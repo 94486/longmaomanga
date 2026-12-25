@@ -131,9 +131,9 @@
 
 - 依赖解析：`releaseRuntimeClasspath` 114 个坐标、`debugUnitTestRuntimeClasspath` 149 个坐标、`debugAndroidTestRuntimeClasspath` 21 个坐标；逐个 POM 许可证核对完成（Guava 等未声明项按上游确认）。
 - 五语本地化字符串键集合一致（各 757 项；基础资源另含 3 项 `translatable=false` 的开源模块许可清单，共 760 项）。
-- 定向单测：`VersionInfoTest`、`AboutPageUiTest`、`PaperThemeUiTest` → `BUILD SUCCESSFUL`（覆盖五语、窄屏、深浅主题、滚动、链接与返回交互）。
-- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；`0.1.1-offline`（versionCode 2），APK 520,169,179 bytes（SHA-256 `DCB6DB872DD5237FE1A4772B0151A3B1BCF335EA3C58FE0DF5053C5DEF31CB82`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
-- 安装：`0.1.1-offline` 已推送安装到天玑设备 `USOV5TNZ8XUW6DJR`；全量 `testDebugUnitTest` 存在与本次改动无关的既有失败（AtomicFileWrite IO、翻译流程等），未在本次处理。
+- 定向单测：`VersionInfoTest`、`AboutPageUiTest`、`PaperThemeUiTest`、`ThemePaletteTest`、`FloatingUiPreviewTest` → `BUILD SUCCESSFUL`（覆盖五语、窄屏、深浅主题、暖纸朱砂配色、滚动、链接与返回交互）。
+- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；`0.1.2-offline`（versionCode 3），APK 520,169,215 bytes（SHA-256 `1A53F02DB0FE3411FD784219342D7A47E23115E03E94689BAB5F82BA50622A71`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
+- 安装：`0.1.2-offline` 已推送安装到天玑设备 `USOV5TNZ8XUW6DJR` 与骁龙设备 `HA28X1GF`；全量 `testDebugUnitTest` 存在与本次改动无关的既有失败（AtomicFileWrite IO、翻译流程等），未在本次处理。
 
 ## 四、发布前检查清单
 

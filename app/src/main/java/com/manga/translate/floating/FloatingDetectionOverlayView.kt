@@ -59,7 +59,7 @@ class FloatingDetectionOverlayView @JvmOverloads constructor(
         strokeWidth = resources.displayMetrics.density * 4.2f
     }
     private val editBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF6366F1.toInt()
+        color = 0xFFD2573E.toInt()
         style = Paint.Style.STROKE
         strokeWidth = resources.displayMetrics.density * 2f
         strokeJoin = Paint.Join.ROUND
@@ -80,11 +80,11 @@ class FloatingDetectionOverlayView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
     private val previewPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x246366F1
+        color = 0x24D2573E
         style = Paint.Style.FILL
     }
     private val previewStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF6366F1.toInt()
+        color = 0xFFD2573E.toInt()
         style = Paint.Style.STROKE
         strokeWidth = resources.displayMetrics.density * 1.8f
     }

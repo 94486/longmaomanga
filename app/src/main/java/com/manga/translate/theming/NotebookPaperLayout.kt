@@ -21,10 +21,10 @@ class NotebookPaperLayout @JvmOverloads constructor(
     ).let { values ->
         val resolved = intArrayOf(
             palette?.background ?: values.getColor(
-                R.styleable.NotebookPaperLayout_android_colorBackground, 0xFFF4EEDC.toInt()
+                R.styleable.NotebookPaperLayout_android_colorBackground, 0xFFF6F1E7.toInt()
             ),
             palette?.outline ?: values.getColor(
-                R.styleable.NotebookPaperLayout_outlineColor, 0xFFB6AA90.toInt()
+                R.styleable.NotebookPaperLayout_outlineColor, 0xFFE5DAC8.toInt()
             )
         )
         values.recycle()

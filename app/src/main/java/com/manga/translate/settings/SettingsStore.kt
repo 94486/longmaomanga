@@ -53,15 +53,20 @@ data class CustomThemeColors(
     val heroEnd: Int
 ) {
     companion object {
-        val DEFAULT = fromBaseColors(
-            background = 0xFFFFFFFF.toInt(),
-            surface = 0xFFFFFFFF.toInt(),
-            accent = 0xFF245FC2.toInt(),
-            foreground = 0xFF243247.toInt(),
-            mutedForeground = 0xFF56677E.toInt()
-        ).copy(
-            surfaceAlt = 0xFFF0F6FF.toInt(),
-            buttonFill = 0xFFF0F6FF.toInt()
+        val DEFAULT = CustomThemeColors(
+            background = 0xFFF6F1E7.toInt(),
+            surface = 0xFFFFFDF8.toInt(),
+            surfaceAlt = 0xFFF2EADC.toInt(),
+            accent = 0xFFB23A2A.toInt(),
+            accentContent = 0xFFB23A2A.toInt(),
+            foreground = 0xFF221E1A.toInt(),
+            mutedForeground = 0xFF6B6257.toInt(),
+            outline = 0xFFE5DAC8.toInt(),
+            buttonFill = 0xFFF2E4DB.toInt(),
+            buttonPressed = 0xFFE7BFAF.toInt(),
+            buttonText = 0xFF7D2A1D.toInt(),
+            heroStart = 0xFFF2D8CC.toInt(),
+            heroEnd = 0xFFE7BFAF.toInt()
         )
 
         fun fromBaseColors(
