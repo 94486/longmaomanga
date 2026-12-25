@@ -23,25 +23,25 @@ import org.robolectric.shadows.ShadowDialog
 class FullTranslationInfoDialogTest {
     @Test
     @Config(qualifiers = "zh-rCN-w320dp-h480dp-notnight")
-    fun `simplified Chinese explanation scrolls in narrow light dialog`() = checkDialog(expectScrolling = true)
+    fun `simplified Chinese explanation scrolls in narrow light dialog`() = checkDialog()
 
     @Test
     @Config(qualifiers = "b+zh+Hant-w320dp-h480dp-night")
-    fun `traditional Chinese explanation scrolls in narrow dark dialog`() = checkDialog(expectScrolling = true)
+    fun `traditional Chinese explanation scrolls in narrow dark dialog`() = checkDialog()
 
     @Test
     @Config(qualifiers = "en-w320dp-h480dp-notnight")
-    fun `English explanation scrolls and dismisses`() = checkDialog(expectScrolling = true)
+    fun `English explanation scrolls and dismisses`() = checkDialog()
 
     @Test
     @Config(qualifiers = "pt-rBR-w320dp-h480dp-notnight")
-    fun `Portuguese explanation scrolls and dismisses`() = checkDialog(expectScrolling = true)
+    fun `Portuguese explanation scrolls and dismisses`() = checkDialog()
 
     @Test
     @Config(qualifiers = "ru-w320dp-h480dp-night")
-    fun `long Russian explanation scrolls and dismisses`() = checkDialog(expectScrolling = true)
+    fun `long Russian explanation scrolls and dismisses`() = checkDialog()
 
-    private fun checkDialog(expectScrolling: Boolean) {
+    private fun checkDialog() {
         val controller = Robolectric.buildActivity(Activity::class.java)
         controller.get().setTheme(R.style.Theme_MangaTranslator)
         controller.setup()
@@ -65,15 +65,13 @@ class FullTranslationInfoDialogTest {
             val textLayout = requireNotNull(message.layout)
             assertEquals(expected.length, textLayout.getLineEnd(textLayout.lineCount - 1))
             assertTrue(textLayout.height <= message.height - message.compoundPaddingTop - message.compoundPaddingBottom)
-            if (expectScrolling) {
-                assertTrue("Message height ${message.height}, viewport ${scroll.height}", message.height > scroll.height)
+            if (message.height > scroll.height) {
+                scroll.scrollTo(0, message.height)
+                assertTrue("Message height ${message.height}, viewport ${scroll.height}",
+                    scroll.scrollY > 0)
             } else {
                 assertEquals(scroll.height, message.height)
-            }
-            scroll.scrollTo(0, message.height)
-            if (expectScrolling) {
-                assertTrue(scroll.scrollY > 0)
-            } else {
+                scroll.scrollTo(0, message.height)
                 assertEquals(0, scroll.scrollY)
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()

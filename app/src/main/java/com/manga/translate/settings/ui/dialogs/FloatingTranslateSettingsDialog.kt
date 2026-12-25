@@ -13,14 +13,13 @@ import com.manga.translate.R
 import com.manga.translate.databinding.DialogFloatingTranslateSettingsBinding
 import com.manga.translate.model.FloatingBallGestureAction
 import com.manga.translate.model.FloatingOverlayMode
+import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.platform.AppLogger
 import com.manga.translate.settings.FloatingTranslateApiSettings
 import com.manga.translate.settings.SettingsStore
 import com.manga.translate.settings.ui.SettingsFragment
 
-/**
- * Floating translate API settings editing dialog.
- */
+/** Floating ball behavior settings. Translation is always local VoxNexus in this fork. */
 internal class FloatingTranslateSettingsDialog(
     private val fragment: SettingsFragment,
     private val settingsStore: SettingsStore
@@ -28,24 +27,22 @@ internal class FloatingTranslateSettingsDialog(
     fun show() {
         val currentSettings = settingsStore.loadFloatingTranslateApiSettings()
         val dialogBinding = DialogFloatingTranslateSettingsBinding.inflate(fragment.layoutInflater)
-        dialogBinding.floatingApiUrlInput.setText(currentSettings.apiUrl)
-        dialogBinding.floatingApiKeyInput.setText(currentSettings.apiKey)
-        dialogBinding.floatingModelNameInput.setText(currentSettings.modelName)
-        dialogBinding.floatingApiTimeoutInput.setText(
-            fragment.formatNumber(currentSettings.timeoutSeconds)
+        val supportedLanguages = TranslationLanguage.supportedForFloating(
+            settingsStore.loadOcrApiSettings().useLocalOcr
         )
-        dialogBinding.floatingUseVlDirectTranslateSwitch.isChecked =
-            currentSettings.useVlDirectTranslate
-        dialogBinding.floatingProofreadingModeSwitch.isChecked =
-            currentSettings.proofreadingModeEnabled
+        val currentLanguage = fragment.selectedFloatingLanguage()
+        setupLabelDropdown(
+            dialogBinding.floatingLanguageInput,
+            supportedLanguages.map { it.displayName(fragment.requireContext()) },
+            currentLanguage.displayName(fragment.requireContext())
+        )
         dialogBinding.floatingAutoCloseOnScreenChangeSwitch.isChecked =
             currentSettings.autoCloseOnScreenChangeEnabled
-        dialogBinding.floatingDetectionTopInsetInput.setText(
-            fragment.formatNumber(currentSettings.detectionTopInsetPercent)
-        )
-        dialogBinding.floatingDetectionBottomInsetInput.setText(
-            fragment.formatNumber(currentSettings.detectionBottomInsetPercent)
-        )
+        dialogBinding.floatingMoreOptionsToggle.setOnClickListener {
+            val expand = dialogBinding.floatingMoreOptionsGroup.visibility != View.VISIBLE
+            dialogBinding.floatingMoreOptionsGroup.isVisible = expand
+            dialogBinding.floatingMoreOptionsArrow.rotation = if (expand) 180f else 0f
+        }
         setupFloatingGestureActionDropdown(
             dialogBinding.floatingSingleTapActionInput,
             currentSettings.singleTapAction
@@ -66,21 +63,6 @@ internal class FloatingTranslateSettingsDialog(
         dialogBinding.floatingVlTranslateConcurrencyInput.setText(
             fragment.formatNumber(currentSettings.ocrConcurrencyLimit)
         )
-        dialogBinding.floatingAiApiConcurrencyInput.setText(
-            fragment.formatNumber(currentSettings.aiApiConcurrencyLimit)
-        )
-        dialogBinding.floatingUseVlDirectTranslateSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked && settingsStore.visualTranslationModel() == null) {
-                dialogBinding.floatingUseVlDirectTranslateSwitch.isChecked = false
-                Toast.makeText(fragment.requireContext(), R.string.ai_vl_disabled, Toast.LENGTH_LONG).show()
-            } else if (isChecked) {
-                Toast.makeText(
-                    fragment.requireContext(),
-                    R.string.floating_use_vl_direct_translate_warning,
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
         val dialog = AlertDialog.Builder(fragment.requireContext())
             .setTitle(R.string.floating_translate_settings_title)
             .setView(dialogBinding.root)
@@ -88,38 +70,22 @@ internal class FloatingTranslateSettingsDialog(
             .setNegativeButton(android.R.string.cancel, null)
             .show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val timeoutInput =
-                dialogBinding.floatingApiTimeoutInput.text?.toString()?.trim()
-            val timeoutSeconds = fragment.parseIntInput(timeoutInput)
-                ?.coerceIn(SettingsStore.MIN_FLOATING_API_TIMEOUT_SECONDS, SettingsStore.MAX_FLOATING_API_TIMEOUT_SECONDS)
-                ?: currentSettings.timeoutSeconds
             val concurrencyInput =
                 dialogBinding.floatingVlTranslateConcurrencyInput.text?.toString()?.trim()
             val ocrConcurrencyLimit = fragment.parseIntInput(concurrencyInput)
                 ?.coerceIn(1, 50)
                 ?: currentSettings.ocrConcurrencyLimit
-            val aiApiConcurrencyInput =
-                dialogBinding.floatingAiApiConcurrencyInput.text?.toString()?.trim()
-            val aiApiConcurrencyLimit = fragment.parseIntInput(aiApiConcurrencyInput)
-                ?.coerceIn(1, 50)
-                ?: currentSettings.aiApiConcurrencyLimit
-            val detectionTopInsetPercent = fragment.parseIntInput(
-                dialogBinding.floatingDetectionTopInsetInput.text?.toString()?.trim()
-            )?.coerceIn(0, 90) ?: currentSettings.detectionTopInsetPercent
-            val detectionBottomInsetPercent = fragment.parseIntInput(
-                dialogBinding.floatingDetectionBottomInsetInput.text?.toString()?.trim()
-            )?.coerceIn(0, 90) ?: currentSettings.detectionBottomInsetPercent
+            val detectionTopInsetPercent = currentSettings.detectionTopInsetPercent
+            val detectionBottomInsetPercent = currentSettings.detectionBottomInsetPercent
             val newSettings = FloatingTranslateApiSettings(
-                apiUrl = dialogBinding.floatingApiUrlInput.text?.toString()?.trim().orEmpty(),
-                apiKey = dialogBinding.floatingApiKeyInput.text?.toString()?.trim().orEmpty(),
-                modelName = dialogBinding.floatingModelNameInput.text?.toString()?.trim().orEmpty(),
-                timeoutSeconds = timeoutSeconds,
-                useVlDirectTranslate =
-                    dialogBinding.floatingUseVlDirectTranslateSwitch.isChecked,
+                apiUrl = currentSettings.apiUrl,
+                apiKey = currentSettings.apiKey,
+                modelName = currentSettings.modelName,
+                timeoutSeconds = currentSettings.timeoutSeconds,
+                useVlDirectTranslate = false,
                 ocrConcurrencyLimit = ocrConcurrencyLimit,
-                aiApiConcurrencyLimit = aiApiConcurrencyLimit,
-                proofreadingModeEnabled =
-                    dialogBinding.floatingProofreadingModeSwitch.isChecked,
+                aiApiConcurrencyLimit = currentSettings.aiApiConcurrencyLimit,
+                proofreadingModeEnabled = false,
                 autoCloseOnScreenChangeEnabled =
                     dialogBinding.floatingAutoCloseOnScreenChangeSwitch.isChecked,
                 singleTapAction = parseFloatingGestureAction(
@@ -153,10 +119,29 @@ internal class FloatingTranslateSettingsDialog(
                 ).show()
                 return@setOnClickListener
             }
+            val selectedLanguage = parseFloatingLanguage(
+                dialogBinding.floatingLanguageInput,
+                supportedLanguages,
+                currentLanguage
+            )
             settingsStore.saveFloatingTranslateApiSettings(newSettings)
-            AppLogger.log("Settings", "Floating translate API settings updated")
+            settingsStore.saveFloatingTranslateLanguage(selectedLanguage)
+            fragment.updateFloatingTranslateSettingsButton()
+            AppLogger.log("Settings", "Floating settings updated (${selectedLanguage.prefValue})")
             dialog.dismiss()
         }
+    }
+
+    private fun parseFloatingLanguage(
+        inputView: MaterialAutoCompleteTextView,
+        supportedLanguages: List<TranslationLanguage>,
+        defaultLanguage: TranslationLanguage
+    ): TranslationLanguage {
+        val selectedLabel = inputView.text?.toString()?.trim().orEmpty()
+        if (selectedLabel.isBlank()) return defaultLanguage
+        val context = fragment.requireContext()
+        return supportedLanguages.firstOrNull { it.displayName(context) == selectedLabel }
+            ?: defaultLanguage
     }
 
     private fun setupFloatingGestureActionDropdown(

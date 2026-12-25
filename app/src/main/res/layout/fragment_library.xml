@@ -50,111 +50,178 @@
                 android:paddingBottom="8dp">
 
                 <LinearLayout
-                    android:id="@+id/library_quick_actions_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_surface_card"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
                     android:orientation="vertical"
-                    android:padding="18dp">
-
-                        <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/library_quick_actions"
-                        style="@style/Widget.MangaTranslator.SectionTab" />
+                    android:paddingStart="4dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="4dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="@string/library_quick_actions_title"
-                        android:textAppearance="@style/Widget.MangaTranslator.CardTitle" />
+                        android:text="@string/tab_library"
+                        android:textAppearance="@style/Widget.MangaTranslator.Title" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/library_quick_actions_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_surface_card"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginBottom="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="4dp"
+                            android:layout_height="16dp"
+                            android:background="@drawable/bg_section_marker" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/library_quick_actions_title"
+                            android:textColor="?attr/dialogTextColor"
+                            android:textSize="14sp" />
+                    </LinearLayout>
 
                     <!-- Rows stretch both tiles to the taller label so long translations never overlap. -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
                         android:baselineAligned="false"
                         android:clipChildren="false"
                         android:clipToPadding="false"
-                        android:orientation="horizontal"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp">
+                        android:orientation="horizontal">
 
-                        <androidx.appcompat.widget.AppCompatButton
+                        <LinearLayout
                             android:id="@+id/import_ehviewer_button"
+                            style="@style/Widget.MangaTranslator.QuickActionTile"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
-                            android:layout_marginEnd="8dp"
-                            android:background="@drawable/bg_action_tile"
-                            android:gravity="center_vertical|start"
-                            android:minHeight="64dp"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:text="@string/import_ehviewer"
-                            android:textAlignment="viewStart"
-                            android:textAllCaps="false" />
+                            android:layout_marginEnd="6dp">
 
-                        <androidx.appcompat.widget.AppCompatButton
+                            <ImageView
+                                style="@style/Widget.MangaTranslator.QuickActionIcon"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_quick_folder" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:maxLines="2"
+                                android:text="@string/quick_import_folder"
+                                android:textColor="?attr/dialogTextColor"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
                             android:id="@+id/import_cbz_button"
+                            style="@style/Widget.MangaTranslator.QuickActionTile"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/bg_action_tile"
-                            android:gravity="center_vertical|start"
-                            android:minHeight="64dp"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:text="@string/import_cbz"
-                            android:textAlignment="viewStart"
-                            android:textAllCaps="false" />
+                            android:layout_marginStart="6dp">
+
+                            <ImageView
+                                style="@style/Widget.MangaTranslator.QuickActionIcon"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_quick_archive" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:maxLines="2"
+                                android:text="@string/quick_import_archive"
+                                android:textColor="?attr/dialogTextColor"
+                                android:textSize="13sp" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/floating_translate_button"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:baselineAligned="false"
-                        android:clipChildren="false"
-                        android:clipToPadding="false"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_quick_hero"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="84dp"
                         android:orientation="horizontal"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp">
+                        android:paddingStart="14dp"
+                        android:paddingTop="14dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="14dp">
 
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/floating_translate_button"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="8dp"
-                            android:background="@drawable/bg_action_tile"
-                            android:gravity="center_vertical|start"
-                            android:minHeight="64dp"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:text="@string/floating_translate_button"
-                            android:textAlignment="viewStart"
-                            android:textAllCaps="false" />
+                        <ImageView
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_quick_hero_icon"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_float_window"
+                            android:tint="?attr/heroTextColor" />
 
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/tutorial_button"
+                        <LinearLayout
                             android:layout_width="0dp"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:background="@drawable/bg_action_tile"
-                            android:gravity="center_vertical|start"
-                            android:minHeight="64dp"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:text="@string/tutorial_button"
-                            android:textAlignment="viewStart"
-                            android:textAllCaps="false" />
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/quick_floating"
+                                android:textColor="?attr/heroTextColor"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:alpha="0.78"
+                                android:lineSpacingExtra="1.5dp"
+                                android:text="@string/quick_floating_desc"
+                                android:textColor="?attr/heroTextColor"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_marginStart="6dp"
+                            android:background="@drawable/bg_quick_hero_arrow"
+                            android:contentDescription="@null"
+                            android:padding="6dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_chevron_right"
+                            android:tint="?attr/heroTextColor" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -163,20 +230,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:background="@drawable/bg_surface_card"
-                    android:elevation="2dp"
                     android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/library_collection_label"
-                        style="@style/Widget.MangaTranslator.SectionTab" />
+                    android:padding="14dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -195,9 +254,9 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:paddingStart="10dp"
-                            android:paddingTop="4dp"
-                            android:paddingEnd="4dp"
-                            android:paddingBottom="4dp">
+                            android:paddingTop="3dp"
+                            android:paddingEnd="2dp"
+                            android:paddingBottom="3dp">
 
                             <TextView
                                 android:id="@+id/library_sort_field"
@@ -214,8 +273,8 @@
 
                             <ImageButton
                                 android:id="@+id/library_sort_order"
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
+                                android:layout_width="26dp"
+                                android:layout_height="26dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/library_sort_order_desc"
                                 android:padding="4dp"
@@ -250,7 +309,7 @@
                         android:nestedScrollingEnabled="false"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:paddingBottom="96dp" />
+                        android:paddingBottom="4dp" />
 
                     <TextView
                         android:id="@+id/library_empty"
@@ -309,20 +368,14 @@
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="vertical"
-                    android:padding="18dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/library_action_panel_label"
-                        style="@style/Widget.MangaTranslator.SectionTab" />
+                    android:padding="14dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:clipChildren="false"
                         android:clipToPadding="false"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="0dp"
                         android:orientation="vertical">
 
                         <Button
@@ -459,13 +512,77 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/folder_advanced_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_surface_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@null"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_tune"
+                        android:tint="?attr/colorAccent" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/folder_advanced_settings"
+                            android:textColor="?attr/dialogTextColor"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/folder_advanced_summary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/folder_advanced_chevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_expand_more"
+                        android:tint="?attr/mutedTextColor" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/folder_advanced_settings_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                <LinearLayout
                     android:id="@+id/folder_translation_settings"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:background="@drawable/bg_surface_card"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:padding="14dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -516,113 +633,6 @@
                             android:contentDescription="@string/folder_full_translate" />
                     </LinearLayout>
 
-
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_soft_panel"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="10dp">
-
-                        <TextView
-                            android:id="@+id/folder_glossary_processing_label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:labelFor="@id/folder_glossary_processing_switch"
-                            android:text="@string/folder_glossary_processing" />
-
-                        <androidx.appcompat.widget.AppCompatImageButton
-                            android:id="@+id/folder_glossary_processing_info"
-                            style="@style/Widget.MangaTranslator.HelpButton"
-                            android:contentDescription="@string/folder_glossary_processing_info_desc" />
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/folder_glossary_processing_switch"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:contentDescription="@string/folder_glossary_processing" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_soft_panel"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="10dp">
-
-                        <TextView
-                            android:id="@+id/folder_vl_direct_translate_label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:labelFor="@id/folder_vl_direct_translate_switch"
-                            android:text="@string/folder_use_vl_direct_translate" />
-
-                        <androidx.appcompat.widget.AppCompatImageButton
-                            android:id="@+id/folder_vl_direct_translate_info"
-                            style="@style/Widget.MangaTranslator.HelpButton"
-                            android:contentDescription="@string/folder_use_vl_direct_translate_info_desc" />
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/folder_vl_direct_translate_switch"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:contentDescription="@string/folder_use_vl_direct_translate" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_soft_panel"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="10dp">
-
-                        <TextView
-                            android:id="@+id/folder_vl_full_visual_label"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:labelFor="@id/folder_vl_full_visual_switch"
-                            android:text="@string/folder_vl_full_visual" />
-
-                        <androidx.appcompat.widget.AppCompatImageButton
-                            android:id="@+id/folder_vl_full_visual_info"
-                            style="@style/Widget.MangaTranslator.HelpButton"
-                            android:contentDescription="@string/folder_vl_full_visual_info_desc" />
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/folder_vl_full_visual_switch"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:contentDescription="@string/folder_vl_full_visual" />
-                    </LinearLayout>
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -659,14 +669,6 @@
                     </LinearLayout>
 
                     <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/folder_translation_style"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="@string/translation_style_button"
-                        android:textAllCaps="false" />
-
-                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/folder_language_setting"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -685,7 +687,7 @@
                     android:layout_marginTop="14dp"
                     android:background="@drawable/bg_surface_card"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:padding="14dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -721,6 +723,7 @@
                         android:textAlignment="center"
                         android:textAllCaps="false" />
                 </LinearLayout>
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -728,7 +731,7 @@
                     android:layout_marginTop="14dp"
                     android:background="@drawable/bg_surface_card"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:padding="14dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -973,13 +976,13 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:contentDescription="@string/create_folder"
-        android:src="@android:drawable/ic_input_add"
-        android:rotation="-3"
-        app:backgroundTint="?attr/buttonFillColor"
-        app:elevation="5dp"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="?attr/colorAccent"
+        app:elevation="4dp"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.MangaTranslator.StickerFab"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:tint="?attr/buttonTextColor" />
+        app:tint="?attr/surfaceColor" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+

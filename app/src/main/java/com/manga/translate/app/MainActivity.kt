@@ -1,44 +1,39 @@
 package com.manga.translate.app
 
 import com.manga.translate.platform.setScrollableMessage
-import android.app.DownloadManager
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
-import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.tabs.TabLayoutMediator
 import com.manga.translate.R
 import com.manga.translate.background.TranslationKeepAliveService
 import com.manga.translate.databinding.ActivityMainBinding
 import com.manga.translate.di.appContainer
-import com.manga.translate.model.LinkSource
 import com.manga.translate.model.ThemeMode
 import com.manga.translate.platform.AppLogger
 import com.manga.translate.platform.GlobalTaskProgressState
 import com.manga.translate.platform.GlobalTaskProgressStage
 import com.manga.translate.platform.GlobalTaskProgressStore
 import com.manga.translate.platform.showWithScrollableMessage
+import com.manga.translate.reader.ReadingFragment
 import com.manga.translate.theming.CustomThemeUiApplier
 import com.manga.translate.theming.ThemePaletteRuntime
 import java.util.Locale
@@ -48,10 +43,10 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var pagerAdapter: MainPagerAdapter
+    private var readerOpen = false
     private val appContainer by lazy(LazyThreadSafetyMode.NONE) { applicationContext.appContainer }
     private val settingsStore by lazy(LazyThreadSafetyMode.NONE) { appContainer.settingsStore }
     private val crashStateStore by lazy(LazyThreadSafetyMode.NONE) { appContainer.crashStateStore }
-    private val updateIgnoreStore by lazy(LazyThreadSafetyMode.NONE) { appContainer.updateIgnoreStore }
     private val mainHandler = Handler(Looper.getMainLooper())
     private var progressHideJob: Job? = null
     private val hideGlobalProgressRunnable = Runnable {
@@ -68,11 +63,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .start()
-    }
-    private val delayedUpdateCheckRunnable = Runnable {
-        if (!isFinishing && !isDestroyed) {
-            checkForUpdate()
-        }
     }
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -130,20 +120,25 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             binding.mainPager.setCurrentItem(MainPagerAdapter.LIBRARY_INDEX, false)
         }
-        binding.mainPager.isUserInputEnabled =
-            binding.mainPager.currentItem != MainPagerAdapter.READING_INDEX
+        binding.mainPager.isUserInputEnabled = true
         TabLayoutMediator(binding.mainTabs, binding.mainPager) { tab, position ->
             tab.setText(pagerAdapter.getTitleRes(position))
+            tab.setIcon(pagerAdapter.getIconRes(position))
         }.attach()
-        binding.mainPager.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                binding.mainPager.isUserInputEnabled = position != MainPagerAdapter.READING_INDEX
+        setupReaderHost(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (readerOpen) {
+                    closeReader()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
             }
         })
         observeGlobalProgress()
         requestNotificationPermissionIfNeeded()
         maybeShowCrashDialog()
-        scheduleUpdateCheck()
         handleLaunchIntent(intent)
     }
 
@@ -158,7 +153,44 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun setPagerSwipeEnabled(enabled: Boolean) {
-        binding.mainPager.isUserInputEnabled = enabled
+        binding.mainPager.isUserInputEnabled = enabled && !readerOpen
+    }
+
+    fun openReader() {
+        if (readerOpen) return
+        setReaderVisible(true)
+        if (supportFragmentManager.findFragmentById(R.id.reading_container) == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.reading_container, ReadingFragment(), READER_FRAGMENT_TAG)
+                .commit()
+        }
+    }
+
+    fun closeReader() {
+        if (!readerOpen) return
+        setReaderVisible(false)
+        supportFragmentManager.findFragmentById(R.id.reading_container)?.let { fragment ->
+            supportFragmentManager.beginTransaction().remove(fragment).commit()
+        }
+    }
+
+    private fun setupReaderHost(savedInstanceState: Bundle?) {
+        val restoreReader = savedInstanceState?.getBoolean(KEY_READER_OPEN, false) == true
+        setReaderVisible(restoreReader)
+    }
+
+    private fun setReaderVisible(visible: Boolean) {
+        readerOpen = visible
+        binding.readingContainer.isVisible = visible
+        binding.mainTabsContainer.isVisible = !visible
+        binding.mainPager.isUserInputEnabled = !visible
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::binding.isInitialized) {
+            outState.putBoolean(KEY_READER_OPEN, readerOpen)
+        }
     }
 
     private fun handleLaunchIntent(intent: Intent?) {
@@ -166,183 +198,9 @@ class MainActivity : AppCompatActivity() {
             switchToTab(MainPagerAdapter.LIBRARY_INDEX)
             intent.removeExtra(TranslationKeepAliveService.EXTRA_OPEN_LIBRARY_TAB)
         }
-    }
-
-    private fun checkForUpdate() {
-        if (hasCheckedUpdate) return
-        hasCheckedUpdate = true
-        lifecycleScope.launch {
-            val updateInfo = UpdateChecker.fetchAutomaticUpdateInfo(
-                settingsStore = settingsStore,
-                isNewerVersion = ::isNewerVersion,
-                includePreview = updateIgnoreStore.loadAcceptPreviewUpdates(),
-                languageKey = UpdateChecker.resolveChangelogLanguageKey(this@MainActivity)
-            )
-            if (updateInfo == null) return@launch
-            latestUpdateInfo = updateInfo
-            AppLogger.log(
-                "UpdateChecker",
-                "Local version=${VersionInfo.versionName(this@MainActivity)} " +
-                    "(${VersionInfo.versionCode(this@MainActivity)}), " +
-                    "remote version=${updateInfo.versionName} (${updateInfo.versionCode}, ${updateInfo.releaseChannel})"
-            )
-            if (!isNewerVersion(updateInfo)) return@launch
-            if (updateIgnoreStore.isIgnored(updateInfo.versionCode)) return@launch
-            if (isFinishing || isDestroyed) return@launch
-            showUpdateDialog(updateInfo)
-        }
-    }
-
-    private fun scheduleUpdateCheck() {
-        mainHandler.postDelayed(delayedUpdateCheckRunnable, UPDATE_CHECK_DELAY_MS)
-    }
-
-    fun showUpdateDialog(
-        updateInfo: UpdateInfo,
-        showIgnoreButton: Boolean = true,
-        titleOverride: String? = null
-    ) {
-        val versionLabel = buildVersionLabel(updateInfo)
-        val dialogView = layoutInflater.inflate(R.layout.dialog_update, null)
-        val contentScrollView = dialogView.findViewById<NestedScrollView>(R.id.update_dialog_scroll)
-        val latestTitleView = dialogView.findViewById<TextView>(R.id.update_dialog_latest_title)
-        val latestContentView = dialogView.findViewById<TextView>(R.id.update_dialog_latest_content)
-        val historyContainer = dialogView.findViewById<android.view.View>(R.id.update_dialog_history_container)
-        val historyContentView = dialogView.findViewById<TextView>(R.id.update_dialog_history_content)
-        val previewSwitch = dialogView.findViewById<SwitchMaterial>(R.id.update_dialog_preview_switch)
-        val actionsContainer = dialogView.findViewById<View>(R.id.update_dialog_actions)
-        val negativeButton = dialogView.findViewById<AppCompatButton>(R.id.update_dialog_negative_button)
-        val neutralButton = dialogView.findViewById<AppCompatButton>(R.id.update_dialog_neutral_button)
-        val positiveButton = dialogView.findViewById<AppCompatButton>(R.id.update_dialog_positive_button)
-        latestTitleView.text = getString(
-            if (updateInfo.releaseChannel == ReleaseChannel.PREVIEW) {
-                R.string.update_dialog_latest_header_preview
-            } else {
-                R.string.update_dialog_latest_header
-            },
-            versionLabel
-        )
-        latestContentView.text = buildLatestUpdateDialogMessage(updateInfo)
-        previewSwitch.isChecked = updateIgnoreStore.loadAcceptPreviewUpdates()
-        previewSwitch.setOnCheckedChangeListener { _, isChecked ->
-            updateIgnoreStore.saveAcceptPreviewUpdates(isChecked)
-        }
-        val historyMessage = buildHistoryUpdateDialogMessage(updateInfo, versionLabel)
-        historyContainer.visibility = if (historyMessage.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
-        historyContentView.text = historyMessage
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(titleOverride ?: getString(R.string.update_dialog_title, versionLabel))
-            .setView(dialogView)
-            .create()
-        styleUpdateDialogButton(negativeButton)
-        styleUpdateDialogButton(neutralButton)
-        styleUpdateDialogButton(positiveButton)
-        actionsContainer.visibility = View.VISIBLE
-        negativeButton.text = getString(
-            if (showIgnoreButton) R.string.update_dialog_ignore else R.string.update_dialog_cancel
-        )
-        negativeButton.setOnClickListener {
-            if (showIgnoreButton) {
-                updateIgnoreStore.saveIgnoredVersionCode(updateInfo.versionCode)
-            }
-            dialog.dismiss()
-        }
-        neutralButton.setOnClickListener {
-            openProjectPage()
-            dialog.dismiss()
-        }
-        positiveButton.setOnClickListener {
-            dialog.dismiss()
-            startDownload(updateInfo)
-        }
-        dialog.show()
-        val screenHeight = resources.displayMetrics.heightPixels
-        val maxContentHeight = (screenHeight * 0.5f).toInt()
-        contentScrollView.post {
-            val measuredHeight = contentScrollView.getChildAt(0)?.measuredHeight ?: 0
-            val targetHeight = measuredHeight.coerceAtMost(maxContentHeight)
-            contentScrollView.layoutParams = contentScrollView.layoutParams.apply {
-                height = targetHeight
-            }
-            contentScrollView.requestLayout()
-            actionsContainer.requestLayout()
-        }
-    }
-
-    private fun styleUpdateDialogButton(button: AppCompatButton) {
-            button.background = ContextCompat.getDrawable(this, R.drawable.bg_sticker_control)
-        button.setTextColor(resolveThemeButtonTextColor())
-        button.isAllCaps = false
-        button.visibility = View.VISIBLE
-    }
-
-    private fun resolveThemeButtonTextColor(): Int {
-        return when (settingsStore.loadThemeMode()) {
-            ThemeMode.PASTEL -> ContextCompat.getColor(this, R.color.pastel_button_text)
-            ThemeMode.DEEP_SEA -> ContextCompat.getColor(this, R.color.deep_sea_button_text)
-            ThemeMode.RETRO -> ContextCompat.getColor(this, R.color.retro_button_text)
-            ThemeMode.CUSTOM -> ThemePaletteRuntime.customPalette?.buttonText
-                ?: ContextCompat.getColor(this, R.color.light_button_text)
-            else -> if (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-            ) {
-                ContextCompat.getColor(this, R.color.dark_button_text)
-            } else {
-                ContextCompat.getColor(this, R.color.light_button_text)
-            }
-        }
-    }
-
-    private fun startDownload(updateInfo: UpdateInfo) {
-        val downloadUrl = resolveDownloadUrl(updateInfo.apkUrl)
-        val versionLabel = buildVersionLabel(updateInfo)
-        val safeVersion = versionLabel.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val fileName = downloadUrl.toUri().lastPathSegment
-            ?: "manga-translator-$safeVersion.apk"
-        val request = DownloadManager.Request(downloadUrl.toUri())
-            .setTitle(getString(R.string.update_download_title, versionLabel))
-            .setDescription(getString(R.string.update_download_description, versionLabel))
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(true)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-        val downloadManager = getSystemService(DownloadManager::class.java)
-        if (downloadManager == null) {
-            AppLogger.log("MainActivity", "DownloadManager not available")
-            Toast.makeText(this, R.string.update_download_failed_manual_tip, Toast.LENGTH_LONG).show()
-            return
-        }
-        try {
-            downloadManager.enqueue(request)
-        } catch (e: Exception) {
-            AppLogger.log("MainActivity", "Failed to enqueue update download", e)
-            Toast.makeText(this, R.string.update_download_failed_manual_tip, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun resolveDownloadUrl(apkUrl: String): String {
-        val normalizedUrl = apkUrl.trim()
-        val githubUrl = normalizedUrl
-            .replace(
-                "https://gitee.com/jedzqer/manga-translator/releases/download/",
-                "https://github.com/jedzqer/manga-translator-android/releases/download/"
-            )
-        val giteeUrl = normalizedUrl
-            .replace(
-                "https://github.com/jedzqer/manga-translator-android/releases/download/",
-                "https://gh-proxy.com/https://github.com/jedzqer/manga-translator-android/releases/download/"
-            )
-        val source = settingsStore.loadLinkSource()
-        return if (source == LinkSource.GITHUB) githubUrl else giteeUrl
-    }
-
-    private fun openProjectPage() {
-        val intent = Intent(Intent.ACTION_VIEW, PROJECT_URL.toUri())
-        val manager = packageManager
-        if (intent.resolveActivity(manager) != null) {
-            startActivity(intent)
-        } else {
-            Toast.makeText(this, PROJECT_URL, Toast.LENGTH_SHORT).show()
+        if (intent?.getBooleanExtra(EXTRA_OPEN_SETTINGS_TAB, false) == true) {
+            switchToTab(MainPagerAdapter.SETTINGS_INDEX)
+            intent.removeExtra(EXTRA_OPEN_SETTINGS_TAB)
         }
     }
 
@@ -362,7 +220,6 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         mainHandler.removeCallbacks(hideGlobalProgressRunnable)
-        mainHandler.removeCallbacks(delayedUpdateCheckRunnable)
         progressHideJob?.cancel()
     }
 
@@ -390,82 +247,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             AppLogger.log("MainActivity", "No activity to share crash logs")
         }
-    }
-
-    companion object {
-        private var hasCheckedUpdate = false
-        @Volatile
-        private var latestUpdateInfo: UpdateInfo? = null
-        private const val UPDATE_CHECK_DELAY_MS = 2_000L
-        private const val PROJECT_URL = "https://github.com/jedzqer/manga-translator"
-
-        fun getLatestUpdateInfo(): UpdateInfo? = latestUpdateInfo
-    }
-
-    private fun isNewerVersion(updateInfo: UpdateInfo): Boolean {
-        val remoteCode = updateInfo.versionCode
-        if (remoteCode <= 0) return false
-        return remoteCode > VersionInfo.versionCode(this)
-    }
-
-    private fun buildVersionLabel(updateInfo: UpdateInfo): String {
-        val versionName = updateInfo.versionName.trim()
-        if (versionName.isNotBlank()) {
-            val urlVersion = extractVersionFromUrl(updateInfo.apkUrl)
-            if (urlVersion != null && isMoreSpecificVersion(urlVersion, versionName)) {
-                return urlVersion
-            }
-            return versionName
-        }
-        return if (updateInfo.versionCode > 0) updateInfo.versionCode.toString() else "unknown"
-    }
-
-    fun isRemoteNewer(updateInfo: UpdateInfo): Boolean {
-        return isNewerVersion(updateInfo)
-    }
-
-    private fun buildLatestUpdateDialogMessage(updateInfo: UpdateInfo): String {
-        val latestChangelog = updateInfo.changelog.trim()
-        if (latestChangelog.isBlank()) {
-            return getString(R.string.update_dialog_message_default)
-        }
-        return latestChangelog
-    }
-
-    private fun buildHistoryUpdateDialogMessage(
-        updateInfo: UpdateInfo,
-        versionLabel: String
-    ): String {
-        val history = updateInfo.history.filterNot {
-            it.versionName.equals(versionLabel, ignoreCase = true)
-        }
-        if (history.isEmpty()) return ""
-        val builder = StringBuilder()
-        history.forEachIndexed { index, entry ->
-            if (index > 0) {
-                builder.append("\n\n")
-            }
-            builder.append(entry.versionName)
-            if (entry.releaseChannel == ReleaseChannel.PREVIEW) {
-                builder.append(getString(R.string.update_dialog_preview_suffix))
-            }
-            if (entry.releasedAt.isNotBlank()) {
-                builder.append("  ").append(entry.releasedAt)
-            }
-            val changelog = entry.changelog.trim()
-            if (changelog.isNotBlank()) {
-                builder.append('\n').append(changelog)
-            }
-        }
-        return builder.toString()
-    }
-
-    private fun extractVersionFromUrl(url: String): String? {
-        return Regex("(\\d+\\.\\d+\\.\\d+)").find(url)?.value
-    }
-
-    private fun isMoreSpecificVersion(candidate: String, current: String): Boolean {
-        return candidate.count { it == '.' } > current.count { it == '.' }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -613,5 +394,11 @@ class MainActivity : AppCompatActivity() {
         } else {
             typedValue.data
         }
+    }
+
+    companion object {
+        const val EXTRA_OPEN_SETTINGS_TAB = "open_settings_tab"
+        private const val KEY_READER_OPEN = "reader_open"
+        private const val READER_FRAGMENT_TAG = "reading_overlay"
     }
 }

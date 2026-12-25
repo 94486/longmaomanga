@@ -1,136 +1,78 @@
 [中文](./README.md) | English | [Português (Brasil)](./README_PT_BR.md) | [Русский](./README_RU.md)
 
-# Manga Translator 📖
+# LongMaoManga
 
-An Android app for translating and reading manga. It detects speech bubbles and free-standing text, combines local or cloud OCR with AI translation, or sends images directly to a vision model, then overlays translations on the original pages. It supports batch library translation, webtoon reading, and screen translation over other apps.
+A fully offline Android manga translation and reading app. Bubble and text detection, OCR, translation, and typesetting all run on the device. It does not depend on online services, and the app manifest requests no network permission. Requires Android 7.0 (API 24) or later; only `arm64-v8a` is packaged.
 
-**Bring your own translation API.** Detection and local OCR can run on your device; translation requires a configured AI service.
+> This project is a fork of [jedzqer/manga-translator-android](https://github.com/jedzqer/manga-translator-android) (Manga Translator by [jedzqer](https://github.com/jedzqer)), rebuilt for offline use with a redesigned interface. Both the original project and this modified version are licensed under **AGPL-3.0**. See [Original Project & License](#original-project--license).
 
-[Download APK](https://github.com/jedzqer/manga-translator-android/releases) · [English Tutorial](./Tutorial/Tutorial_EN.md)
+## Documentation
 
-Requires Android 7.0 (API 24) or later.
+- [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md): complete third-party component, version, and link index.
+- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md): formal third-party notices and license text index.
+- [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md): full open-source compliance audit, release blockers, and remediation records.
+- [AGENTS.md](./AGENTS.md): development constraints, architecture guide, and verification steps.
 
-| Original | Translated |
-| --- | --- |
-| ![Original](./Tutorial/FirePunch.webp) | ![Translated](./Tutorial/translated.webp) |
+## Features
 
-## Key Features
-
-- **Manga library**: folders, collections and chapters, tags, sorting and batch actions; import images or manga folders, and import/export CBZ, ZIP and PDF.
-- **Translation options**: local OCR, API OCR, AI OCR supplementation for low-confidence recognition, direct vision-language (VL) translation, and full-text fast translation. Translate folders, collections or multiple selections.
-- **Context across pages**: combine pages into AI requests while saving each page separately; full-text fast translation maintains a glossary and a rolling story synopsis.
-- **Reading and editing**: horizontal paging, webtoon scrolling, tiled loading for large images, zoom, draggable bubbles, manual region selection and saved reading progress. Webtoon mode supports seam repair and cross-page bubble merging.
-- **Layout and fonts**: horizontal or vertical text, custom fonts, bold text, bubble shapes, size, opacity and text fill ratios. Reader and floating overlays have separate bubble settings; reading and export share the reader settings.
-- **Automatically match the background** is on by default. In the reader and in exported images, it removes detected lettering from free-text regions and manually drawn boxes while preserving as much of the surrounding artwork as possible.
-- **Screen translation**: capture the screen and overlay translations, with manual selection, configurable floating-ball gestures, translucent touch-through mode or opaque mode.
-- **AI configuration**: OpenAI-compatible Chat, OpenAI Responses and Gemini formats; save multiple providers with a shared model catalog and assign separate main, visual and OCR models; custom request parameters, prompts and translation styles. Folders and collections can override the global style.
-- **Custom prompts**: edit 7 modes for the current interface language, import/export individual JSON files, or transfer all modes as a ZIP with Export prompt pack / Import prompt pack; exports include drafts and a valid pack is saved immediately on import. See the [custom prompts tutorial](Tutorial/Tutorial_EN.md#custom-prompts).
-- **Tasks and backups**: background progress and completion notifications, in-app logs and update checks; separately back up manga and translations or app configuration, including providers and custom fonts.
-
-## Choosing a Translation Mode
-
-| Mode | Workflow and use |
-| --- | --- |
-| Standard | Detect regions → OCR → text-model translation. Use local OCR or an OpenAI-compatible OCR API; optionally supplement low-confidence local results with AI OCR. |
-| Direct VL | Send images with labeled region IDs to a model that supports image input. Library translation can include the full page or only bubbles; screen translation uses bubbles on a white mask. |
-| Full-text fast translation | Process bounded windows of pages through OCR, glossary extraction, rolling synopsis updates and text translation. Useful for continuous story context. The first translated page takes longer; glossary processing is always enabled, and this mode does not use direct VL translation. |
-
-“Pages per request” accepts 1–500; 1 disables merging, and VL uses at most 50 pages per request. Merging affects AI requests only: images and results remain separate pages. The app adjusts processing windows to available memory, and text requests are also batched against the model context budget.
-
-Model context settings accept separate maximum input, maximum output and total context limits. Leave a field blank if its limit is unknown. The service enforces its actual limits. Enter the limits of your actual model, especially for local deployments with smaller context windows.
-
-## Language Support
-
-Enter any translation target in **Translation target language** in Settings. For more natural regional wording, specify the language variety or region, such as **Brazilian Portuguese**, **Canadian French**, **Traditional Chinese (Taiwan)**, or **American English**. Results depend on the selected provider and model.
-
-The app UI is currently available in Simplified Chinese, Traditional Chinese, English, Brazilian Portuguese, and Russian. UI language and translation target are configured independently.
-
-Set the source language per folder: Japanese, English, Korean, Simplified Chinese, Traditional Chinese, mixed Chinese/English, French, Spanish, Portuguese, German, Italian or Russian. Russian recognition requires API OCR. When starting screen translation, choose the source language. For Simplified or Traditional Chinese translations, you can also choose a layout direction.
+- **Manga library**: folders and chapter collections, tags, sorting, and batch actions; import images or manga directories from storage, and import/export CBZ, ZIP, and PDF.
+- **Offline translation**:
+  - A local dual-label detection model recognizes speech bubbles and free-standing text. OpenCV inpainting removes original lettering, and translations are typeset to fit bubble contours.
+  - Local PP-OCRv6 OCR recognizes source text, and the bundled **VoxNexus-MT-0.6B** engine translates it locally.
+  - Page-by-page, whole-folder, collection, and multi-select batch translation; translate-bubbles-only mode; full-text fast translation. Full-text fast translation processes pages in memory-sized windows, connects adjacent pages in webtoon mode, and reuses the existing glossary.
+  - Translation target language is selected in Settings: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, German, Spanish, Italian, Russian, and Brazilian Portuguese.
+- **Reading and editing**: horizontal paging, webtoon scrolling, tiled loading for long images, zoom; draggable and adjustable translation bubbles with retranslation; automatic background adaptation; separate appearance settings for normal and floating bubbles; global custom fonts and per-bubble horizontal/vertical layout.
+- **Floating translation**: after granting overlay and screen-capture permissions, translate content in other apps and **overlay the translation in place**. Floating-ball gestures: tap to translate or toggle original/translation, double-tap to clear, triple-tap to retranslate, long-press to open the menu, and tap during translation to cancel. Includes floating source-language selection, translucent touch-through and opaque frozen display modes, plus independent floating bubble appearance settings.
+- **Interface and settings**: five UI languages (Simplified Chinese, Traditional Chinese, English, Brazilian Portuguese, Russian); multiple themes and custom themes; reading display, page-turn animation, bubble font and bubble appearance; log viewing/sharing; separate backup export/import for manga+translations and app settings.
+- **Not included**: online AI translation, online OCR, VL full-page translation, AI provider/API configuration, custom prompts, online update checks, and usage tutorials.
 
 ## Quick Start
 
-1. Install the APK and open Settings → **AI configuration**: save a provider URL, key and API format first, then enter a model ID or fetch the provider's list and add a model. Review the vision and reasoning capabilities from Models.dev (set them manually when no data is found). Finally, pick the main translation model under **Choose translation models**.
-2. Choose recognition settings. Local OCR is ready to use; select a saved vision model under **OCR settings** → **Choose OCR model** for API OCR and supplementation. Direct VL can use a dedicated vision model or follow the main translation model.
-3. Import images, folders or CBZ / ZIP / PDF files into the library. Check page order and choose the source language, reading mode and translation mode.
-4. Start folder or collection translation and follow task progress. Open the reader to adjust bubble positions, layout and fonts.
-5. For screen translation, grant overlay and screen-capture permissions, choose a language and start the floating ball. Use its actions to translate or clear the screen.
+1. In **Library**, tap **Import folder** or **Import archive** to import manga; or tap **New folder** and add images.
+2. Choose the translation target language in **Settings → Translation & overlay**. On a work page, **Translation & reading** lets you change its source language, reading mode (horizontal paging/webtoon scroll), and bubble layout.
+3. Tap **Translate** on the work page to start offline translation, then **Start reading** when it finishes. **Typeset folder** writes existing translations back into exported images.
+4. Tap **Floating** in **Library**, choose the source language, and grant screen capture. Use the floating ball in other apps to translate the current screen. Default overlay language, display mode, and gestures can be changed in **Settings → Translation & overlay → Floating translation & gestures**.
 
-## FAQ
+## Data and Backup
 
-**What API URL should I enter?**
+- Library files, OCR caches, and translations are stored under `Android/data/com.longmaomanga.manga/files/manga_library/`:
+  - `*.json`: per-page translation results (user data; not invalidated by language, mode, or version changes).
+  - `*.ocr.json`: rebuildable OCR cache.
+  - `glossary.json`: existing glossary (offline mode only reads and reuses it; it does not extract new terms); `synopsis*.json`: compatibility location for story synopsis files, not updated in offline mode.
+- In **Settings → Data & about**, export or import a backup with separate choices:
+  - Manga and translations: manga images, saved translations, OCR caches, glossaries, library preferences, and reading progress.
+  - App settings: app preferences and custom fonts. The offline version exposes no API key or online service settings.
 
-Use the address supplied by your provider, such as `https://api.deepseek.com/v1`. OpenAI-compatible Chat appends `/chat/completions`; Responses appends `/responses`. URLs already ending in the matching endpoint are used as-is; the app does not insert `/v1`. API OCR uses the selected model’s provider format. Match the format, model name and image-input support to your provider. See the [Configure an API section of the English Tutorial](./Tutorial/Tutorial_EN.md#2-configure-an-api).
+## Building
 
-**What if requests exceed limits, time out or return incomplete translations?**
-
-Check your provider balance, network, error details and model context settings. Reduce concurrency or pages per request. Larger batches are not necessarily faster and may reduce quality. The app batches requests automatically and uses bounded retries; full-text fast translation does not require manually splitting an entire folder.
-
-**Why did existing translations stay the same after changing language, model or style?**
-
-Saved translations are user data and remain available regardless of setting changes. Explicitly retranslate to replace them; partially completed pages fill only untranslated bubbles. OCR cache validity is checked separately against recognition settings.
-
-**Will translation resume automatically after the app process is stopped?**
-
-No. Start the task again yourself; existing page translations and valid OCR caches let the app skip completed work.
-
-**Why can’t I interact with the app underneath translated bubbles?**
-
-Opaque mode intercepts screen touches. Use a configured clear-screen gesture to exit; this mode requires at least one such gesture. Choose translucent touch-through mode to interact with the underlying app. On Android 12 and later, its window opacity is capped at 80%.
-
-**Why can’t I connect to a local-network service?**
-
-Check the server address and network connectivity. On Android 17 and later, also grant local-network access from Settings.
-
-## Data and Backups
-
-The manga library is stored in the app’s external private directory: `Android/data/com.manga.translate.v3/files/manga_library/`.
-
-| Data | Contents |
-| --- | --- |
-| `*.json` | Per-page translation results |
-| `*.ocr.json` | Rebuildable OCR cache |
-| `glossary.json` | Folder glossary |
-| `synopsis.json` / `synopsis_<target language>.json` | Full-text fast translation synopsis, separated by target language |
-
-Standard translation can disable glossary processing: existing terms remain available as context, but no new terms are added. OCR results merged across pages are kept only in memory.
-
-Export an app backup from Settings, choosing manga and translations (including library preferences and reading progress), app configuration (including AI providers and models, API keys and custom fonts), or both. Export before uninstalling or moving devices, and keep backups containing keys private.
-
-## Build from Source
-
-### Environment and Commands
-
-- JDK 17.
-- Android SDK Platform 37 and Build Tools 37.0.0.
-- Use the repository’s Gradle Wrapper (9.3.1). Plugin and dependency versions are defined in `build.gradle.kts` and `app/build.gradle.kts`.
-- The registered Gradle module is `:app`; source packages are organized by business domain.
-
-Set the SDK path with `ANDROID_HOME` or `sdk.dir` in `local.properties`, then run:
+Requirements: JDK 17, Android SDK Platform 37, Build Tools 37.0.0. Native libraries and model assets are large; the project still compiles without models, but detection/OCR/translation will fail at runtime when a required file is missing.
 
 ```bash
 ./gradlew :app:compileDebugKotlin
-./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
-./gradlew :app:assembleRelease
-./gradlew :app:lint
+./gradlew :app:testDebugUnitTest
 ```
 
-Debug APKs are written to `app/build/outputs/apk/debug/`; release APKs go to `app/build/outputs/apk/release/`. Configure release signing through Gradle properties `STORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without signing configuration, release artifacts are not automatically signed.
+- Application ID: `com.longmaomanga.manga`; version is maintained in `app/build.gradle.kts`.
+- Debug APK output: `app/build/outputs/apk/debug/`.
+- Release signing uses Gradle properties `STORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD`; without signing configuration, release output is unsigned.
+- Example targeted test: `./gradlew :app:testDebugUnitTest --tests 'com.manga.translate.SettingsStoreTest'`.
 
-### Models and Assets
+### Models and Native Libraries
 
-The bubble/text segmentation model that ships with this repository needs no extra download:
+Make sure these resources are present before building. The repository currently tracks the dual-label detection model, prompts, and license documents; resources not marked as tracked must be prepared locally.
 
-- `assets/models/detection/mixed-dual-s-e5_float16.tflite`: dual-label (bubble / free text) instance segmentation, trained with Ultralytics YOLO26s-seg on annotated data, 1472x1472 input, TFLite FP16, about 21 MB, released under AGPL-3.0 like the rest of this project
-- SHA-256: `d030134cb00fb178a6433a8f2cfe5680c0bf34365ec64e0f6e5d0f28ec252c76`
+- `assets/models/detection/mixed-dual-s-e5_float16.tflite`: dual-label (bubble/free text) YOLO26s-seg detection model, TFLite FP16, about 21 MB, tracked in the repository (AGPL-3.0).
+- `assets/models/voxnexus/VoxNexus-MT-0.6B-Q4_0.gguf`: VoxNexus-MT-0.6B local translation model (present in the current workspace, not tracked in Git); source <https://huggingface.co/VoxNexus/VoxNexus-MT-0.6B-GGUF>; license terms in `THIRD_PARTY_LICENSES/voxnexus-mt/`.
+- `app/src/main/jniLibs/arm64-v8a/`: VoxNexus CLI/engine plus llama.cpp, ggml, and libc++ native libraries (not tracked in Git).
+- Local OCR models (not tracked in Git; download from the links below):
+  - `assets/models/detection/ppocrv6_small_det_640_fp32.tflite`
+  - `assets/models/ocr/ppocrv6_small_rec_{320,640,960}_fp32.tflite`
+  - `assets/models/ocr/characters.json`
+  - Optional Korean OCR: `assets/models/ocr/korean_PP-OCRv5_mobile_rec.onnx` and `korean_PP-OCRv5_mobile_rec_dict.txt` (not bundled in the current build; add them to enable Korean source text).
+- Built-in prompts live in `assets/prompts/`, with Chinese and English templates selected by UI language and `{{TARGET_LANGUAGE}}` injected at request time.
 
-All other models are third-party models and are not distributed with this repository. Download them yourself and place them at the paths below before building:
-
-- `assets/models/detection/ppocrv6_small_det_640_fp32.tflite`: Paddle text-line detection inside OCR regions
-- `assets/models/ocr/ppocrv6_small_rec_{320,640,960}_fp32.tflite` and `assets/models/ocr/characters.json`: Japanese, English, Chinese, and mixed OCR
-- `assets/models/ocr/korean_PP-OCRv5_mobile_rec.onnx` and `assets/models/ocr/korean_PP-OCRv5_mobile_rec_dict.txt`: Korean OCR and character dictionary
-
-Download them from the upstream repositories yourself; upstream filenames match:
+PP-OCRv6 LiteRT downloads (<https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT>):
 
 ```bash
 cd assets/models
@@ -138,39 +80,27 @@ litert=https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT/resolve/mai
 curl -fL -o detection/ppocrv6_small_det_640_fp32.tflite $litert/ppocrv6_small_det_640_fp32.tflite
 for w in 320 640 960; do curl -fL -o ocr/ppocrv6_small_rec_${w}_fp32.tflite $litert/ppocrv6_small_rec_${w}_fp32.tflite; done
 curl -fL -o ocr/characters.json $litert/characters.json
-kr=https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/resolve/main
-curl -fL -o ocr/korean_PP-OCRv5_mobile_rec.onnx $kr/inference.onnx
 ```
 
-- PP-OCRv6 LiteRT models: https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT
-- Korean OCR model: https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx (rename `inference.onnx` to `korean_PP-OCRv5_mobile_rec.onnx`; write the `PostProcess.character_dict` entries of `inference.yml` one per line to `korean_PP-OCRv5_mobile_rec_dict.txt`, 11945 lines)
+Optional Korean OCR (<https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx>): download `inference.onnx` as `korean_PP-OCRv5_mobile_rec.onnx`; write `PostProcess.character_dict` from `inference.yml` line by line to `korean_PP-OCRv5_mobile_rec_dict.txt` (11945 lines).
 
-Without the third-party models the project still compiles, but local detection or OCR fails at runtime because the assets are missing.
+## Original Project & License
 
-General OCR and line detection use LiteRT GPU FP32 with CPU fallback. Recognition loads 320/640/960 models on demand by line aspect ratio; wider lines are scaled in full to 960. The dictionary retains its original CTC indices. Korean recognition still uses ONNX.
-The app retains centered letterboxing, axis-aligned line boxes and Android image resizing; it does not claim pixel parity with the upstream OpenCV/PyTorch pipeline.
+- **Original project**: Manga Translator (Android), by **jedzqer**, <https://github.com/jedzqer/manga-translator-android>.
+- **Relationship**: This project is a modified fork of the original project. The root `LICENSE` retains the original `manga-translator-android` copyright notice (`Copyright (C) 2026 jedzqer`) and the full AGPL-3.0 license text.
+- **Main changes**: removed online AI translation, online OCR, VL translation, and their configuration entry points; integrated the local VoxNexus translation engine; redesigned the app name/icon, Material 3-style UI, reading experience, settings, and floating translation/floating-ball interaction.
+- **License obligations**: Source code and modifications in this fork are released under **AGPL-3.0**. If you redistribute a modified version or offer the app as a network service, you must make the complete corresponding source code available under AGPL-3.0 and preserve the original copyright notice and license. The bundled dual-label detection model follows the AGPL-3.0 terms of Ultralytics YOLO26s-seg.
+- **Where notices live**: To keep the app unobstructed, **About** only shows the app version, offline engine name, and the “Powered by VoxNexus” attribution; it does not show original-project links/names, modification notes, or full third-party license texts. Upstream attribution, modification notes, and full third-party license documents are kept in the repository documentation, `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `THIRD_PARTY_LICENSES/`; include these documents when distributing an APK.
 
-Built-in prompts live in `assets/prompts/` in Simplified Chinese and English versions. The target language is supplied through a template variable. Asset filenames must match the code.
+## Third-Party Components & Credits
 
-## Acknowledgements
+See [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md) for the complete acknowledgements with versions and links, and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for formal notices.
 
-- [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
-- [Ultralytics](https://github.com/ultralytics/ultralytics): YOLO26s-seg training framework, used to train the segmentation model bundled with this repository (AGPL-3.0).
-- [LiteRT Community](https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT): PP-OCRv6 LiteRT models.
-- All contributors and users for their support.
+- **Original project**: Manga Translator (Android), by **jedzqer**, <https://github.com/jedzqer/manga-translator-android>, AGPL-3.0.
+- **Translation engine & models**: VoxNexus-MT-0.6B (VoxNexus MT Community License 1.0 + Gemma Terms of Use); VoxNexus native engine / llama.cpp / ggml (MIT); LLVM libc++ (Apache-2.0 with LLVM Exceptions).
+- **Detection & OCR**: Ultralytics YOLO26s-seg (detection model under AGPL-3.0); PaddleOCR / PP-OCRv6 LiteRT (Apache-2.0); optional Korean OCR (Apache-2.0, not bundled).
+- **Android runtime & UI**: AndroidX / Jetpack (Apache-2.0), Material Components for Android (Apache-2.0), Kotlin / kotlinx.coroutines / kotlinx.serialization (Apache-2.0), OkHttp / Okio (Apache-2.0), Guava (Apache-2.0), JSpecify (Apache-2.0).
+- **Inference, file & image processing**: Google LiteRT (Apache-2.0; transitively brings Google Play AI/Asset Delivery and Play Services, subject to Play Core SDK Terms and Android SDK License), Microsoft ONNX Runtime (MIT), Zip4j (Apache-2.0), PDFBox-Android (Apache-2.0), Bouncy Castle (Bouncy Castle Licence), OpenCV 4.12.0 and OpenCV FSR (Apache-2.0), avif-coder 2.2.1 with bundled native libraries (inconsistent license metadata; high-risk remediation pending, see `COMPLIANCE_AUDIT.md`).
+- **Test tools (not shipped in release APK)**: JUnit 4 (EPL-1.0), Robolectric (MIT), OkHttp MockWebServer (Apache-2.0), AndroidX Test (Apache-2.0), OW2 ASM (BSD-3-Clause), ICU4J (Unicode-3.0), javax.annotation (CDDL + GPLv2 with Classpath Exception), etc.
 
-## License
-
-This project's source code and the segmentation model `assets/models/detection/mixed-dual-s-e5_float16.tflite` bundled with this repository are released under [AGPL-3.0](./LICENSE), Copyright (C) 2026 jedzqer. If you distribute a modified version, or offer this app as a network service, you must make the complete corresponding source code available under AGPL-3.0. Before redistributing the model or using it in a closed-source commercial setting, evaluate and meet your obligations under AGPL-3.0 and the Ultralytics license terms.
-
-The bundled model was trained with Ultralytics YOLO26s-seg and therefore inherits AGPL-3.0; using this app in a closed-source or commercial setting requires an Ultralytics Enterprise License.
-
-Third-party models are not distributed with this repository and keep their own licenses: the PP-OCRv6 LiteRT models and the Korean OCR model are Apache-2.0.
-
-## Community
-
-[Discord server](https://discord.gg/qxfC2kqfr)
-
-If you like this project, please consider giving it a star.
-
-[![Star History Chart](https://api.star-history.com/svg?repos=jedzqer/manga-translator-android&type=date&legend=top-left)](https://www.star-history.com/#jedzqer/manga-translator-android&type=date&legend=top-left)
+See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md) for formal notices and the full open-source compliance audit.

@@ -17,6 +17,13 @@
             android:textColor="?attr/dialogHintTextColor"
             android:textSize="13sp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/normal_bubble_section"
+            android:textAppearance="@style/Widget.MangaTranslator.SettingsSection" />
+
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.MangaTranslator.Input"
             android:layout_width="match_parent"
@@ -77,6 +84,13 @@
             android:layout_marginTop="14dp"
             android:text="@string/normal_bubble_auto_adapt_color"
             android:textColor="?attr/dialogTextColor" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/free_bubble_section"
+            android:textAppearance="@style/Widget.MangaTranslator.SettingsSection" />
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.MangaTranslator.Input"

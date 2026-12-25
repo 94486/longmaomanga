@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 
 internal class PendingBubbleRetranslator(
     context: Context,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext),
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true),
     private val bubbleTextRecognizer: BubbleTextRecognizer,
     private val textBubbleTranslationCoordinator: TextBubbleTranslationCoordinator
 ) {

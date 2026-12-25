@@ -19,10 +19,13 @@ internal class FloatingBubbleTranslationCoordinator(
     private val llmClient: LlmGateway,
     private val floatingTranslationCacheStore: FloatingTranslationCacheStore,
     private val settingsStore: SettingsStore,
-    private val vlPageCoordinator: VlPageTranslationCoordinator = VlPageTranslationCoordinator(llmClient, floatingTranslationCacheStore)
+    private val vlPageCoordinator: VlPageTranslationCoordinator = VlPageTranslationCoordinator(llmClient, floatingTranslationCacheStore),
+    localTranslator: LocalBubbleTranslator? = null
 ) {
+    private val localTranslator = localTranslator
     private val textBubbleTranslationCoordinator = TextBubbleTranslationCoordinator(
-        llmClient = llmClient
+        llmClient = llmClient,
+        localTranslator = localTranslator
     )
 
     suspend fun translateTextBubbles(
@@ -40,7 +43,7 @@ internal class FloatingBubbleTranslationCoordinator(
             AppLogger.log(logTag, "Skip translate: no translatable text")
             return bubbles
         }
-        if (!llmClient.isConfigured(apiSettings)) {
+        if (localTranslator == null && !llmClient.isConfigured(apiSettings)) {
             AppLogger.log(logTag, "Missing translate API settings")
             throw LlmRequestException(
                 LlmErrorCode.MissingTranslateApiSettings

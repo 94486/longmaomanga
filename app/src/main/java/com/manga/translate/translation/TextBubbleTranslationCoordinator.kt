@@ -11,7 +11,8 @@ import com.manga.translate.platform.AppLogger
 import com.manga.translate.settings.ApiSettings
 
 internal class TextBubbleTranslationCoordinator(
-    private val llmClient: LlmGateway
+    private val llmClient: LlmGateway,
+    private val localTranslator: LocalBubbleTranslator? = null
 ) {
 
     suspend fun translateBubbles(
@@ -37,6 +38,46 @@ internal class TextBubbleTranslationCoordinator(
             return TextBubbleTranslationBatchResult(bubbles = bubbles, glossaryUsed = emptyMap())
         }
 
+        val ordered = if (preserveInputOrder) {
+            translatable
+        } else {
+            translatable.sortedWith(compareBy({ it.rect.top }, { it.rect.left }, { it.id }))
+        }
+
+        if (localTranslator != null) {
+            val localItems = ordered.map {
+                LocalTranslationItem(
+                    id = it.id,
+                    text = normalizeOcrText(it.sourceText, language)
+                )
+            }
+            AppLogger.log(logTag, "Local translate request segments=${localItems.size}")
+            val translatedById = localTranslator.translate(
+                items = localItems,
+                language = language,
+                glossary = glossary,
+                logTag = logTag
+            )
+            val translatedMap = HashMap<Int, String>(translatable.size)
+            val removedIds = LinkedHashSet<Int>()
+            for (source in translatable) {
+                val translatedText = translatedById[source.id]?.trim().orEmpty()
+                if (translatedText.isBlank()) removedIds.add(source.id)
+                else {
+                    translatedMap[source.id] = translatedText
+                    AppLogger.log(
+                        logTag,
+                        "Local result id=${source.id} in=${source.sourceText.take(24)} out=${translatedText.take(32)}"
+                    )
+                }
+            }
+            return TextBubbleTranslationBatchResult(
+                bubbles = mergeBubbleTranslations(bubbles, translatedMap, removedIds),
+                glossaryUsed = emptyMap(),
+                removedBubbleIds = removedIds
+            )
+        }
+
         val resolvedApiSettings = apiSettings
         if (!llmClient.isConfigured(resolvedApiSettings)) {
             AppLogger.log(logTag, "Skip translate: LLM client not configured")
@@ -47,11 +88,6 @@ internal class TextBubbleTranslationCoordinator(
         val removedBubbleIds = LinkedHashSet<Int>()
 
         AppLogger.log(logTag, "Translate request segments=${translatable.size}")
-        val ordered = if (preserveInputOrder) {
-            translatable
-        } else {
-            translatable.sortedWith(compareBy({ it.rect.top }, { it.rect.left }, { it.id }))
-        }
         val requestItems = ordered.map {
             LlmBubbleTranslationRequestItem(
                 id = it.id,

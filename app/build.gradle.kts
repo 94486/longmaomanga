@@ -17,7 +17,7 @@ android {
         !keyAliasProp.isNullOrBlank() &&
         !keyPasswordProp.isNullOrBlank()
 
-    ndkVersion = "27.1.12297006"
+    ndkVersion = "28.2.13676358"
     externalNativeBuild.cmake {
         path = file("src/main/cpp/CMakeLists.txt")
         version = "3.22.1"
@@ -25,11 +25,11 @@ android {
 
     defaultConfig {
         externalNativeBuild.cmake.arguments += "-DANDROID_STL=c++_shared"
-        applicationId = "com.manga.translate.v3"
+        applicationId = "com.longmaomanga.manga"
         minSdk = 24
         targetSdk = 37
-        versionCode = 143
-        versionName = "3.9.7"
+        versionCode = 1
+        versionName = "0.1.0-offline"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -94,6 +94,9 @@ android {
 
     packaging {
         jniLibs {
+            // VoxNexus ships an executable libvoxnexus_cli.so; legacy packaging keeps native
+            // libraries in nativeLibraryDir so ProcessBuilder can launch it directly.
+            useLegacyPackaging = true
             keepDebugSymbols += setOf(
                 "**/libonnxruntime.so",
                 "**/libonnxruntime4j_jni.so",
@@ -109,7 +112,9 @@ android {
         }
     }
 
-    androidResources { noCompress += "tflite" }
+    androidResources {
+        noCompress += listOf("tflite", "gguf")
+    }
 
     sourceSets["main"].assets.directories.addAll(listOf("src/main/assets", "../assets"))
 }
@@ -158,3 +163,4 @@ dependencies {
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }
+

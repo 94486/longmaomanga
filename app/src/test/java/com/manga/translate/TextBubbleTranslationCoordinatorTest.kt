@@ -133,6 +133,41 @@ class TextBubbleTranslationCoordinatorTest {
         assertEquals(listOf("原文上", "原文中", "原文下"), gateway.lastRequestTexts)
     }
 
+    @Test
+    fun `local voxnexus translator bypasses online gateway`() = runBlocking {
+        val gateway = FakeLlmGateway(
+            LlmBubbleTranslationResult(items = emptyList(), glossaryUsed = emptyMap())
+        )
+        val seen = ArrayList<Pair<Int, String>>()
+        val local = object : com.manga.translate.translation.LocalBubbleTranslator {
+            override suspend fun translate(
+                items: List<com.manga.translate.translation.LocalTranslationItem>,
+                language: TranslationLanguage,
+                glossary: Map<String, String>,
+                logTag: String
+            ): Map<Int, String> {
+                seen.addAll(items.map { it.id to it.text })
+                return mapOf(2 to "遵命！", 7 to "明白！")
+            }
+        }
+        val coordinator = TextBubbleTranslationCoordinator(gateway, local)
+
+        val result = coordinator.translateBubbles(
+            bubbles = listOf(
+                pendingBubble(2, "いたします！", top = 20f),
+                pendingBubble(7, "承知！！", top = 40f)
+            ),
+            glossary = emptyMap(),
+            promptAsset = "prompts/llm_prompts.json",
+            logTag = "Test",
+            translationMode = "standard"
+        )
+
+        assertEquals(listOf(2 to "いたします!", 7 to "承知!!"), seen)
+        assertEquals("遵命！", result?.bubbles?.first { it.id == 2 }?.translatedText)
+        assertEquals("明白！", result?.bubbles?.first { it.id == 7 }?.translatedText)
+    }
+
     private fun pendingBubble(id: Int, source: String, top: Float = 0f): BubbleTranslation {
         return BubbleTranslation.pending(id, RectF(0f, top, 10f, top + 10f), originalText = source)
     }

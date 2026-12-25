@@ -14,9 +14,9 @@ import kotlinx.coroutines.CoroutineScope
  * (imports) and [ExportCoordinator] (export orchestration wrapping
  * [LibraryExporter], which uses [ExportStorageBackend] as its storage layer).
  *
- * `ExportFormat` physically lives in ExportCoordinator.kt; the typealias below
- * keeps `LibraryImportExportCoordinator.ExportFormat` references working
- * unchanged (see [LibraryDialogs] and [LibraryFragment]).
+ * `ExportFormat` 定义在 ExportCoordinator.kt；下方 typealias 将同一类型暴露为
+ * `LibraryImportExportCoordinator.ExportFormat`，供 [LibraryDialogs]、[LibraryFragment]
+ * 等调用方使用。
  */
 internal class LibraryImportExportCoordinator(
     context: Context,

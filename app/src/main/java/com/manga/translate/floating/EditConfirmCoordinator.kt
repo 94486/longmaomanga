@@ -81,9 +81,8 @@ internal class EditConfirmCoordinator(
     fun isConfirmPending(): Boolean = state == State.CONFIRMING && confirmInFlight
 
     /**
-     * Starts a new edit session over [session], storing a deep snapshot for
-     * rollback. Overwrites any previous session state (matches the legacy
-     * re-entry semantics of the service).
+     * 基于 [session] 开启新的编辑会话并保存深拷贝快照用于回滚。
+     * 新会话会覆盖此前的会话状态。
      */
     fun beginEdit(session: TranslationResult) {
         editSessionSnapshot = session.deepCopy()

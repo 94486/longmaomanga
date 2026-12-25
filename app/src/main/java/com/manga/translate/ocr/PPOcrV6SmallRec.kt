@@ -12,7 +12,7 @@ import kotlin.math.ceil
 
 class PPOcrV6SmallRec(
     context: Context,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) : OcrEngine, AutoCloseable {
     private val context = context.applicationContext
     private val charset = context.assets.open("models/ocr/characters.json").bufferedReader().use {

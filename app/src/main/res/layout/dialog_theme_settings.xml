@@ -31,18 +31,21 @@
 
         <RadioButton
             android:id="@+id/theme_pastel_radio"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="@string/theme_pastel" />
 
         <RadioButton
             android:id="@+id/theme_deep_sea_radio"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="@string/theme_deep_sea" />
 
         <RadioButton
             android:id="@+id/theme_retro_radio"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:text="@string/theme_retro" />
@@ -55,6 +58,7 @@
 
             <RadioButton
                 android:id="@+id/theme_custom_radio"
+                android:visibility="gone"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1"
@@ -62,6 +66,7 @@
 
             <Button
                 android:id="@+id/custom_theme_colors_button"
+                android:visibility="gone"
                 style="@style/Widget.MangaTranslator.DialogActionButton"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"

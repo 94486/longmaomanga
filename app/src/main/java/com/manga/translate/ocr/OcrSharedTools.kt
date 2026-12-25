@@ -20,7 +20,7 @@ import kotlinx.coroutines.CancellationException
 
 class OcrEngineRegistry(
     context: Context,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) {
     internal fun loadOcrSettings() = settingsStore.loadOcrApiSettings()
 

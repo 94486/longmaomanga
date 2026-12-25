@@ -10,6 +10,8 @@ import com.manga.translate.library.LibraryRepository
 import com.manga.translate.library.LibraryUiCallbacks
 import com.manga.translate.library.ExportTaskHost
 import com.manga.translate.network.LlmClient
+import com.manga.translate.offline.VoxEngine
+import com.manga.translate.offline.VoxNexusBubbleTranslator
 import com.manga.translate.ocr.BubbleTextRecognizer
 import com.manga.translate.ocr.OcrEngineRegistry
 import com.manga.translate.reader.ReadingEmptyBubbleCoordinator
@@ -22,7 +24,6 @@ import com.manga.translate.storage.OcrStore
 import com.manga.translate.storage.ReadingProgressStore
 import com.manga.translate.storage.TranslationProgressStore
 import com.manga.translate.storage.TranslationStore
-import com.manga.translate.storage.UpdateIgnoreStore
 import com.manga.translate.translation.FloatingBubbleTranslationCoordinator
 import com.manga.translate.translation.FolderTranslationCoordinator
 import com.manga.translate.translation.PendingBubbleRetranslator
@@ -35,13 +36,13 @@ import java.util.concurrent.CopyOnWriteArrayList
 internal class AppContainer(private val appContext: Context) {
     private val translationPipelines = CopyOnWriteArrayList<WeakReference<TranslationPipeline>>()
     val customPromptStore = com.manga.translate.settings.CustomPromptStore(appContext)
-    val settingsStore = SettingsStore(appContext)
+    val settingsStore = SettingsStore(appContext, offlineOnly = true)
     val crashStateStore = CrashStateStore(appContext)
-    val updateIgnoreStore = UpdateIgnoreStore(appContext)
     val readingProgressStore = ReadingProgressStore(appContext)
     val libraryRepository = LibraryRepository(appContext)
     val exportTaskHost = ExportTaskHost()
     val llmClient = LlmClient(appContext, settingsStore)
+    val voxNexusBubbleTranslator = VoxNexusBubbleTranslator(appContext)
     val ocrEngineRegistry = com.manga.translate.ocr.OcrEngineRegistry(appContext, settingsStore)
     val typesetOverlays = com.manga.translate.rendering.TypesetOverlays(appContext)
     val localModelMemoryManager = LocalModelMemoryManager {
@@ -49,6 +50,7 @@ internal class AppContainer(private val appContext: Context) {
         releasePipelineModels()
         ocrEngineRegistry.releaseLoadedEngines()
         OnnxRuntimeSupport.closeCachedSessions()
+        VoxEngine.trimMemory()
     }
     val bubbleTextRecognizer =
         com.manga.translate.ocr.BubbleTextRecognizer(llmClient, ocrEngineRegistry)
@@ -59,7 +61,10 @@ internal class AppContainer(private val appContext: Context) {
     val translationProgressStore = TranslationProgressStore()
     val floatingTranslationCacheStore = FloatingTranslationCacheStore(appContext)
     val vlPageTranslationCoordinator = com.manga.translate.translation.VlPageTranslationCoordinator(llmClient, floatingTranslationCacheStore)
-    val textBubbleTranslationCoordinator = TextBubbleTranslationCoordinator(llmClient = llmClient)
+    val textBubbleTranslationCoordinator = TextBubbleTranslationCoordinator(
+        llmClient = llmClient,
+        localTranslator = voxNexusBubbleTranslator
+    )
     private val libraryPrefs = appContext.getSharedPreferences(LIBRARY_PREFS_NAME, Context.MODE_PRIVATE)
 
     val libraryPreferencesGateway = LibraryPreferencesGateway(appContext, libraryPrefs, libraryRepository)
@@ -75,6 +80,7 @@ internal class AppContainer(private val appContext: Context) {
             settingsStore = settingsStore,
             store = translationStore,
             ocrStore = ocrStore,
+            localBubbleTranslator = voxNexusBubbleTranslator,
             ocrEngineRegistry = ocrEngineRegistry,
             bubbleTextRecognizer = bubbleTextRecognizer,
             textBubbleTranslationCoordinator = textBubbleTranslationCoordinator,
@@ -161,7 +167,8 @@ internal class AppContainer(private val appContext: Context) {
             llmClient = llmClient,
             floatingTranslationCacheStore = floatingTranslationCacheStore,
             settingsStore = settingsStore,
-            vlPageCoordinator = vlPageTranslationCoordinator
+            vlPageCoordinator = vlPageTranslationCoordinator,
+            localTranslator = voxNexusBubbleTranslator
         )
     }
 

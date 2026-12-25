@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 深靛蓝夜色底 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0" android:color="#FF30367A" />
+                <item android:offset="0.48" android:color="#FF1C2049" />
+                <item android:offset="1" android:color="#FF0D0F24" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 中心柔光 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="48"
+                android:gradientRadius="47">
+                <item android:offset="0" android:color="#7A7284FF" />
+                <item android:offset="0.55" android:color="#295B5BD6" />
+                <item android:offset="1" android:color="#005B5BD6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 左下紫色漫反射 -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="27"
+                android:centerY="88"
+                android:gradientRadius="36">
+                <item android:offset="0" android:color="#5C9B6BFF" />
+                <item android:offset="1" android:color="#009B6BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

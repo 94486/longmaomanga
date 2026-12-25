@@ -683,7 +683,7 @@ private fun unionBubbleDetections(
 
 internal class PageRegionDetector(
     context: Context,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) {
     private val appContext = context.applicationContext
     private var bubbleDetector: BubbleDetector? = null

@@ -25,17 +25,19 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * 门面类：对外契约保持不变（构造器、LlmGateway 接口、全部公开方法与 companion 函数）。
+ * 网络请求门面，实现 [LlmGateway] 并提供文本、图片与模型列表请求入口。
  *
- * 拆分后的职责委托：
- * - HttpTransport：OkHttp 执行、超时、取消、请求头、连接配置；
- * - PayloadBuilder：请求体组装（OpenAI chat / OpenAI Responses / Gemini，含 OCR 与图片载荷）；
- * - ResponseParser：响应解析、结构化内容提取、模型列表解析；
- * - RetryHandler：重试判定与退避（重试次数来自 SettingsStore）。
+ * 具体职责委托给：
+ * - [HttpTransport]：OkHttp 执行、超时、取消、请求头与连接配置；
+ * - [PayloadBuilder]：请求体组装（OpenAI Chat、OpenAI Responses、Gemini，含 OCR 与图片载荷）；
+ * - [ResponseParser]：响应解析、结构化内容提取与模型列表解析；
+ * - [RetryHandler]：重试判定与退避（重试次数来自 [SettingsStore]）。
+ *
+ * 离线产品默认的文本气泡翻译由 VoxNexusBubbleTranslator 处理；该类保留给兼容路径与相关测试。
  */
 class LlmClient(
     context: Context,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) : LlmGateway {
     private val appContext = context.applicationContext
     private val httpTransport = HttpTransport()

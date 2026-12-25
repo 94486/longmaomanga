@@ -23,7 +23,7 @@ abstract class PaddleOcrBase(
     private val modelAssetName: String,
     private val logTag: String,
     private val threadProfile: OnnxThreadProfile = OnnxThreadProfile.LIGHT,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext),
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true),
     private val dictAssetName: String? = null
 ) : OcrEngine {
     private val env = OnnxRuntimeSupport.environment()

@@ -37,17 +37,6 @@ class NotebookPaperLayout @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        paint.style = Paint.Style.FILL
-        paint.color = colors[0]
         canvas.drawColor(colors[0])
-
-        paint.strokeWidth = density.coerceAtLeast(1f)
-        paint.color = ColorUtils.blendARGB(colors[0], colors[1], 0.24f)
-        val spacing = 28f * density
-        var y = 24f * density
-        while (y < height) {
-            canvas.drawLine(0f, y, width.toFloat(), y, paint)
-            y += spacing
-        }
     }
 }

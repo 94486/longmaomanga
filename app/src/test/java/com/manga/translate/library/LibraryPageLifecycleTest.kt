@@ -39,7 +39,6 @@ class LibraryPageLifecycleTest {
 
     @Test fun `view recreation retains selection and restores latest task snapshot`() {
         val app = ApplicationProvider.getApplicationContext<MangaTranslateApp>()
-        app.appContainer.settingsStore.markTutorialPromptShown()
         val folder = requireNotNull(app.appContainer.libraryRepository.createFolder("A very long library folder title"))
         val controller = Robolectric.buildActivity(LibraryStateHostActivity::class.java).setup()
         try {
@@ -69,7 +68,6 @@ class LibraryPageLifecycleTest {
     @Config(qualifiers = "ru-w320dp-h480dp-night")
     fun `configuration change retains page owner navigation filter and selection`() {
         val app = ApplicationProvider.getApplicationContext<MangaTranslateApp>()
-        app.appContainer.settingsStore.markTutorialPromptShown()
         val folder = requireNotNull(app.appContainer.libraryRepository.createFolder("Long title"))
         val controller = Robolectric.buildActivity(LibraryStateHostActivity::class.java).setup()
         try {

@@ -121,7 +121,8 @@ internal class FolderTranslationCoordinator(
     private var cancellationRegistration: TranslationCancellationRegistry.Registration? = null
     private val glossaryLifecycle = FolderTranslationGlossary(
         glossaryStore, extractStateStore, llmClient,
-        targetKeyProvider = { PromptAssetResolver.translationTargetKey(appContext) }
+        targetKeyProvider = { PromptAssetResolver.translationTargetKey(appContext) },
+        onlineExtractionEnabled = false
     )
     private val ocrPreparation = FolderOcrPreparation(
         appContext, translationPipeline, settingsStore, ::reportImagePreprocessStage

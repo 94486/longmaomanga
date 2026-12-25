@@ -1,27 +1,15 @@
 package com.manga.translate.settings
 
 import com.manga.translate.model.AppLanguage
-import com.manga.translate.model.LinkSource
 import com.manga.translate.model.ReadingDisplayMode
 import com.manga.translate.model.ReadingPageAnimationMode
 import com.manga.translate.model.ThemeMode
+import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.platform.PromptAssetResolver
 
 internal class AppSettingsStore(
     private val storage: SettingsStoreStorage
 ) {
-    fun loadAutoUpdateCheckState(): AutoUpdateCheckState = AutoUpdateCheckState(
-        lastSuccessAt = storage.prefs.getLong("auto_update_last_success_at", 0L),
-        noUpdateCount = storage.prefs.getInt("auto_update_no_update_count", 0)
-    )
-
-    fun saveAutoUpdateCheckState(state: AutoUpdateCheckState) {
-        storage.prefs.edit()
-            .putLong("auto_update_last_success_at", state.lastSuccessAt)
-            .putInt("auto_update_no_update_count", state.noUpdateCount)
-            .apply()
-    }
-
     fun loadFloatingOnlyRecognizeBubbles(): Boolean =
         storage.prefs.getBoolean(SettingsStore.KEY_FLOATING_ONLY_RECOGNIZE_BUBBLES, false)
 
@@ -36,7 +24,10 @@ internal class AppSettingsStore(
             SettingsStore.KEY_THEME_MODE,
             ThemeMode.FOLLOW_SYSTEM.prefValue
         )
-        return ThemeMode.fromPref(saved)
+        val mode = ThemeMode.fromPref(saved)
+        return if (mode == ThemeMode.PASTEL || mode == ThemeMode.DEEP_SEA ||
+            mode == ThemeMode.RETRO || mode == ThemeMode.CUSTOM
+        ) ThemeMode.FOLLOW_SYSTEM else mode
     }
 
     fun loadTranslationTargetLanguage(): String? = storage.prefs
@@ -210,27 +201,61 @@ internal class AppSettingsStore(
         }
     }
 
-    fun loadLinkSource(): LinkSource {
-        val saved = storage.prefs.getString(
-            SettingsStore.KEY_LINK_SOURCE,
-            LinkSource.GITHUB.prefValue
-        )
-        return LinkSource.fromPref(saved)
+    fun loadFloatingBallPosition(): Pair<Int, Int>? {
+        if (!storage.prefs.contains(SettingsStore.KEY_FLOATING_BALL_X) ||
+            !storage.prefs.contains(SettingsStore.KEY_FLOATING_BALL_Y)
+        ) return null
+        val x = storage.prefs.getInt(SettingsStore.KEY_FLOATING_BALL_X, Int.MIN_VALUE)
+        val y = storage.prefs.getInt(SettingsStore.KEY_FLOATING_BALL_Y, Int.MIN_VALUE)
+        if (x == Int.MIN_VALUE || y == Int.MIN_VALUE) return null
+        return x to y
     }
 
-    fun saveLinkSource(source: LinkSource) {
-        storage.editSettings(setOf(SettingsStore.KEY_LINK_SOURCE)) {
-            putString(SettingsStore.KEY_LINK_SOURCE, source.prefValue)
+    fun saveFloatingBallPosition(x: Int, y: Int) {
+        storage.editSettings(setOf(SettingsStore.KEY_FLOATING_BALL_X, SettingsStore.KEY_FLOATING_BALL_Y)) {
+            putInt(SettingsStore.KEY_FLOATING_BALL_X, x)
+            putInt(SettingsStore.KEY_FLOATING_BALL_Y, y)
         }
     }
 
-    fun hasShownTutorialPrompt(): Boolean {
-        return storage.prefs.getBoolean(SettingsStore.KEY_TUTORIAL_PROMPT_SHOWN, false)
+    fun loadFloatingTranslationPosition(): Pair<Int, Int>? {
+        if (!storage.prefs.contains(SettingsStore.KEY_FLOATING_TRANSLATION_X) ||
+            !storage.prefs.contains(SettingsStore.KEY_FLOATING_TRANSLATION_Y)
+        ) return null
+        val x = storage.prefs.getInt(SettingsStore.KEY_FLOATING_TRANSLATION_X, Int.MIN_VALUE)
+        val y = storage.prefs.getInt(SettingsStore.KEY_FLOATING_TRANSLATION_Y, Int.MIN_VALUE)
+        if (x == Int.MIN_VALUE || y == Int.MIN_VALUE) return null
+        return x to y
     }
 
-    fun markTutorialPromptShown() {
-        storage.editSettings(setOf(SettingsStore.KEY_TUTORIAL_PROMPT_SHOWN)) {
-            putBoolean(SettingsStore.KEY_TUTORIAL_PROMPT_SHOWN, true)
+    fun saveFloatingTranslationPosition(x: Int, y: Int) {
+        storage.editSettings(setOf(SettingsStore.KEY_FLOATING_TRANSLATION_X, SettingsStore.KEY_FLOATING_TRANSLATION_Y)) {
+            putInt(SettingsStore.KEY_FLOATING_TRANSLATION_X, x)
+            putInt(SettingsStore.KEY_FLOATING_TRANSLATION_Y, y)
+        }
+    }
+
+    fun loadFloatingTranslationVisible(): Boolean {
+        return storage.prefs.getBoolean(SettingsStore.KEY_FLOATING_TRANSLATION_VISIBLE, true)
+    }
+
+    fun saveFloatingTranslationVisible(visible: Boolean) {
+        storage.editSettings(setOf(SettingsStore.KEY_FLOATING_TRANSLATION_VISIBLE)) {
+            putBoolean(SettingsStore.KEY_FLOATING_TRANSLATION_VISIBLE, visible)
+        }
+    }
+
+    fun loadFloatingTranslateLanguage(): TranslationLanguage? {
+        val saved = storage.prefs.getString(
+            SettingsStore.KEY_FLOATING_TRANSLATE_LANGUAGE,
+            null
+        ) ?: return null
+        return TranslationLanguage.entries.firstOrNull { it.prefValue == saved }
+    }
+
+    fun saveFloatingTranslateLanguage(language: TranslationLanguage) {
+        storage.editSettings(setOf(SettingsStore.KEY_FLOATING_TRANSLATE_LANGUAGE)) {
+            putString(SettingsStore.KEY_FLOATING_TRANSLATE_LANGUAGE, language.prefValue)
         }
     }
 }

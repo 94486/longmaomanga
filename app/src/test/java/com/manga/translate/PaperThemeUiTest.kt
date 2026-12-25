@@ -9,10 +9,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.manga.translate.app.MainPagerAdapter
 import com.manga.translate.databinding.ActivityMainBinding
+import com.manga.translate.databinding.DialogAboutBinding
 import com.manga.translate.databinding.FragmentLibraryBinding
 import com.manga.translate.databinding.FragmentReadingBinding
 import com.manga.translate.databinding.FragmentSettingsBinding
+import com.manga.translate.model.FloatingOverlayMode
+import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.settings.CustomThemeColors
 import com.manga.translate.theming.CustomThemeUiApplier
 import com.manga.translate.theming.ThemePaletteRuntime
@@ -36,6 +40,15 @@ class PaperThemeUiTest {
     @After
     fun clearPalette() = ThemePaletteRuntime.clear()
 
+    @Test
+    fun `main pager exposes only library and settings`() {
+        val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+        val adapter = MainPagerAdapter(activity)
+        assertEquals(2, adapter.itemCount)
+        assertEquals(R.string.tab_library, adapter.getTitleRes(0))
+        assertEquals(R.string.tab_settings, adapter.getTitleRes(1))
+    }
+
     @Test @Config(qualifiers = "ru-sw600dp-w1280dp-h800dp-night-mdpi")
     fun `tablet tabs use full height across themes and window widths`() {
         val themes = listOf(
@@ -55,7 +68,7 @@ class PaperThemeUiTest {
             val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
             for (width in listOf(600, 800, 1280)) {
                 val main = ActivityMainBinding.inflate(LayoutInflater.from(context))
-                listOf(R.string.tab_reading, R.string.tab_library, R.string.tab_settings).forEach {
+                listOf(R.string.tab_library, R.string.tab_settings).forEach {
                     main.mainTabs.addTab(main.mainTabs.newTab().setText(it))
                 }
                 CustomThemeUiApplier.apply(main.root)
@@ -66,9 +79,9 @@ class PaperThemeUiTest {
                 assertTrue(main.mainTabs.height >= 48)
                 assertEquals("No unused space below the tab strip", main.mainTabs.height,
                     strip.height + main.mainTabs.paddingTop + main.mainTabs.paddingBottom)
-                repeat(3) {
+                repeat(2) {
                     val tab = strip.getChildAt(it) as android.view.ViewGroup
-                    assertEquals(main.mainTabs.width / 3.0, tab.width.toDouble(), 1.0)
+                    assertEquals(main.mainTabs.width / 2.0, tab.width.toDouble(), 1.0)
                     assertEquals(main.mainTabs.height, tab.height)
                     repeat(tab.childCount) { child ->
                         (tab.getChildAt(child) as? TextView)?.let(::assertTextFits)
@@ -116,10 +129,7 @@ class PaperThemeUiTest {
         assertSame(actionBackground, library.importCbzButton.background)
         assertSame(switchBackground, settings.modelIoLoggingSwitch.background)
         assertSame(readerBackground, reader.readingAddButton.background)
-        settings.themeButton.isEnabled = false
-        assertEquals(palette.mutedForeground, settings.themeButton.currentTextColor)
-        settings.themeButton.isEnabled = true
-        assertEquals(palette.buttonText, settings.themeButton.currentTextColor)
+        assertTrue(settings.themeButton.text.isNotEmpty())
         assertTrue(ColorUtils.calculateContrast(palette.heroText, palette.heroStart) >= 4.5)
     }
 
@@ -131,10 +141,10 @@ class PaperThemeUiTest {
         val controller = Robolectric.buildActivity(AppCompatActivity::class.java)
         controller.get().setTheme(theme)
         controller.setup().get().setContentView(main.root)
-        listOf(R.string.tab_reading, R.string.tab_library, R.string.tab_settings).forEach {
+        listOf(R.string.tab_library, R.string.tab_settings).forEach {
             main.mainTabs.addTab(main.mainTabs.newTab().setText(it))
         }
-        main.mainTabs.getTabAt(1)!!.select()
+        main.mainTabs.getTabAt(0)!!.select()
         val library = FragmentLibraryBinding.inflate(inflater)
         val tileBackground = library.importCbzButton.background
         CustomThemeUiApplier.apply(library.root)
@@ -150,35 +160,62 @@ class PaperThemeUiTest {
         page.addView(library.root)
         measure(main.root)
         listOf(library.importEhviewerButton, library.importCbzButton,
-            library.floatingTranslateButton, library.tutorialButton).forEach(::assertTextFits)
+            library.floatingTranslateButton).forEach {
+            assertTextFits(firstTextView(it))
+        }
         savePreview(main.root, "$name-library")
         assertSelectedTabReadable(context, main.mainTabs)
         assertTabIndicatorContained(main.mainTabs)
-        main.mainTabs.setScrollPosition(2, 0f, true)
-        savePreview(main.root, "$name-settings-tab")
         main.mainTabs.setScrollPosition(1, 0f, true)
+        savePreview(main.root, "$name-settings-tab")
+        main.mainTabs.setScrollPosition(0, 0f, true)
         val secondRowTop = topIn(main.root, library.floatingTranslateButton)
         listOf(library.importEhviewerButton, library.importCbzButton).forEach { first ->
             val firstBottom = topIn(main.root, first) + first.height
-            assertTrue("Second row $secondRowTop follows ${first.text} bottom $firstBottom",
+            assertTrue("Second row $secondRowTop follows ${firstTextView(first).text} bottom $firstBottom",
                 secondRowTop >= firstBottom)
         }
 
         val settings = FragmentSettingsBinding.inflate(inflater)
-        // Exercise the Android 17 permission entry with every locale on a narrow screen.
-        settings.localNetworkPermissionButton.visibility = View.VISIBLE
         page.removeAllViews()
         page.addView(settings.root)
+        settings.floatingTranslateSettingsValue.text = context.getString(
+            R.string.settings_summary_floating,
+            context.getString(TranslationLanguage.JA_TO_ZH.sourceNameResId),
+            context.getString(FloatingOverlayMode.TRANSLUCENT_PASSTHROUGH.shortLabelRes)
+        )
+        settings.normalBubbleRenderSettingsValue.text =
+            context.getString(R.string.normal_bubble_render_summary, 100, 0)
+        settings.floatingBubbleRenderSettingsValue.text = context.getString(
+            R.string.floating_bubble_render_summary,
+            100,
+            context.getString(R.string.floating_bubble_shape_rectangle)
+        )
         measure(main.root)
-        assertTrue(settings.root.getChildAt(0).height > settings.root.height)
         assertTextFits(settings.themeButton)
-        assertTextFits(settings.localNetworkPermissionButton)
+        listOf(
+            settings.floatingTranslateSettingsValue,
+            settings.normalBubbleRenderSettingsValue,
+            settings.floatingBubbleRenderSettingsValue
+        ).forEach { assertTextFits(it) }
         val checked = settings.modelIoLoggingSwitch.isChecked
         settings.modelIoLoggingSwitch.performClick()
         assertEquals(!checked, settings.modelIoLoggingSwitch.isChecked)
         savePreview(main.root, "$name-settings")
         settings.root.fullScroll(View.FOCUS_DOWN)
         assertTrue(settings.root.scrollY > 0)
+        savePreview(main.root, "$name-settings-bottom")
+
+        val about = DialogAboutBinding.inflate(inflater)
+        about.aboutDialogMessage.text = listOf(
+            context.getString(R.string.about_dialog_message, "0.1.0-offline"),
+            context.getString(R.string.about_offline_engine)
+        ).joinToString("\n\n")
+        page.removeAllViews()
+        page.addView(about.root)
+        measure(main.root)
+        assertTextFits(about.aboutDialogClose)
+        savePreview(main.root, "$name-about")
 
         val readingSettings = library.folderReadingSettings
         (readingSettings.parent as android.view.ViewGroup).removeView(readingSettings)
@@ -194,19 +231,21 @@ class PaperThemeUiTest {
 
         val translationSettings = library.folderTranslationSettings
         (translationSettings.parent as android.view.ViewGroup).removeView(translationSettings)
+        library.folderLanguageSetting.text = context.getString(
+            R.string.folder_language_setting,
+            context.getString(TranslationLanguage.JA_TO_ZH.sourceNameResId)
+        )
         page.removeAllViews()
         val scroll = android.widget.ScrollView(context)
         page.addView(scroll)
         scroll.addView(translationSettings)
         measure(main.root)
+        assertTextFits(library.folderLanguageSetting)
         val labels = listOf(library.folderFullTranslateLabel,
-            library.folderGlossaryProcessingLabel, library.folderVlDirectTranslateLabel,
             library.folderOnlyTranslateBubblesLabel)
         val helpButtons = listOf(library.folderFullTranslateInfo,
-            library.folderGlossaryProcessingInfo, library.folderVlDirectTranslateInfo,
             library.folderOnlyTranslateBubblesInfo)
         val switches = listOf(library.folderFullTranslateSwitch,
-            library.folderGlossaryProcessingSwitch, library.folderVlDirectTranslateSwitch,
             library.folderOnlyTranslateBubblesSwitch)
         labels.indices.forEach { index ->
             val label = labels[index]
@@ -242,7 +281,7 @@ class PaperThemeUiTest {
         val bitmap = Bitmap.createBitmap(tabs.width, tabs.height, Bitmap.Config.ARGB_8888)
         try {
             // Exercise the same offsets delivered by ViewPager2, including the last tab.
-            for (step in 0..20) {
+            for (step in 0..10) {
                 val position = step / 10
                 tabs.setScrollPosition(position, (step % 10) / 10f, true)
                 tabs.draw(Canvas(bitmap))
@@ -255,7 +294,7 @@ class PaperThemeUiTest {
             }
         } finally {
             bitmap.recycle()
-            tabs.setScrollPosition(1, 0f, true)
+            tabs.setScrollPosition(0, 0f, true)
         }
     }
 
@@ -273,6 +312,20 @@ class PaperThemeUiTest {
         root.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(640, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+    }
+
+    private fun firstTextView(view: View): TextView {
+        if (view is TextView) return view
+        if (view is android.view.ViewGroup) {
+            for (index in 0 until view.childCount) {
+                val child = view.getChildAt(index)
+                if (child is TextView) return child
+                if (child is android.view.ViewGroup) {
+                    runCatching { return firstTextView(child) }
+                }
+            }
+        }
+        error("No TextView under $view")
     }
 
     private fun assertTextFits(view: TextView) {

@@ -14,7 +14,7 @@ import kotlin.math.min
 
 class PaddleTextLineDetector(
     context: Context,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) : AutoCloseable {
     private val inputWidth = 640
     private val inputHeight = 640

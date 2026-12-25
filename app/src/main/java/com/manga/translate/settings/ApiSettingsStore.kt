@@ -112,10 +112,7 @@ internal class ApiSettingsStore(
                 storage.prefs.getString(SettingsStore.KEY_FLOATING_LONG_PRESS_ACTION, null),
                 SettingsStore.DEFAULT_FLOATING_LONG_PRESS_ACTION
             ),
-            tripleTapAction = FloatingBallGestureAction.fromPref(
-                storage.prefs.getString(SettingsStore.KEY_FLOATING_TRIPLE_TAP_ACTION, null),
-                SettingsStore.DEFAULT_FLOATING_TRIPLE_TAP_ACTION
-            ),
+            tripleTapAction = loadFloatingTripleTapAction(),
             detectionTopInsetPercent = detectionTopInsetPercent,
             detectionBottomInsetPercent = detectionBottomInsetPercent,
             overlayMode = FloatingOverlayMode.fromPref(
@@ -134,6 +131,23 @@ internal class ApiSettingsStore(
             modelName = floating.modelName.ifBlank { main.modelName },
             apiFormat = main.apiFormat,
             providerId = PRIMARY_PROVIDER_ID
+        )
+    }
+
+    private fun loadFloatingTripleTapAction(): FloatingBallGestureAction {
+        val raw = storage.prefs.getString(SettingsStore.KEY_FLOATING_TRIPLE_TAP_ACTION, null)
+        val migrated = storage.prefs.getBoolean(
+            SettingsStore.KEY_FLOATING_TRIPLE_TAP_RETRANSLATE_MIGRATED,
+            false
+        )
+        // Older builds parked triple tap on "none". Promote that untouched default once so
+        // existing users get the direct retranslate shortcut without losing later explicit choices.
+        if (!migrated && raw == FloatingBallGestureAction.NONE.prefValue) {
+            return FloatingBallGestureAction.RETRANSLATE
+        }
+        return FloatingBallGestureAction.fromPref(
+            raw,
+            SettingsStore.DEFAULT_FLOATING_TRIPLE_TAP_ACTION
         )
     }
 
@@ -170,6 +184,7 @@ internal class ApiSettingsStore(
                 SettingsStore.KEY_FLOATING_DOUBLE_TAP_ACTION,
                 SettingsStore.KEY_FLOATING_LONG_PRESS_ACTION,
                 SettingsStore.KEY_FLOATING_TRIPLE_TAP_ACTION,
+                SettingsStore.KEY_FLOATING_TRIPLE_TAP_RETRANSLATE_MIGRATED,
                 SettingsStore.KEY_FLOATING_DETECTION_TOP_INSET_PERCENT,
                 SettingsStore.KEY_FLOATING_DETECTION_BOTTOM_INSET_PERCENT,
                 SettingsStore.KEY_FLOATING_OVERLAY_MODE
@@ -211,6 +226,10 @@ internal class ApiSettingsStore(
                 .putString(
                     SettingsStore.KEY_FLOATING_TRIPLE_TAP_ACTION,
                     settings.tripleTapAction.prefValue
+                )
+                .putBoolean(
+                    SettingsStore.KEY_FLOATING_TRIPLE_TAP_RETRANSLATE_MIGRATED,
+                    true
                 )
                 .putInt(SettingsStore.KEY_FLOATING_DETECTION_TOP_INSET_PERCENT, normalizedTopInset)
                 .putInt(SettingsStore.KEY_FLOATING_DETECTION_BOTTOM_INSET_PERCENT, normalizedBottomInset)

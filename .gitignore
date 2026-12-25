@@ -64,6 +64,10 @@ assets/models/ocr/ppocrv6_small_rec_960_fp32.tflite
 assets/models/ocr/characters.json
 assets/models/ocr/korean_PP-OCRv5_mobile_rec.onnx
 assets/models/ocr/korean_PP-OCRv5_mobile_rec_dict.txt
+assets/models/voxnexus/
+
+# Prebuilt third-party native libraries are prepared locally; see README.md
+app/src/main/jniLibs/
 
 # Misc
 *.swp

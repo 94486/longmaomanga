@@ -57,6 +57,15 @@ enum class TranslationLanguage(
             }
         }
 
+        /** Floating translation keeps the core East-Asian pairs only. */
+        fun supportedForFloating(useLocalOcr: Boolean): List<TranslationLanguage> {
+            return supportedForOcr(useLocalOcr).filterNot { it in FLOATING_EXCLUDED_LANGUAGES }
+        }
+
+        private val FLOATING_EXCLUDED_LANGUAGES = setOf(
+            ZH_HANS_TO_TARGET, FR_TO_ZH, ES_TO_ZH, PT_TO_ZH, DE_TO_ZH, IT_TO_ZH
+        )
+
         fun resolveForOcr(language: TranslationLanguage, useLocalOcr: Boolean): TranslationLanguage {
             return if (!useLocalOcr || language.supportsLocalOcr()) {
                 language

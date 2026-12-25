@@ -6,13 +6,22 @@ import com.manga.translate.R
 /** How the floating translation overlay window treats touches and its own opacity. */
 enum class FloatingOverlayMode(
     val prefValue: String,
-    @param:StringRes val labelRes: Int
+    @param:StringRes val labelRes: Int,
+    @param:StringRes val shortLabelRes: Int
 ) {
     /** Window alpha stays within the untrusted-touch limit so touches reach the app underneath. */
-    TRANSLUCENT_PASSTHROUGH("translucent_passthrough", R.string.floating_overlay_mode_translucent),
+    TRANSLUCENT_PASSTHROUGH(
+        "translucent_passthrough",
+        R.string.floating_overlay_mode_translucent,
+        R.string.floating_overlay_mode_short_translucent
+    ),
 
     /** Fully opaque window that captures touches while bubbles are shown. */
-    OPAQUE_BLOCKING("opaque_blocking", R.string.floating_overlay_mode_opaque);
+    OPAQUE_BLOCKING(
+        "opaque_blocking",
+        R.string.floating_overlay_mode_opaque,
+        R.string.floating_overlay_mode_short_opaque
+    );
 
     companion object {
         fun fromPref(

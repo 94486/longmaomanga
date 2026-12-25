@@ -1,10 +1,7 @@
 package com.manga.translate.network
 
 /**
- * LlmClient 对外暴露的异常与结果类型。
- *
- * 这些类型原本声明在 LlmClient.kt 中，拆分时原样迁移到本文件（包路径不变，
- * 所有外部 import com.manga.translate.network.Llm* 的引用保持不变）。
+ * LlmClient 与翻译协调器共享的异常、请求条目和结果类型。
  */
 
 class LlmRequestException(

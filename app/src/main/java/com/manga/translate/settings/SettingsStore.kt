@@ -9,18 +9,20 @@ import com.manga.translate.model.ApiFormat
 import com.manga.translate.model.AppLanguage
 import com.manga.translate.model.FloatingBallGestureAction
 import com.manga.translate.model.FloatingOverlayMode
-import com.manga.translate.model.LinkSource
 import com.manga.translate.model.OcrApiFormat
 import com.manga.translate.model.ReadingDisplayMode
 import com.manga.translate.model.ReadingPageAnimationMode
 import com.manga.translate.model.ThemeMode
 import com.manga.translate.model.ThinkingLength
+import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.rendering.BubbleFont
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 const val PRIMARY_PROVIDER_ID = "primary"
 const val OCR_PROVIDER_ID = "ocr"
+const val OFFLINE_PROVIDER_ID = "voxnexus-offline"
+const val OFFLINE_MODEL_NAME = "VoxNexus-MT-0.6B-Q4_0"
 
 data class ApiSettings(
     val apiUrl: String,
@@ -277,7 +279,7 @@ internal data class SettingsPersistenceResult(
     val maxConcurrency: Int
 )
 
-class SettingsStore(context: Context) {
+class SettingsStore(context: Context, private val offlineOnly: Boolean = false) {
     private val storage = SettingsStoreStorage(context)
     private val apiSettingsStore = ApiSettingsStore(storage)
     private val ocrSettingsStore = OcrSettingsStore(storage)
@@ -297,7 +299,9 @@ class SettingsStore(context: Context) {
             listOf(KEY_MODEL_NAME, KEY_API_KEY, KEY_API_URL).any(storage.prefs::contains))
     }
     private val missingModel = ApiSettings("", "", "")
-    internal fun visualTranslationModel(): ApiSettings? = aiCatalog.load().let { it.visionApi(it.vl ?: it.main)?.takeIf(ApiSettings::isValid) }
+    internal fun visualTranslationModel(): ApiSettings? =
+        if (offlineOnly) null
+        else aiCatalog.load().let { it.visionApi(it.vl ?: it.main)?.takeIf(ApiSettings::isValid) }
     internal fun providerFor(settings: ApiSettings) = aiCatalog.existing()?.provider(settings.providerId)
     internal fun timeoutMs(settings: ApiSettings) = providerFor(settings)?.let { it.timeout * 1000 } ?: loadApiTimeoutMs()
     internal fun retries(settings: ApiSettings) = providerFor(settings)?.retries ?: loadApiRetryCount()
@@ -308,7 +312,19 @@ class SettingsStore(context: Context) {
     val settingChanges: SharedFlow<Set<String>>
         get() = storage.settingsObserver.changes
 
-    fun load(): ApiSettings = aiCatalog.existing()?.let { it.api(it.main) ?: missingModel } ?: apiSettingsStore.load()
+    fun load(): ApiSettings {
+        if (offlineOnly) return offlineApiSettings()
+        return aiCatalog.existing()?.let { it.api(it.main) ?: missingModel } ?: apiSettingsStore.load()
+    }
+
+    private fun offlineApiSettings(): ApiSettings = ApiSettings(
+        apiUrl = "offline://voxnexus",
+        apiKey = "offline",
+        modelName = OFFLINE_MODEL_NAME,
+        apiFormat = ApiFormat.OPENAI_COMPATIBLE,
+        providerId = OFFLINE_PROVIDER_ID,
+        translationStyle = loadTranslationStyle()
+    )
 
     fun save(settings: ApiSettings) {
         apiSettingsStore.save(settings)
@@ -321,10 +337,12 @@ class SettingsStore(context: Context) {
         apiSettingsStore.saveFloatingDetectionHorizontalInsets(left, right)
 
     fun loadFloatingTranslateApiSettings(): FloatingTranslateApiSettings {
-        return apiSettingsStore.loadFloatingTranslateApiSettings()
+        val current = apiSettingsStore.loadFloatingTranslateApiSettings()
+        return if (offlineOnly) current.copy(useVlDirectTranslate = false) else current
     }
 
     fun loadResolvedFloatingTranslateApiSettings(): ApiSettings {
+        if (offlineOnly) return load()
         val floating = loadFloatingTranslateApiSettings()
         val main = load()
         return main.copy(apiUrl = floating.apiUrl.ifBlank { main.apiUrl }, apiKey = floating.apiKey.ifBlank { main.apiKey },
@@ -335,10 +353,16 @@ class SettingsStore(context: Context) {
         apiSettingsStore.saveFloatingTranslateApiSettings(settings)
     }
 
-    fun loadOcrApiSettings(): OcrApiSettings = ocrSettingsStore.loadOcrApiSettings()
+    fun loadOcrApiSettings(): OcrApiSettings {
+        val current = ocrSettingsStore.loadOcrApiSettings()
+        return if (offlineOnly) {
+            current.copy(useLocalOcr = true, apiSupplementEnabled = false, manualBubblesUseApi = false)
+        } else current
+    }
 
     fun loadResolvedOcrApiSettings(): OcrApiSettings {
         val ocrSettings = loadOcrApiSettings()
+        if (offlineOnly) return ocrSettings
         val catalog = aiCatalog.load()
         val api = catalog.visionApi(catalog.ocr) ?: missingModel
         return ocrSettings.copy(apiUrl = api.apiUrl, apiKey = api.apiKey, modelName = api.modelName,
@@ -452,6 +476,24 @@ class SettingsStore(context: Context) {
         appSettingsStore.saveReadingPageAnimationMode(mode)
     }
 
+    fun loadFloatingBallPosition(): Pair<Int, Int>? = appSettingsStore.loadFloatingBallPosition()
+
+    fun saveFloatingBallPosition(x: Int, y: Int) = appSettingsStore.saveFloatingBallPosition(x, y)
+
+    fun loadFloatingTranslationPosition(): Pair<Int, Int>? = appSettingsStore.loadFloatingTranslationPosition()
+
+    fun saveFloatingTranslationPosition(x: Int, y: Int) = appSettingsStore.saveFloatingTranslationPosition(x, y)
+
+    fun loadFloatingTranslationVisible(): Boolean = appSettingsStore.loadFloatingTranslationVisible()
+
+    fun saveFloatingTranslationVisible(visible: Boolean) = appSettingsStore.saveFloatingTranslationVisible(visible)
+
+    fun loadFloatingTranslateLanguage(): TranslationLanguage? =
+        appSettingsStore.loadFloatingTranslateLanguage()
+
+    fun saveFloatingTranslateLanguage(language: TranslationLanguage) =
+        appSettingsStore.saveFloatingTranslateLanguage(language)
+
     fun loadBubbleConfThresholdPercent(): Int = renderSettingsStore.loadBubbleConfThresholdPercent()
 
     fun saveBubbleConfThresholdPercent(value: Int) {
@@ -473,20 +515,6 @@ class SettingsStore(context: Context) {
     fun saveTranslationStyle(style: String) {
         appSettingsStore.saveTranslationStyle(style)
     }
-
-    fun loadLinkSource(): LinkSource = appSettingsStore.loadLinkSource()
-
-    fun saveLinkSource(source: LinkSource) {
-        appSettingsStore.saveLinkSource(source)
-    }
-
-    fun loadAutoUpdateCheckState(): AutoUpdateCheckState = appSettingsStore.loadAutoUpdateCheckState()
-
-    fun saveAutoUpdateCheckState(state: AutoUpdateCheckState) = appSettingsStore.saveAutoUpdateCheckState(state)
-
-    fun hasShownTutorialPrompt(): Boolean = appSettingsStore.hasShownTutorialPrompt()
-
-    fun markTutorialPromptShown() = appSettingsStore.markTutorialPromptShown()
 
     fun loadLlmParameters(settings: ApiSettings = load()): LlmParameterSettings =
         aiCatalog.existing()?.let { it.find(settings)?.parameters ?: LlmParameterSettings() } ?: llmParameterStore.loadLlmParameters()
@@ -570,6 +598,8 @@ class SettingsStore(context: Context) {
         internal const val KEY_FLOATING_DOUBLE_TAP_ACTION = "floating_double_tap_action"
         internal const val KEY_FLOATING_LONG_PRESS_ACTION = "floating_long_press_action"
         internal const val KEY_FLOATING_TRIPLE_TAP_ACTION = "floating_triple_tap_action"
+        internal const val KEY_FLOATING_TRIPLE_TAP_RETRANSLATE_MIGRATED =
+            "floating_triple_tap_retranslate_migrated"
         internal const val KEY_FLOATING_OVERLAY_MODE = "floating_overlay_mode"
         internal const val KEY_FLOATING_ONLY_RECOGNIZE_BUBBLES = "floating_only_recognize_bubbles"
         internal const val KEY_FLOATING_DETECTION_TOP_INSET_PERCENT =
@@ -632,9 +662,13 @@ class SettingsStore(context: Context) {
             "translation_bubble_opacity_percent"
         internal const val KEY_BUBBLE_CONF_THRESHOLD_PERCENT =
             "comic_bubble_conf_threshold_percent_v3"
-        internal const val KEY_LINK_SOURCE = "link_source"
+        internal const val KEY_FLOATING_BALL_X = "floating_ball_x"
+        internal const val KEY_FLOATING_BALL_Y = "floating_ball_y"
+        internal const val KEY_FLOATING_TRANSLATION_X = "floating_translation_x"
+        internal const val KEY_FLOATING_TRANSLATION_Y = "floating_translation_y"
+        internal const val KEY_FLOATING_TRANSLATION_VISIBLE = "floating_translation_visible"
+        internal const val KEY_FLOATING_TRANSLATE_LANGUAGE = "floating_translate_language"
         internal const val KEY_TRANSLATION_TARGET_LANGUAGE = "translation_target_language"
-        internal const val KEY_TUTORIAL_PROMPT_SHOWN = "tutorial_prompt_shown"
         internal const val KEY_LLM_TEMPERATURE = "llm_temperature"
         internal const val KEY_LLM_TOP_P = "llm_top_p"
         internal const val KEY_LLM_TOP_K = "llm_top_k"
@@ -676,7 +710,7 @@ class SettingsStore(context: Context) {
         internal val DEFAULT_FLOATING_SINGLE_TAP_ACTION = FloatingBallGestureAction.START_TRANSLATE
         internal val DEFAULT_FLOATING_DOUBLE_TAP_ACTION = FloatingBallGestureAction.CLEAR_SCREEN
         internal val DEFAULT_FLOATING_LONG_PRESS_ACTION = FloatingBallGestureAction.OPEN_MENU
-        internal val DEFAULT_FLOATING_TRIPLE_TAP_ACTION = FloatingBallGestureAction.NONE
+        internal val DEFAULT_FLOATING_TRIPLE_TAP_ACTION = FloatingBallGestureAction.RETRANSLATE
         internal val DEFAULT_FLOATING_OVERLAY_MODE = FloatingOverlayMode.TRANSLUCENT_PASSTHROUGH
         internal const val DEFAULT_FLOATING_API_TIMEOUT_SECONDS = 300
         const val MIN_FLOATING_API_TIMEOUT_SECONDS = 30

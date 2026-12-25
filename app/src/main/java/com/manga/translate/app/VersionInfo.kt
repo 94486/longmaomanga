@@ -11,9 +11,7 @@ import com.manga.translate.platform.AppLogger
  *
  * The version is declared exactly once, in `app/build.gradle.kts`. From there it flows into
  * the merged manifest (read back via [PackageManager]) and into [BuildConfig] (used as the
- * fallback when the package lookup fails). Nothing here is hand-maintained, so the local
- * version can no longer drift below the one published in `update.json` and cause the update
- * dialog to fire on every launch.
+ * fallback when the package lookup fails). Nothing here is hand-maintained.
  */
 object VersionInfo {
     @Volatile

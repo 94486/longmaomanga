@@ -8,7 +8,7 @@ import com.manga.translate.settings.SettingsStore
 class KoreanOcr(
     context: Context,
     threadProfile: OnnxThreadProfile = OnnxThreadProfile.LIGHT,
-    settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) : PaddleOcrBase(
     context = context,
     modelAssetName = MODEL_ASSET,

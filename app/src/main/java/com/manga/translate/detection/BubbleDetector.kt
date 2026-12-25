@@ -34,7 +34,7 @@ class BubbleDetector(
     context: Context,
     modelAssetName: String = DEFAULT_MODEL_ASSET,
     threadProfile: OnnxThreadProfile = OnnxThreadProfile.LIGHT,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext)
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true)
 ) : AutoCloseable {
     private val model = TfliteDualModel(
         context.applicationContext, modelAssetName,

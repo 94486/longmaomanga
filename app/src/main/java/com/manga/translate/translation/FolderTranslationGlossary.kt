@@ -22,6 +22,7 @@ internal class FolderTranslationGlossary(
     private val extractStateStore: ExtractStateStore,
     private val llmClient: LlmClient,
     private val synopsisStore: SynopsisStore = SynopsisStore(),
+    private val onlineExtractionEnabled: Boolean = true,
     private val targetKeyProvider: () -> String
 ) {
     private val translationTargetKey: String get() = targetKeyProvider()
@@ -78,6 +79,28 @@ internal class FolderTranslationGlossary(
 
     /** Complete extraction for every chunk before recording the window as extracted. */
     suspend fun extractWindow(
+        folder: File,
+        glossaryPages: List<PageOcrResult>,
+        glossary: MutableMap<String, String>,
+        extractState: MutableSet<String>,
+        onProgress: suspend (String) -> Unit,
+        onInvalidResponse: suspend (String) -> Boolean
+    ): Boolean {
+        if (onlineExtractionEnabled) {
+            return extractWindowOnline(
+                folder, glossaryPages, glossary, extractState, onProgress, onInvalidResponse
+            )
+        }
+        // 离线模式不调用模型提取译名或剧情概览：仅把当前窗口页面标记为已处理。
+        if (glossaryPages.isNotEmpty()) {
+            glossaryPages.forEach { extractState.add(it.imageFile.name) }
+            saveScopedExtractState(folder, extractState)
+        }
+        return false
+    }
+
+    @Suppress("unused")
+    private suspend fun extractWindowOnline(
         folder: File,
         glossaryPages: List<PageOcrResult>,
         glossary: MutableMap<String, String>,

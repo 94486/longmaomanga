@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 星点 -->
+    <path android:fillColor="#9EDDE4FF" android:pathData="M81.6,19.2 L83.1,23.1 L87,24.6 L83.1,26.1 L81.6,30 L80.1,26.1 L76.2,24.6 L80.1,23.1 Z" />
+    <path android:fillColor="#6BC7D2FE" android:pathData="M26.6,33.2 L27.6,35.8 L30.2,36.8 L27.6,37.8 L26.6,40.4 L25.6,37.8 L23,36.8 L25.6,35.8 Z" />
+    <path android:fillColor="#80A5B4FC" android:pathData="M84,80.9 A1.1,1.1 0 1 1 83.99,80.9 Z" />
+    <path android:fillColor="#73DDD6FE" android:pathData="M22,57.1 A0.9,0.9 0 1 1 21.99,57.1 Z" />
+
+    <!-- 柔和投影 -->
+    <group android:translateY="1.7">
+        <path android:fillColor="#5206071A" android:pathData="M39.6,39.4 C36.3,35.1 35.4,29.3 38.4,26.6 C41.9,23.7 47.2,28.1 49.9,35.5 Z" />
+        <path android:fillColor="#5206071A" android:pathData="M63.4,39.4 C66.7,35.1 67.6,29.3 64.6,26.6 C61.1,23.7 55.8,28.1 53.1,35.5 Z" />
+        <path android:fillColor="#5206071A" android:pathData="M35.5,46 C35.5,38.5 42.4,34.5 51.5,34.5 C60.6,34.5 67.5,38.5 67.5,46 L67.5,57 C67.5,65.5 61,72 51.5,72 C42,72 35.5,65.5 35.5,57 Z" />
+        <path android:fillColor="#5206071A" android:pathData="M28.5,67.2 C35,64.8 44,64.8 52,68 C60,64.8 69,64.8 75.5,67.2 L75.5,78.4 C69,76.4 60,76.9 52,80.2 C44,76.9 35,76.4 28.5,78.4 Z" />
+    </group>
+
+    <!-- 短圆龙猫耳朵 -->
+    <path android:pathData="M39.6,39.4 C36.3,35.1 35.4,29.3 38.4,26.6 C41.9,23.7 47.2,28.1 49.9,35.5 Z" android:strokeColor="#FF22254C" android:strokeWidth="1.7" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="40" android:startY="34" android:endX="63" android:endY="74">
+                <item android:offset="0" android:color="#FFFFFEF8" />
+                <item android:offset="0.55" android:color="#FFFBF4E8" />
+                <item android:offset="1" android:color="#FFEBDECB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M63.4,39.4 C66.7,35.1 67.6,29.3 64.6,26.6 C61.1,23.7 55.8,28.1 53.1,35.5 Z" android:strokeColor="#FF22254C" android:strokeWidth="1.7" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="40" android:startY="34" android:endX="63" android:endY="74">
+                <item android:offset="0" android:color="#FFFFFEF8" />
+                <item android:offset="0.55" android:color="#FFFBF4E8" />
+                <item android:offset="1" android:color="#FFEBDECB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M40.7,36.4 C38.7,33.5 38.3,30.1 40.1,28.5 C42.0,26.9 45.0,30.2 46.7,35.1 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="36" android:startY="26" android:endX="44" android:endY="38">
+                <item android:offset="0" android:color="#FFF9D8CC" />
+                <item android:offset="1" android:color="#FFE9B2A6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M62.3,36.4 C64.3,33.5 64.7,30.1 62.9,28.5 C61.0,26.9 58.0,30.2 56.3,35.1 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="36" android:startY="26" android:endX="44" android:endY="38">
+                <item android:offset="0" android:color="#FFF9D8CC" />
+                <item android:offset="1" android:color="#FFE9B2A6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 圆润的龙猫头 -->
+    <path android:pathData="M35.5,46 C35.5,38.5 42.4,34.5 51.5,34.5 C60.6,34.5 67.5,38.5 67.5,46 L67.5,57 C67.5,65.5 61,72 51.5,72 C42,72 35.5,65.5 35.5,57 Z" android:strokeColor="#FF22254C" android:strokeWidth="1.7">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="40" android:startY="34" android:endX="63" android:endY="74">
+                <item android:offset="0" android:color="#FFFFFEF8" />
+                <item android:offset="0.55" android:color="#FFFBF4E8" />
+                <item android:offset="1" android:color="#FFEBDECB" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 腮红、眼睛与表情 -->
+    <path android:fillColor="#9EF2A7A6" android:pathData="M36.3,56.2 a3.1,1.8 0 1 0 6.2,0 a3.1,1.8 0 1 0 -6.2,0 Z" />
+    <path android:fillColor="#9EF2A7A6" android:pathData="M60.5,56.2 a3.1,1.8 0 1 0 6.2,0 a3.1,1.8 0 1 0 -6.2,0 Z" />
+    <path android:fillColor="#FF1A1D39" android:pathData="M40.85,50.7 a2.45,2.95 0 1 0 4.9,0 a2.45,2.95 0 1 0 -4.9,0 Z" />
+    <path android:fillColor="#FF1A1D39" android:pathData="M57.25,50.7 a2.45,2.95 0 1 0 4.9,0 a2.45,2.95 0 1 0 -4.9,0 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M41.5,48.7 a0.95,0.95 0 1 0 1.9,0 a0.95,0.95 0 1 0 -1.9,0 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M57.9,48.7 a0.95,0.95 0 1 0 1.9,0 a0.95,0.95 0 1 0 -1.9,0 Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M43.68,51.9 a0.42,0.42 0 1 0 0.84,0 a0.42,0.42 0 1 0 -0.84,0 Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M60.08,51.9 a0.42,0.42 0 1 0 0.84,0 a0.42,0.42 0 1 0 -0.84,0 Z" />
+    <path android:fillColor="#FFD9858D" android:pathData="M50.1,54.5 C50.1,53.6 52.9,53.6 52.9,54.5 C52.9,55.4 51.5,56.1 51.5,56.1 C51.5,56.1 50.1,55.4 50.1,54.5 Z" />
+    <path android:pathData="M51.5,56.1 C51.5,58.2 49.4,59.2 47.6,58.5 M51.5,56.1 C51.5,58.2 53.6,59.2 55.4,58.5" android:strokeColor="#FF2B2A46" android:strokeWidth="1.25" android:strokeLineCap="round" android:fillColor="#00000000" />
+    <path android:pathData="M37.7,56.8 L34.2,56.1 M37.9,59 L34.5,59.1 M65.3,56.8 L68.8,56.1 M65.1,59 L68.5,59.1" android:strokeColor="#8C5A4F66" android:strokeWidth="0.95" android:strokeLineCap="round" android:fillColor="#00000000" />
+
+    <!-- 摊开的漫画书 -->
+    <path android:pathData="M28.5,67.2 C35,64.8 44,64.8 52,68 C60,64.8 69,64.8 75.5,67.2 L75.5,78.4 C69,76.4 60,76.9 52,80.2 C44,76.9 35,76.4 28.5,78.4 Z" android:strokeColor="#FF191B3D" android:strokeWidth="2" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="29" android:startY="66" android:endX="76" android:endY="80">
+                <item android:offset="0" android:color="#FF5B5BD6" />
+                <item android:offset="0.5" android:color="#FF7A6BF5" />
+                <item android:offset="1" android:color="#FF9B7BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M31.3,66.6 C36.9,64.9 44.1,65.3 52,68.4 L52,77.5 C44.1,74.7 36.9,74.4 31.3,76 Z" android:strokeColor="#FF292B54" android:strokeWidth="1.25" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="52" android:startY="65" android:endX="52" android:endY="80">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#FFEFE9F6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M72.7,66.6 C67.1,64.9 59.9,65.3 52,68.4 L52,77.5 C59.9,74.7 67.1,74.4 72.7,76 Z" android:strokeColor="#FF292B54" android:strokeWidth="1.25" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="52" android:startY="65" android:endX="52" android:endY="80">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#FFEFE9F6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 书页上的漫画分镜 -->
+    <path android:fillColor="#F2C7D2FE" android:pathData="M34.2,68.5 L41.6,67.8 L41.6,71.2 L34.2,72 Z" />
+    <path android:fillColor="#E6A5B4FC" android:pathData="M43.4,67.6 L48.2,68.9 L48.2,72.2 L43.4,71.2 Z" />
+    <path android:fillColor="#CCB8C4FF" android:pathData="M34.4,73.4 L41.6,72.5 L41.6,74.2 L34.4,75 Z" />
+    <path android:fillColor="#D9C7D2FE" android:pathData="M43.4,72.4 L48.2,73.2 L48.2,75.1 L43.4,74.3 Z" />
+
+    <!-- 搭在书上的小爪子 -->
+    <path android:fillColor="#FFFFF8EC" android:strokeColor="#FF22254C" android:strokeWidth="1.4" android:pathData="M29.1,72.6 a3.5,2.7 0 1 0 7,0 a3.5,2.7 0 1 0 -7,0 Z" />
+    <path android:fillColor="#FFFFF8EC" android:strokeColor="#FF22254C" android:strokeWidth="1.4" android:pathData="M66.9,72.6 a3.5,2.7 0 1 0 7,0 a3.5,2.7 0 1 0 -7,0 Z" />
+
+    <!-- 译转气泡徽标 -->
+    <path android:pathData="M62.8,75.6 L61.8,81.4 C61.5,82.5 62.7,83 63.5,82.2 L67.6,78.2 Z" android:strokeColor="#FF161936" android:strokeWidth="2" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="65" android:startY="62" android:endX="80" android:endY="79">
+                <item android:offset="0" android:color="#FFD6DEFF" />
+                <item android:offset="1" android:color="#FF8B97FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M69.4,61.7 H74.6 A6.2,6.2 0 0 1 80.8,67.9 V73.1 A6.2,6.2 0 0 1 74.6,79.3 H69.4 A6.2,6.2 0 0 1 63.2,73.1 V67.9 A6.2,6.2 0 0 1 69.4,61.7 Z" android:strokeColor="#FF161936" android:strokeWidth="2" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="65" android:startY="62" android:endX="80" android:endY="79">
+                <item android:offset="0" android:color="#FFD6DEFF" />
+                <item android:offset="1" android:color="#FF8B97FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M66.6,68.1 H76.6 M74.5,66.2 L76.9,68.1 L74.5,70 M76.8,72.4 H66.8 M68.9,70.5 L66.5,72.4 L68.9,74.3" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.85" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+</vector>

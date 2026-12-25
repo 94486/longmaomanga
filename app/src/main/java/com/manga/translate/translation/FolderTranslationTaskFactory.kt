@@ -9,24 +9,18 @@ import com.manga.translate.storage.TranslationTaskPersistence
 import java.io.File
 
 /**
- * Builds [FolderTranslationTask] instances and their persisted
- * [TranslationTaskDescriptor]s from library folders.
+ * 从漫画库文件夹构造 [FolderTranslationTask] 及用于持久化的
+ * [TranslationTaskDescriptor]。
  *
- * This is the single place where folder-level translation preferences are read
- * (full-translate, glossary, VL direct translate, language) — the logic mirrors
- * what LibraryFragment previously did inline in runTranslation /
- * buildTranslationTasksForFolder / translateSelectedLibraryFolders.
+ * 文件夹级翻译偏好在 [buildFolderTask] 内统一读取：全文速译、译名处理、
+ * 仅翻译气泡、VL 直译与原文语言。
  *
- * Contract for callers:
- *  - [buildFolderTask] reads preferences for [folder] and returns the task for
- *    exactly the given [images] (the caller decides which images are pending).
- *  - [buildTasksForFolder] expands [folder]: a non-collection folder yields a
- *    single task over `repository.listImages(folder)`; a collection folder
- *    (checked via `repository.isCollectionFolder`) yields one task per chapter
- *    from `repository.listChildFolders(folder)`, each reading its own preferences.
- *  - [buildFolderDescriptor] / [buildCollectionDescriptor] / [buildBatchDescriptor]
- *    persist the matching task(s) through [TranslationTaskPersistence] exactly as
- *    LibraryFragment's startTranslationTask callers did.
+ * 调用约定：
+ *  - [buildFolderTask] 为指定 [folder] 和 [images] 生成单个任务，待处理页由调用方决定；
+ *  - [buildTasksForFolder] 展开普通文件夹（一个任务）或合集（每个章节一个任务，
+ *    各自读取章节偏好）；
+ *  - [buildFolderDescriptor]、[buildCollectionDescriptor] 与 [buildBatchDescriptor]
+ *    通过 [TranslationTaskPersistence] 记录对应任务描述。
  */
 internal class FolderTranslationTaskFactory(
     private val repository: LibraryRepository,

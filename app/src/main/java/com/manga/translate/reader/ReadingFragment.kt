@@ -19,11 +19,13 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -31,6 +33,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.manga.translate.R
 import com.manga.translate.app.MainActivity
+import com.manga.translate.databinding.DialogReaderSettingsBinding
 import com.manga.translate.databinding.FragmentReadingBinding
 import com.manga.translate.detection.shouldUseLongImageTiling
 import com.manga.translate.di.AppContainer
@@ -84,6 +87,7 @@ class ReadingFragment : Fragment() {
     private val dialogs = LibraryDialogs()
     private val translationStore get() = appContainer.translationStore
     private val settingsStore get() = appContainer.settingsStore
+    private val preferencesGateway get() = appContainer.libraryPreferencesGateway
     private val readingProgressStore get() = appContainer.readingProgressStore
     private var currentImageFile: java.io.File? = null
     private var currentTranslation: TranslationResult? = null
@@ -103,6 +107,8 @@ class ReadingFragment : Fragment() {
     private var isEditMode = false
     private var readingControlsVisible = true
     private var pageJumpDialog: AlertDialog? = null
+    private var readerSettingsDialog: AlertDialog? = null
+    private var editBackCallback: OnBackPressedCallback? = null
     private var createBubbleShape = ManualBubbleShape.RECTANGLE
     private lateinit var emptyBubbleCoordinator: ReadingEmptyBubbleCoordinator
     private var emptyBubbleJob: Job? = null
@@ -145,8 +151,18 @@ class ReadingFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         readingControlsVisible = savedInstanceState?.getBoolean("readingControlsVisible", readingControlsVisible) ?: readingControlsVisible
         binding.readingPageInfo.setOnClickListener { showPageJumpDialog() }
-        binding.readingRoot.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePageInfoWidth() }
-        binding.readingEditControls.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePageInfoWidth() }
+        binding.readingBackButton.setOnClickListener { handleReaderBack() }
+        binding.readingSettingsButton.setOnClickListener { showReaderSettingsDialog() }
+        binding.readingBottomPage.setOnClickListener { showPageJumpDialog() }
+        binding.readingPrevButton.setOnClickListener { navigateReaderBy(-1) }
+        binding.readingNextButton.setOnClickListener { navigateReaderBy(1) }
+        editBackCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                cancelCurrentEdit()
+            }
+        }.also { callback ->
+            requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
+        }
         pageTransitions = ReadingPageTransitionController(binding, ::currentReadingPageAnimationMode) {
             if (currentDecodedImage != null) updateOverlay(currentTranslation, currentBitmap)
         }
@@ -417,6 +433,14 @@ class ReadingFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        if (_binding != null) {
+            persistCurrentTranslation()
+            if (folderReadingMode == FolderReadingMode.WEBTOON_SCROLL) {
+                persistWebtoonProgress()
+            } else {
+                persistReadingProgress()
+            }
+        }
         (activity as? MainActivity)?.setPagerSwipeEnabled(true)
     }
 
@@ -428,6 +452,9 @@ class ReadingFragment : Fragment() {
     override fun onDestroyView() {
         pageJumpDialog?.dismiss()
         pageJumpDialog = null
+        readerSettingsDialog?.dismiss()
+        readerSettingsDialog = null
+        editBackCallback = null
         saveCoordinator?.let { coordinator ->
             lifecycleScope.launch { coordinator.flush() }
         }
@@ -493,9 +520,8 @@ class ReadingFragment : Fragment() {
         }
         if (images.isEmpty() || folder == null) {
             binding.readingEmptyHint.visibility = View.VISIBLE
-            binding.readingPageInfo.visibility = View.GONE
             binding.translationOverlay.visibility = View.GONE
-            binding.readingEditControls.visibility = View.GONE
+            syncReaderChrome()
             exitBubbleResizeMode()
             displayedImagePath = null
             displayedPageIndex = null
@@ -518,7 +544,7 @@ class ReadingFragment : Fragment() {
         val previousDisplayedIndex = displayedPageIndex
         val previousPageSnapshot = captureCurrentPageSnapshot()
         binding.readingEmptyHint.visibility = View.GONE
-        binding.readingPageInfo.visibility = if (readingControlsVisible) View.VISIBLE else View.GONE
+        syncReaderChrome()
         updateEditButtonState()
         exitBubbleResizeMode()
         updatePageInfo(folder.name, index + 1, images.size)
@@ -661,7 +687,7 @@ class ReadingFragment : Fragment() {
         if (images.isEmpty() || folder == null) {
             webtoonLayoutAnchor = null
             binding.readingEmptyHint.visibility = View.VISIBLE
-            binding.readingPageInfo.visibility = View.GONE
+            syncReaderChrome()
             updateEditButtonState()
             val bubbleRenderSettings = settingsStore.loadNormalBubbleRenderSettings()
             webtoonAdapter.submit(
@@ -674,7 +700,7 @@ class ReadingFragment : Fragment() {
             return
         }
         binding.readingEmptyHint.visibility = View.GONE
-        binding.readingPageInfo.visibility = if (readingControlsVisible) View.VISIBLE else View.GONE
+        syncReaderChrome()
         updateEditButtonState()
         val bubbleRenderSettings = settingsStore.loadNormalBubbleRenderSettings()
         webtoonAdapter.submit(
@@ -930,21 +956,95 @@ class ReadingFragment : Fragment() {
         if (binding.readingBookTitle.text.toString() != title) binding.readingBookTitle.text = title
         val pageNumber = getString(R.string.reading_page_number, page, total)
         if (binding.readingPageNumber.text.toString() != pageNumber) binding.readingPageNumber.text = pageNumber
-        updatePageInfoWidth()
+        val progressText = getString(R.string.reading_progress_format, page, total)
+        if (binding.readingBottomPage.text.toString() != progressText) binding.readingBottomPage.text = progressText
+        val hasPrev = page > 1
+        val hasNext = page < total
+        binding.readingPrevButton.isEnabled = hasPrev
+        binding.readingNextButton.isEnabled = hasNext
+        binding.readingPrevButton.alpha = if (hasPrev) 1f else 0.35f
+        binding.readingNextButton.alpha = if (hasNext) 1f else 0.35f
     }
 
-    private fun updatePageInfoWidth() {
+    private fun syncReaderChrome() {
         if (_binding == null) return
-        val available = binding.readingRoot.width - binding.readingEditControls.measuredWidth - (36 * resources.displayMetrics.density).toInt()
-        val maxWidth = minOf((binding.readingRoot.width * 0.6f).toInt(), available).coerceAtLeast(0)
-        val pageNumber = binding.readingPageNumber
-        val pageNumberWidth = kotlin.math.ceil(pageNumber.paint.measureText(pageNumber.text.toString())).toInt() +
-            pageNumber.compoundPaddingLeft + pageNumber.compoundPaddingRight
-        val titleMaxWidth = (maxWidth - binding.readingPageInfo.paddingLeft -
-            binding.readingPageInfo.paddingRight - pageNumberWidth).coerceAtLeast(0)
-        if (binding.readingBookTitle.maxWidth != titleMaxWidth) {
-            binding.readingBookTitle.maxWidth = titleMaxWidth
+        val session = readingSessionViewModel.state.value
+        val hasImages = session.currentFolder != null && session.images.isNotEmpty()
+        binding.readingTopBar.isVisible = !hasImages || readingControlsVisible || isEditMode
+        binding.readingPageInfo.isVisible = hasImages && readingControlsVisible && !isEditMode
+        binding.readingSettingsButton.isVisible = hasImages && !isEditMode
+        binding.readingBottomBar.isVisible = hasImages && readingControlsVisible && !isEditMode
+        binding.readingEditControls.isVisible = hasImages && (readingControlsVisible || isEditMode)
+    }
+
+    private fun handleReaderBack() {
+        if (isEditMode) {
+            cancelCurrentEdit()
+            return
         }
+        (activity as? MainActivity)?.closeReader()
+    }
+
+    private fun navigateReaderBy(delta: Int) {
+        if (isEditMode || _binding == null) return
+        val session = readingSessionViewModel.state.value
+        if (session.images.isEmpty()) return
+        val current = if (folderReadingMode == FolderReadingMode.WEBTOON_SCROLL) {
+            session.viewport?.imageIndex ?: session.index
+        } else {
+            session.index
+        }
+        val target = (current + delta).coerceIn(0, session.images.lastIndex)
+        if (target == current) return
+        persistCurrentTranslation()
+        readingSessionViewModel.moveTo(target)
+    }
+
+    private fun showReaderSettingsDialog() {
+        if (isEditMode || readerSettingsDialog != null) return
+        val folder = readingSessionViewModel.state.value.currentFolder ?: return
+        val dialogBinding = DialogReaderSettingsBinding.inflate(layoutInflater)
+        fun refresh() {
+            dialogBinding.readerSettingsModeValue.text =
+                getString(preferencesGateway.getReadingMode(folder).labelRes)
+            val bubbleAllowed = BubbleLayoutMode.allowsDirectionPreference(requireContext())
+            dialogBinding.readerSettingsBubbleRow.isVisible = bubbleAllowed
+            dialogBinding.readerSettingsBubbleValue.text =
+                getString(preferencesGateway.getBubbleLayoutMode(folder).labelRes)
+        }
+        refresh()
+        dialogBinding.readerSettingsModeRow.setOnClickListener {
+            dialogs.showFolderReadingModeDialog(
+                requireContext(),
+                preferencesGateway.getReadingMode(folder)
+            ) { selectedMode ->
+                preferencesGateway.setReadingMode(folder, selectedMode)
+                readingSessionViewModel.updateReadingMode(folder, selectedMode)
+                refresh()
+                AppLogger.log("Reading", "Set reading mode for ${folder.name}: ${selectedMode.prefValue}")
+            }
+        }
+        dialogBinding.readerSettingsBubbleRow.setOnClickListener {
+            dialogs.showFolderBubbleLayoutDialog(
+                requireContext(),
+                preferencesGateway.getBubbleLayoutMode(folder)
+            ) { selectedMode ->
+                preferencesGateway.setBubbleLayoutMode(folder, selectedMode)
+                applyTextLayoutSetting()
+                refresh()
+                AppLogger.log("Reading", "Set bubble layout for ${folder.name}: ${selectedMode.name}")
+            }
+        }
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.reading_settings)
+            .setView(dialogBinding.root)
+            .setPositiveButton(android.R.string.ok, null)
+            .create()
+        readerSettingsDialog = dialog
+        dialog.setOnDismissListener {
+            if (readerSettingsDialog === dialog) readerSettingsDialog = null
+        }
+        dialog.show()
     }
 
     private fun handleTap(x: Float) {
@@ -954,7 +1054,7 @@ class ReadingFragment : Fragment() {
         val ratio = x / width
         if (ratio in 0.33f..0.67f) {
             readingControlsVisible = !readingControlsVisible
-            binding.readingPageInfo.visibility = if (readingControlsVisible) View.VISIBLE else View.GONE
+            syncReaderChrome()
             updateEditButtonState()
         } else {
             val session = readingSessionViewModel.state.value
@@ -1179,6 +1279,7 @@ class ReadingFragment : Fragment() {
             }
         }
         isEditMode = nextEnabled
+        editBackCallback?.isEnabled = nextEnabled
         binding.readingWebtoonList.zoomEnabled = !nextEnabled
         binding.translationOverlay.setEditMode(nextEnabled && folderReadingMode != FolderReadingMode.WEBTOON_SCROLL)
         syncWebtoonEditSession()
@@ -1211,14 +1312,14 @@ class ReadingFragment : Fragment() {
     private fun updateEditButtonState() {
         val hasImages = readingSessionViewModel.state.value.images.orEmpty().isNotEmpty()
         if (!hasImages) {
-            binding.readingEditControls.visibility = View.GONE
+            syncReaderChrome()
             binding.readingAddButton.visibility = View.GONE
             binding.readingClearButton.visibility = View.GONE
             binding.readingBubbleSizeFloatingControls.visibility = View.GONE
             updateReadingInteractionState()
             return
         }
-        binding.readingEditControls.visibility = if (readingControlsVisible || isEditMode) View.VISIBLE else View.GONE
+        syncReaderChrome()
         val button = binding.readingEditButton
         val density = resources.displayMetrics.density
         if (isEditMode) {
@@ -1626,7 +1727,7 @@ class ReadingFragment : Fragment() {
         val folder = readingSessionViewModel.state.value.currentFolder ?: return
         val total = readingSessionViewModel.state.value.images.orEmpty().size
         if (total == 0) {
-            binding.readingPageInfo.visibility = View.GONE
+            syncReaderChrome()
             return
         }
         val firstVisible = webtoonLayoutManager.findFirstVisibleItemPosition()
@@ -1640,7 +1741,7 @@ class ReadingFragment : Fragment() {
                 imageIndex.coerceIn(0, total - 1)
             }
         }
-        binding.readingPageInfo.visibility = if (readingControlsVisible) View.VISIBLE else View.GONE
+        syncReaderChrome()
         updatePageInfo(folder.name, displayIndex + 1, total)
     }
 

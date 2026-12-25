@@ -43,7 +43,7 @@ internal class ReadingEmptyBubbleCoordinator(
     private val glossaryStore: GlossaryStore,
     private val repository: LibraryRepository,
     private val preferencesGateway: LibraryPreferencesGateway,
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext),
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true),
     private val bubbleTextRecognizer: BubbleTextRecognizer,
     private val textBubbleTranslationCoordinator: TextBubbleTranslationCoordinator,
     private val localModelMemoryManager: LocalModelMemoryManager,

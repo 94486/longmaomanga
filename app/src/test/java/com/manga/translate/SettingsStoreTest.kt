@@ -2,6 +2,7 @@ package com.manga.translate
 
 import com.manga.translate.translation.resolveTranslationProcessingLimit
 import com.manga.translate.model.BubbleLayoutMode
+import com.manga.translate.model.FloatingBallGestureAction
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.manga.translate.library.LibraryPreferencesGateway
@@ -167,6 +168,34 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `floating triple tap defaults to retranslate and migrates legacy none once`() {
+        val fresh = SettingsStore(context)
+        assertEquals(
+            FloatingBallGestureAction.RETRANSLATE,
+            fresh.loadFloatingTranslateApiSettings().tripleTapAction
+        )
+        val prefs = context.getSharedPreferences("manga_translate_settings", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString("floating_triple_tap_action", "none")
+            .remove("floating_triple_tap_retranslate_migrated")
+            .commit()
+        val legacy = SettingsStore(context)
+        assertEquals(
+            FloatingBallGestureAction.RETRANSLATE,
+            legacy.loadFloatingTranslateApiSettings().tripleTapAction
+        )
+        legacy.saveFloatingTranslateApiSettings(
+            legacy.loadFloatingTranslateApiSettings().copy(
+                tripleTapAction = FloatingBallGestureAction.NONE
+            )
+        )
+        assertEquals(
+            FloatingBallGestureAction.NONE,
+            SettingsStore(context).loadFloatingTranslateApiSettings().tripleTapAction
+        )
+    }
+
+    @Test
     fun `floating horizontal region defaults to full width and persists clamped margins`() {
         val store = SettingsStore(context)
         assertEquals(0 to 0, store.loadFloatingDetectionHorizontalInsets())
@@ -213,6 +242,36 @@ class SettingsStoreTest {
         assertTrue(
             TranslationLanguage.supportedForOcr(useLocalOcr = false)
                 .contains(TranslationLanguage.RU_TO_ZH)
+        )
+        assertEquals(
+            listOf(
+                TranslationLanguage.JA_TO_ZH,
+                TranslationLanguage.EN_TO_ZH,
+                TranslationLanguage.KO_TO_ZH,
+                TranslationLanguage.ZH_HANT_TO_TARGET,
+                TranslationLanguage.CHN_ENG_TO_ZH
+            ),
+            TranslationLanguage.supportedForFloating(useLocalOcr = true)
+        )
+        assertFalse(
+            TranslationLanguage.supportedForFloating(useLocalOcr = false).contains(
+                TranslationLanguage.ZH_HANS_TO_TARGET
+            )
+        )
+    }
+
+    @Test
+    fun `floating translate language persists across sessions`() {
+        val store = SettingsStore(context)
+        store.saveFloatingTranslateLanguage(TranslationLanguage.KO_TO_ZH)
+        assertEquals(
+            TranslationLanguage.KO_TO_ZH,
+            SettingsStore(context).loadFloatingTranslateLanguage()
+        )
+        store.saveFloatingTranslateLanguage(TranslationLanguage.CHN_ENG_TO_ZH)
+        assertEquals(
+            TranslationLanguage.CHN_ENG_TO_ZH,
+            SettingsStore(context).loadFloatingTranslateLanguage()
         )
     }
 

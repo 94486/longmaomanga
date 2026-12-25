@@ -178,7 +178,7 @@ class FloatingTranslationView @JvmOverloads constructor(
     private var editScrollThroughEnabled = false
     private var editOverflowTop = 0f
     private var editOverflowBottom = 0f
-    private var bubbleRenderSettings = SettingsStore(context.applicationContext).loadNormalBubbleRenderSettings()
+    private var bubbleRenderSettings = SettingsStore(context.applicationContext, offlineOnly = true).loadNormalBubbleRenderSettings()
     private var sourceBitmap: Bitmap? = null
     private var sourceImageFile: java.io.File? = null
     private val bubbleColorCache = mutableMapOf<BubbleIdentity, Int>()

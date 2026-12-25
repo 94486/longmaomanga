@@ -31,11 +31,7 @@ internal class ThemeDialog(
         val modeButtons = linkedMapOf(
             ThemeMode.FOLLOW_SYSTEM to dialogBinding.themeFollowSystemRadio,
             ThemeMode.DARK to dialogBinding.themeDarkRadio,
-            ThemeMode.LIGHT to dialogBinding.themeLightRadio,
-            ThemeMode.PASTEL to dialogBinding.themePastelRadio,
-            ThemeMode.DEEP_SEA to dialogBinding.themeDeepSeaRadio,
-            ThemeMode.RETRO to dialogBinding.themeRetroRadio,
-            ThemeMode.CUSTOM to dialogBinding.themeCustomRadio
+            ThemeMode.LIGHT to dialogBinding.themeLightRadio
         )
         modeButtons[settingsStore.loadThemeMode()]?.isChecked = true
         val dialog = AlertDialog.Builder(fragment.requireContext())
@@ -51,10 +47,7 @@ internal class ThemeDialog(
                 dialog.dismiss()
             }
         }
-        dialogBinding.customThemeColorsButton.setOnClickListener {
-            dialog.dismiss()
-            showCustomTheme()
-        }
+
         dialog.show()
     }
 

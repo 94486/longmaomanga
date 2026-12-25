@@ -54,18 +54,25 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * 单页翻译主入口。
+ *
+ * 完成缓存读取、页面区域检测、OCR（或兼容的整页直译）、气泡翻译与页级结果落盘；
+ * 逐页、文件夹和合集翻译均经由本入口，已有 `*.json` 译文会直接读取。
+ */
 internal class TranslationPipeline(
     context: Context,
     private val llmClient: LlmGateway = LlmClient(context.applicationContext),
-    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext),
+    private val settingsStore: SettingsStore = SettingsStore(context.applicationContext, offlineOnly = true),
     private val store: TranslationStore = TranslationStore(),
     private val ocrStore: OcrStore = OcrStore(),
+    private val localBubbleTranslator: LocalBubbleTranslator? = null,
     private val ocrEngineRegistry: OcrEngineRegistry =
         OcrEngineRegistry(context.applicationContext, settingsStore),
     private val bubbleTextRecognizer: BubbleTextRecognizer =
         BubbleTextRecognizer(llmClient, ocrEngineRegistry),
     private val textBubbleTranslationCoordinator: TextBubbleTranslationCoordinator =
-        TextBubbleTranslationCoordinator(llmClient = llmClient),
+        TextBubbleTranslationCoordinator(llmClient = llmClient, localTranslator = localBubbleTranslator),
     private val vlPageTranslationCoordinator: VlPageTranslationCoordinator =
         VlPageTranslationCoordinator(llmClient, FloatingTranslationCacheStore(context.applicationContext)),
     private val strategyResolver: TranslationStrategyResolver =
@@ -92,7 +99,7 @@ internal class TranslationPipeline(
         onProgress: (String) -> Unit
     ): TranslationResult? = withContext(Dispatchers.Default) {
         val resolvedApiSettings = translationSettings(imageFile)
-        if (!llmClient.isConfigured(resolvedApiSettings)) {
+        if (localBubbleTranslator == null && !llmClient.isConfigured(resolvedApiSettings)) {
             onProgress(appContext.getString(R.string.missing_api_settings))
             AppLogger.log("Pipeline", "Missing API settings")
             return@withContext null

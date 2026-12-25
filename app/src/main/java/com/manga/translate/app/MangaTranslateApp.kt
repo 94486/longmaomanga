@@ -48,6 +48,8 @@ class MangaTranslateApp : Application() {
         CoroutineScope(Dispatchers.IO).launch {
             appContainer.libraryPreferencesGateway.clearObsoleteTypesettingFlags()
             TypesetOverlays.clearObsoleteCaches(cacheDir)
+            runCatching { com.manga.translate.offline.OfflineModelStore.ensureExtracted(this@MangaTranslateApp) }
+                .onFailure { AppLogger.log("App", "Offline model extraction failed", it) }
         }
         val settingsStore = appContainer.settingsStore
         val themeMode = settingsStore.loadThemeMode()

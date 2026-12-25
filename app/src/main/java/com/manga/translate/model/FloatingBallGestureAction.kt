@@ -8,6 +8,7 @@ enum class FloatingBallGestureAction(
     @param:StringRes val labelRes: Int
 ) {
     START_TRANSLATE("start_translate", R.string.floating_gesture_action_translate),
+    RETRANSLATE("retranslate", R.string.floating_gesture_action_retranslate),
     OPEN_MENU("open_menu", R.string.floating_gesture_action_open_menu),
     CLEAR_SCREEN("clear_screen", R.string.floating_gesture_action_clear_screen),
     NONE("none", R.string.floating_gesture_action_none),

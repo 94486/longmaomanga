@@ -53,25 +53,40 @@ class FloatingDetectionOverlayView @JvmOverloads constructor(
         color = 0xD9FFFFFF.toInt()
         style = Paint.Style.FILL
     }
+    private val editHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xA6FFFFFF.toInt()
+        style = Paint.Style.STROKE
+        strokeWidth = resources.displayMetrics.density * 4.2f
+    }
     private val editBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF00ACC1.toInt()
+        color = 0xFF6366F1.toInt()
+        style = Paint.Style.STROKE
+        strokeWidth = resources.displayMetrics.density * 2f
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val deleteFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFE5484D.toInt()
+        style = Paint.Style.FILL
+    }
+    private val deleteStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFFFFFF.toInt()
         style = Paint.Style.STROKE
         strokeWidth = resources.displayMetrics.density * 1.8f
     }
     private val deletePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFE53935.toInt()
+        color = 0xFFFFFFFF.toInt()
         style = Paint.Style.STROKE
-        strokeWidth = resources.displayMetrics.density * 1.5f
+        strokeWidth = resources.displayMetrics.density * 2f
         strokeCap = Paint.Cap.ROUND
     }
     private val previewPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x2600ACC1
+        color = 0x246366F1
         style = Paint.Style.FILL
     }
     private val previewStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF00ACC1.toInt()
+        color = 0xFF6366F1.toInt()
         style = Paint.Style.STROKE
-        strokeWidth = resources.displayMetrics.density * 1.5f
+        strokeWidth = resources.displayMetrics.density * 1.8f
     }
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = DEFAULT_TEXT_COLOR
@@ -89,7 +104,7 @@ class FloatingDetectionOverlayView @JvmOverloads constructor(
     private var sourceWidth = 1
     private var sourceHeight = 1
     private var bubbles: List<BubbleTranslation> = emptyList()
-    private var bubbleRenderSettings = SettingsStore(context.applicationContext).loadFloatingBubbleRenderSettings()
+    private var bubbleRenderSettings = SettingsStore(context.applicationContext, offlineOnly = true).loadFloatingBubbleRenderSettings()
     private var bubbleOpacity = bubbleRenderSettings.opacityPercent / 100f
     private var sourceBitmap: Bitmap? = null
     private val bubbleColorCache = mutableMapOf<Int, Int>()
@@ -476,6 +491,7 @@ class FloatingDetectionOverlayView @JvmOverloads constructor(
             applyBubbleFillColor(bubble)
             canvas.drawPath(bubblePath, boxPaint)
             if (editMode) {
+                canvas.drawPath(bubblePath, editHaloPaint)
                 canvas.drawPath(bubblePath, editBorderPaint)
                 computeDeleteRect(rect, tempRect)
                 updateDisplayRect(tempRect, tempRect)
@@ -551,18 +567,29 @@ class FloatingDetectionOverlayView @JvmOverloads constructor(
     }
 
     private fun drawDeleteIcon(canvas: Canvas, rect: RectF) {
-        canvas.drawLine(rect.left, rect.top, rect.right, rect.bottom, deletePaint)
-        canvas.drawLine(rect.right, rect.top, rect.left, rect.bottom, deletePaint)
+        val radius = min(rect.width(), rect.height()) * 0.5f
+        val cx = rect.centerX()
+        val cy = rect.centerY()
+        canvas.drawCircle(cx, cy, radius, deleteFillPaint)
+        canvas.drawCircle(cx, cy, radius, deleteStrokePaint)
+        val inset = radius * 0.32f
+        canvas.drawLine(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset, deletePaint)
+        canvas.drawLine(rect.right - inset, rect.top + inset, rect.left + inset, rect.bottom - inset, deletePaint)
     }
 
     private fun computeDeleteRect(source: RectF, outRect: RectF) {
-        val size = (min(source.width(), source.height()) * 0.22f).coerceIn(18f, 42f)
-        val padding = (size * 0.2f).coerceAtLeast(4f)
-        val left = (source.right - size - padding).coerceAtLeast(source.left)
-        val top = (source.top + padding).coerceAtLeast(source.top)
-        val right = (left + size).coerceAtMost(source.right)
-        val bottom = (top + size).coerceAtMost(source.bottom)
-        outRect.set(left, top, right, bottom)
+        val density = resources.displayMetrics.density
+        val shortest = min(source.width(), source.height())
+        val size = min(
+            (shortest * 0.20f).coerceIn(20f * density, 24f * density),
+            shortest * 0.4f
+        )
+        // Hang the badge on the top-right corner so it does not cover the bubble text.
+        val maxLeft = if (sourceWidth > 0) (sourceWidth - size).coerceAtLeast(0f) else source.right
+        val maxTop = if (sourceHeight > 0) (sourceHeight - size).coerceAtLeast(0f) else source.top
+        val left = (source.right - size * 0.5f).coerceIn(0f, maxLeft)
+        val top = (source.top - size * 0.5f).coerceIn(0f, maxTop)
+        outRect.set(left, top, left + size, top + size)
     }
 
     private fun applyBubbleOpacity() {

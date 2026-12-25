@@ -25,6 +25,7 @@ class LibraryFolderAdapter(
     private val onEditTags: ((FolderItem) -> Unit)? = null,
     private val onTagClick: ((String) -> Unit)? = null,
     private val onStatusClick: ((FolderStatus) -> Unit)? = null,
+    private val onManage: ((FolderItem) -> Unit)? = null,
     private val showOverflowMenu: Boolean = false,
     private val onSelectionChanged: (() -> Unit)? = null,
     private val onItemLongPress: ((FolderItem) -> Unit)? = null,
@@ -124,6 +125,7 @@ class LibraryFolderAdapter(
             onRename = onRename,
             onMove = onMove,
             onEditTags = onEditTags,
+            onManage = onManage,
             onTagClick = onTagClick,
             onStatusClick = onStatusClick,
             showOverflowMenu = showOverflowMenu,
@@ -150,6 +152,7 @@ class LibraryFolderAdapter(
         private val onRename: (FolderItem) -> Unit,
         private val onMove: (FolderItem) -> Unit,
         private val onEditTags: ((FolderItem) -> Unit)?,
+        private val onManage: ((FolderItem) -> Unit)?,
         private val onTagClick: ((String) -> Unit)?,
         private val onStatusClick: ((FolderStatus) -> Unit)?,
         private val showOverflowMenu: Boolean,
@@ -204,13 +207,18 @@ class LibraryFolderAdapter(
             binding.folderRename.setOnClickListener { onRename(item) }
             binding.folderOverflow.setOnClickListener { anchor ->
                 PopupMenu(anchor.context, anchor).apply {
-                    menu.add(0, MENU_RENAME, 0, R.string.folder_rename)
-                    menu.add(0, MENU_DELETE, 1, R.string.folder_delete)
-                    if (onEditTags != null) {
-                        menu.add(0, MENU_EDIT_TAGS, 2, R.string.folder_edit_tags)
+                    var order = 0
+                    if (onManage != null) {
+                        menu.add(0, MENU_MANAGE, order++, R.string.folder_manage)
                     }
+                    menu.add(0, MENU_RENAME, order++, R.string.folder_rename)
+                    if (onEditTags != null) {
+                        menu.add(0, MENU_EDIT_TAGS, order++, R.string.folder_edit_tags)
+                    }
+                    menu.add(0, MENU_DELETE, order, R.string.folder_delete)
                     setOnMenuItemClickListener { menuItem ->
                         when (menuItem.itemId) {
+                            MENU_MANAGE -> onManage?.invoke(item)
                             MENU_RENAME -> onRename(item)
                             MENU_DELETE -> onDelete(item)
                             MENU_EDIT_TAGS -> onEditTags?.invoke(item)
@@ -260,6 +268,7 @@ class LibraryFolderAdapter(
     }
 
     private companion object {
+        const val MENU_MANAGE = 0
         const val MENU_RENAME = 1
         const val MENU_DELETE = 2
         const val MENU_EDIT_TAGS = 3

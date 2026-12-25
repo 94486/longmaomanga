@@ -10,10 +10,13 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.hardware.display.DisplayManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
@@ -22,6 +25,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import android.util.DisplayMetrics
+import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.Display
 import android.view.Gravity
@@ -32,13 +36,16 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.core.view.isVisible
 import com.manga.translate.R
+import com.manga.translate.app.MainActivity
 import com.manga.translate.detection.PageRegion
 import com.manga.translate.detection.detectWithinInsets
 import com.manga.translate.detection.PageRegionDetector
@@ -61,6 +68,7 @@ import com.manga.translate.platform.showModelErrorDialog
 import com.manga.translate.translation.detectVlWithinInsets
 import kotlin.math.roundToInt
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -81,7 +89,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 class FloatingBallOverlayService : Service() {
-    private class FloatingBallView(context: android.content.Context) : AppCompatImageView(context) {
+    private class ControllerBallView(context: android.content.Context) : FloatingBallView(context) {
         var onPerformClick: (() -> Unit)? = null
 
         override fun performClick(): Boolean {
@@ -175,12 +183,19 @@ class FloatingBallOverlayService : Service() {
     private var detectJob: Job?
         get() = captureTranslationSession.job
         set(value) { captureTranslationSession.job = value }
-    private var editModeToggleButton: AppCompatButton? = null
-    private var swipeTranslateButton: AppCompatButton? = null
-    private var addBubbleButton: AppCompatButton? = null
-    private var confirmEditButton: AppCompatButton? = null
-    private var cancelEditButton: AppCompatButton? = null
+    private var editMenuGroup: View? = null
+    private var swipeTranslateButton: View? = null
+    private var addBubbleButton: TextView? = null
+    private var confirmEditButton: View? = null
+    private var cancelEditButton: View? = null
+    private var primaryMenuGroup: View? = null
+    private var normalMenuGroup: View? = null
+    private var resultActionsGroup: View? = null
+    private var displayToggleTileLabel: TextView? = null
     private var progressStatusView: TextView? = null
+    private var menuHeaderSubtitle: TextView? = null
+    private var translateNowLabel: TextView? = null
+    private var ballSnapAnimator: android.animation.ValueAnimator? = null
     private var currentSession: TranslationResult?
         get() = captureTranslationSession.result
         set(value) { captureTranslationSession.result = value }
@@ -280,12 +295,15 @@ class FloatingBallOverlayService : Service() {
         if (action == ACTION_START) {
             val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, Int.MIN_VALUE)
             val data = intent.getParcelableIntentExtraCompat(EXTRA_RESULT_DATA)
-            activeTranslationLanguage = intent.getStringExtra(EXTRA_LANGUAGE)?.let {
+            activeTranslationLanguage = (intent.getStringExtra(EXTRA_LANGUAGE)?.let {
                 TranslationLanguage.fromPref(it)
-            } ?: TranslationLanguage.resolveForOcr(
-                TranslationLanguage.JA_TO_ZH,
-                settingsStore.loadOcrApiSettings().useLocalOcr
-            )
+            } ?: defaultFloatingTranslationLanguage()).let { requested ->
+                val supported = TranslationLanguage.supportedForFloating(
+                    settingsStore.loadOcrApiSettings().useLocalOcr
+                )
+                (requested.takeIf { it in supported } ?: defaultFloatingTranslationLanguage())
+                    .also { settingsStore.saveFloatingTranslateLanguage(it) }
+            }
             if (resultCode != Int.MIN_VALUE && data != null) {
                 AppLogger.log("FloatingOCR", "Prepare projection from start intent")
                 prepareProjection(resultCode, data)
@@ -340,10 +358,17 @@ class FloatingBallOverlayService : Service() {
     }
 
     private fun currentTranslationLanguage(): TranslationLanguage {
-        return activeTranslationLanguage ?: TranslationLanguage.resolveForOcr(
-            TranslationLanguage.JA_TO_ZH,
-            settingsStore.loadOcrApiSettings().useLocalOcr
-        )
+        return activeTranslationLanguage ?: defaultFloatingTranslationLanguage()
+    }
+
+    private fun defaultFloatingTranslationLanguage(): TranslationLanguage {
+        val useLocalOcr = settingsStore.loadOcrApiSettings().useLocalOcr
+        val supported = TranslationLanguage.supportedForFloating(useLocalOcr)
+        return settingsStore.loadFloatingTranslateLanguage()
+            ?.takeIf { it in supported }
+            ?: TranslationLanguage.resolveForOcr(TranslationLanguage.JA_TO_ZH, useLocalOcr)
+                .takeIf { it in supported }
+            ?: supported.first()
     }
 
     private fun advanceDetectionGeneration(): Long {
@@ -400,10 +425,16 @@ class FloatingBallOverlayService : Service() {
     private fun showControllerOverlay() {
         ensureWindowManager()
         val density = resources.displayMetrics.density
-        val ballSize = (56f * density).toInt()
+        val ballSize = (FloatingBallView.VIEW_SIZE_DP * density).toInt()
         val margin = (8f * density).toInt()
-        val menuButtonWidth = (132f * density).toInt()
         val screenWidth = resources.displayMetrics.widthPixels
+        val screenHeight = resources.displayMetrics.heightPixels
+        val menuWidth = minOf(
+            (236f * density).toInt(),
+            (screenWidth - ballSize - margin * 3).coerceAtLeast((176f * density).toInt())
+        )
+        val menuButtonWidth = menuWidth
+        val savedBallPosition = settingsStore.loadFloatingBallPosition()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -414,35 +445,27 @@ class FloatingBallOverlayService : Service() {
         }
         val progressView = TextView(this).apply {
             textSize = 12f
+            gravity = Gravity.CENTER
             setTextColor(0xFFFFFFFF.toInt())
+            setLineSpacing(2f * density, 1f)
             setPadding(
-                (10f * density).toInt(),
-                (6f * density).toInt(),
-                (10f * density).toInt(),
-                (6f * density).toInt()
+                (12f * density).toInt(),
+                (7f * density).toInt(),
+                (12f * density).toInt(),
+                (7f * density).toInt()
             )
             background = GradientDrawable().apply {
-                cornerRadius = 8f * density
-                setColor(0xCC1B1B1B.toInt())
-                setStroke((1f * density).toInt(), 0x44FFFFFF)
+                cornerRadius = 20f * density
+                setColor(0xF2171A22.toInt())
+                setStroke((1f * density).toInt().coerceAtLeast(1), 0x33FFFFFF)
             }
             visibility = View.GONE
         }
-        val floatingBall = FloatingBallView(controllerThemeContext).apply {
+        val floatingBall = ControllerBallView(controllerThemeContext).apply {
             isClickable = true
             isFocusable = true
-            setImageResource(R.drawable.ic_selection_translate)
-            setBackgroundResource(R.drawable.bg_sticker_control)
-            com.manga.translate.theming.CustomThemeUiApplier.apply(this)
-            imageTintList = android.content.res.ColorStateList.valueOf(
-                floatingControllerButtonTextColor(context, settingsStore))
-            setPadding(
-                (14f * density).toInt(),
-                (14f * density).toInt(),
-                (16f * density).toInt(),
-                (16f * density).toInt()
-            )
-            contentDescription = getString(R.string.floating_service_message)
+            elevation = 10f * density
+            contentDescription = getString(R.string.quick_floating)
         }
 
         panelRoot.addView(
@@ -454,98 +477,114 @@ class FloatingBallOverlayService : Service() {
                 bottomMargin = (4f * density).toInt()
             }
         )
-        val menuPanel = LinearLayout(this).apply {
+        val menuPanel = LinearLayout(controllerThemeContext).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
+            setBackgroundResource(R.drawable.bg_menu_card)
+            setPadding(
+                (6f * density).toInt(),
+                (6f * density).toInt(),
+                (6f * density).toInt(),
+                (6f * density).toInt()
+            )
+            elevation = 8f * density
             visibility = View.GONE
         }
-        val editButton = createMenuButton().apply {
-            setOnClickListener { toggleEditMode() }
+        menuPanel.addView(createMenuHeader())
+
+        val primaryGroup = LinearLayout(controllerThemeContext).apply {
+            orientation = LinearLayout.VERTICAL
         }
-        val swipeTranslateMenuButton = createMenuButton().apply {
-            text = getString(R.string.overlay_swipe_translate_button)
-            setOnClickListener {
-                controllerMenuPanel?.let { setMenuVisibility(it, false) }
-                startSwipeTranslateMode()
-            }
+        val translateNowRow = createMenuRow(
+            iconRes = R.drawable.ic_translate_rounded,
+            label = getString(R.string.overlay_translate_screen_button),
+            primary = true
+        ) {
+            handlePrimaryMenuAction()
         }
-        val addButton = createMenuButton().apply {
-            text = getString(R.string.overlay_add_bubble_button)
-            setOnClickListener { toggleCreateBubbleMode() }
+        translateNowLabel = translateNowRow.label
+        primaryGroup.addView(translateNowRow.root)
+
+        val resultActions = createResultActionsGroup()
+        resultActionsGroup = resultActions.root
+        displayToggleTileLabel = resultActions.toggleLabel
+
+        val normalGroup = LinearLayout(controllerThemeContext).apply {
+            orientation = LinearLayout.VERTICAL
         }
-        val confirmButton = createMenuButton().apply {
-            text = getString(R.string.overlay_confirm_button)
-            setOnClickListener {
-                controllerMenuPanel?.let { setMenuVisibility(it, false) }
-                confirmEditSession()
-            }
+        val swipeTranslateMenuButton = createMenuRow(
+            iconRes = R.drawable.ic_gesture,
+            label = getString(R.string.overlay_swipe_translate_button)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            startSwipeTranslateMode()
         }
-        val cancelButton = createMenuButton().apply {
-            text = getString(R.string.overlay_cancel_button)
-            setOnClickListener {
-                controllerMenuPanel?.let { setMenuVisibility(it, false) }
-                cancelEditSession()
-            }
+        swipeTranslateButton = swipeTranslateMenuButton.root
+        val regionRow = createMenuRow(
+            iconRes = R.drawable.ic_region,
+            label = getString(R.string.floating_detection_region_title)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            showTranslationRegionDialog()
         }
-        val exitButton = createMenuButton().apply {
-            text = getString(R.string.overlay_exit_button)
-            setOnClickListener { stopSelf() }
+        val settingsRow = createMenuRow(
+            iconRes = R.drawable.ic_tab_settings,
+            label = getString(R.string.floating_menu_open_settings)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            openAppSettingsTab()
         }
-        editModeToggleButton = editButton
-        swipeTranslateButton = swipeTranslateMenuButton
-        addBubbleButton = addButton
-        confirmEditButton = confirmButton
-        cancelEditButton = cancelButton
-        updateEditModeToggleButton()
-        updateEditButtons()
-        menuPanel.addView(
-            editButton,
-            createMenuButtonLayoutParams()
-        )
-        menuPanel.addView(
-            swipeTranslateMenuButton,
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
-        menuPanel.addView(
-            addButton,
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
-        menuPanel.addView(
-            confirmButton,
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
-        menuPanel.addView(
-            cancelButton,
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
-        menuPanel.addView(
-            createMenuButton().apply {
-                text = getString(R.string.floating_detection_region_title)
-                setOnClickListener {
-                    setMenuVisibility(menuPanel, false)
-                    showTranslationRegionDialog()
-                }
-            },
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
-        menuPanel.addView(
-            createMenuButton().apply {
-                fun refreshLabel() {
-                    text = getString(if (settingsStore.loadFloatingOnlyRecognizeBubbles())
-                        R.string.floating_only_bubbles_on else R.string.floating_only_bubbles_off)
-                }
-                refreshLabel()
-                setOnClickListener {
-                    settingsStore.saveFloatingOnlyRecognizeBubbles(!settingsStore.loadFloatingOnlyRecognizeBubbles())
-                    refreshLabel()
-                }
-            },
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
-        menuPanel.addView(
-            exitButton,
-            createMenuButtonLayoutParams(topMargin = 4f * density)
-        )
+        val exitRow = createMenuRow(
+            iconRes = R.drawable.ic_close,
+            label = getString(R.string.overlay_exit_button),
+            destructive = true
+        ) { stopSelf() }
+        normalGroup.addView(swipeTranslateMenuButton.root)
+        normalGroup.addView(regionRow.root)
+        normalGroup.addView(settingsRow.root)
+        normalGroup.addView(createMenuDivider())
+        normalGroup.addView(exitRow.root)
+
+        val editGroup = LinearLayout(controllerThemeContext).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        val addRow = createMenuRow(
+            iconRes = R.drawable.ic_add,
+            label = getString(R.string.overlay_add_bubble_button)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            toggleCreateBubbleMode()
+        }
+        addBubbleButton = addRow.label
+        val confirmRow = createMenuRow(
+            iconRes = R.drawable.ic_check,
+            label = getString(R.string.overlay_confirm_button),
+            primary = true
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            confirmEditSession()
+        }
+        confirmEditButton = confirmRow.root
+        val cancelRow = createMenuRow(
+            iconRes = R.drawable.ic_close,
+            label = getString(R.string.overlay_cancel_button)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            cancelEditSession()
+        }
+        cancelEditButton = cancelRow.root
+        editGroup.addView(addRow.root)
+        editGroup.addView(confirmRow.root)
+        editGroup.addView(cancelRow.root)
+
+        primaryMenuGroup = primaryGroup
+        normalMenuGroup = normalGroup
+        editMenuGroup = editGroup
+
+        menuPanel.addView(primaryGroup)
+        menuPanel.addView(resultActions.root)
+        menuPanel.addView(normalGroup)
+        menuPanel.addView(editGroup)
 
         val menuScroll = object : android.widget.ScrollView(this) {
             override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -593,8 +632,10 @@ class FloatingBallOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.LEFT
-            x = (screenWidth - ballSize - margin).coerceAtLeast(0)
-            y = (180f * density).toInt()
+            val maxBallX = (screenWidth - ballSize - margin).coerceAtLeast(0)
+            val maxBallY = (screenHeight - ballSize - margin).coerceAtLeast(0)
+            x = savedBallPosition?.first?.coerceIn(0, maxBallX) ?: maxBallX
+            y = savedBallPosition?.second?.coerceIn(0, maxBallY) ?: (180f * density).toInt().coerceIn(0, maxBallY)
         }
 
         attachBallGesture(floatingBall, menuPanel, params)
@@ -608,6 +649,7 @@ class FloatingBallOverlayService : Service() {
         controllerPanelWindow = FloatingControllerPanel(
             windowManager, root, panelRoot, params, menuButtonWidth
         )
+        updateEditButtons()
         root.viewTreeObserver.addOnGlobalLayoutListener { updateControllerPanel() }
     }
 
@@ -679,10 +721,12 @@ class FloatingBallOverlayService : Service() {
     }
 
     private fun resolveDetectionWindowPolicy(): DetectionOverlayWindowPolicy {
+        val hasVisibleBubbles = currentSession?.bubbles?.isNotEmpty() == true &&
+            (settingsStore.loadFloatingTranslationVisible() || editConfirmCoordinator.isEditing)
         return DetectionOverlayWindowPolicy.resolve(
             mode = settingsStore.loadFloatingTranslateApiSettings().effectiveOverlayMode(),
             isEditing = editConfirmCoordinator.isEditing,
-            hasBubbles = currentSession?.bubbles?.isNotEmpty() == true
+            hasBubbles = hasVisibleBubbles
         )
     }
 
@@ -726,21 +770,21 @@ class FloatingBallOverlayService : Service() {
             controllerPanelWindow?.detach()
             windowManager.removeView(root)
             windowManager.addView(root, params)
-            updateControllerPanel()
+            // Re-adding the anchor window invalidates its measured screen location until the
+            // next traversal; reposition the detached panel once the new bounds are available.
+            root.postDelayed({
+                if (controllerRoot === root) updateControllerPanel()
+            }, 48L)
         } catch (e: Exception) {
             AppLogger.log("FloatingOCR", "ensureControllerOnTop failed", e)
         }
     }
 
-    private fun updateEditModeToggleButton() {
-        editModeToggleButton?.text = getString(
-            R.string.overlay_edit_mode_option_format,
-            if (editConfirmCoordinator.isEditing) getString(R.string.common_on) else getString(R.string.common_off)
-        )
-    }
-
     private fun updateEditButtons() {
         val isEditing = editConfirmCoordinator.isEditing
+        primaryMenuGroup?.visibility = if (isEditing) View.GONE else View.VISIBLE
+        normalMenuGroup?.visibility = if (isEditing) View.GONE else View.VISIBLE
+        editMenuGroup?.visibility = if (isEditing) View.VISIBLE else View.GONE
         swipeTranslateButton?.visibility = if (isEditing) View.GONE else View.VISIBLE
         addBubbleButton?.visibility = if (isEditing) View.VISIBLE else View.GONE
         confirmEditButton?.visibility = if (isEditing) View.VISIBLE else View.GONE
@@ -756,47 +800,443 @@ class FloatingBallOverlayService : Service() {
         } else {
             getString(R.string.overlay_add_bubble_button)
         }
+        updateSessionUi()
         updateControllerPanel()
     }
 
-    private fun updateFloatingBallPressedState(
-        target: FloatingBallView,
-        pressed: Boolean
-    ) {
-        target.isPressed = pressed
-    }
+    private fun hasDisplayableSession(): Boolean =
+        currentSession?.bubbles?.any {
+            it.translatedText.isNotBlank() || it.originalText.isNotBlank()
+        } == true
 
-    private fun createMenuButton(): AppCompatButton {
-        val density = resources.displayMetrics.density
-        return AppCompatButton(
-            ContextThemeWrapper(controllerThemeContext, R.style.Widget_MangaTranslator_DialogActionButton)
-        ).apply {
-            gravity = Gravity.CENTER
-            elevation = 0f
-            stateListAnimator = null
-            minimumWidth = 0
-            minWidth = 0
-            minimumHeight = (40f * density).toInt()
-            minHeight = minimumHeight
-            textSize = 12f
-            isAllCaps = false
-            setPadding((8f * density).toInt(), (6f * density).toInt(),
-                (8f * density).toInt(), (6f * density).toInt())
-            setBackgroundResource(R.drawable.bg_sticker_control)
-            com.manga.translate.theming.CustomThemeUiApplier.apply(this)
-            setTextColor(floatingControllerButtonTextColor(context, settingsStore))
+    private fun isTranslationBusy(): Boolean =
+        detectJob?.isActive == true ||
+            (controllerBallView as? FloatingBallView)?.state == FloatingBallView.State.BUSY
+
+    private fun finishDetectionJob(runningJob: Job?) {
+        if (detectJob !== runningJob) return
+        detectJob = null
+        val ballState = (controllerBallView as? FloatingBallView)?.state
+        if (ballState == FloatingBallView.State.BUSY) {
+            updateBallState(FloatingBallView.State.IDLE)
+        } else {
+            updateSessionUi()
         }
     }
 
-    private fun createMenuButtonLayoutParams(
-        topMargin: Float = 0f
-    ): LinearLayout.LayoutParams {
-        return LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
+    private fun updateSessionUi() {
+        val hasResult = hasDisplayableSession()
+        val busy = isTranslationBusy()
+        val showTranslation = settingsStore.loadFloatingTranslationVisible()
+        val ball = controllerBallView as? FloatingBallView
+        val display = when {
+            !hasResult -> FloatingBallView.SessionDisplay.NONE
+            showTranslation -> FloatingBallView.SessionDisplay.TRANSLATION
+            else -> FloatingBallView.SessionDisplay.ORIGINAL
+        }
+        ball?.sessionDisplay = display
+        ball?.contentDescription = getString(
+            when {
+                busy -> R.string.floating_ball_desc_busy
+                editConfirmCoordinator.isEditing -> R.string.floating_ball_desc_editing
+                display == FloatingBallView.SessionDisplay.TRANSLATION ->
+                    R.string.floating_ball_desc_translation
+                display == FloatingBallView.SessionDisplay.ORIGINAL ->
+                    R.string.floating_ball_desc_original
+                else -> R.string.floating_ball_desc_idle
+            }
+        )
+        menuHeaderSubtitle?.text = getString(
+            when {
+                editConfirmCoordinator.isEditing -> R.string.floating_menu_edit_hint
+                busy -> R.string.floating_menu_busy_hint
+                hasResult -> R.string.floating_menu_session_hint
+                else -> R.string.floating_menu_idle_hint
+            }
+        )
+        translateNowLabel?.text = getString(
+            when {
+                busy -> R.string.floating_cancel_translation_button
+                hasResult -> R.string.overlay_retranslate_screen_button
+                else -> R.string.overlay_translate_screen_button
+            }
+        )
+        resultActionsGroup?.visibility =
+            if (hasResult && !editConfirmCoordinator.isEditing && !busy) View.VISIBLE else View.GONE
+        displayToggleTileLabel?.text = getString(
+            if (showTranslation) R.string.floating_action_show_original
+            else R.string.floating_action_show_translation
+        )
+    }
+
+    private fun updateFloatingBallPressedState(
+        target: ControllerBallView,
+        pressed: Boolean
+    ) {
+        target.setPressScale(if (pressed) 0.9f else 1f)
+    }
+
+    private fun updateBallState(state: FloatingBallView.State) {
+        (controllerBallView as? FloatingBallView)?.state = state
+        updateSessionUi()
+    }
+
+    private fun openAppSettingsTab() {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(MainActivity.EXTRA_OPEN_SETTINGS_TAB, true)
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            AppLogger.log("FloatingOCR", "Open settings tab failed", e)
+        }
+    }
+
+    private fun createMenuHeader(): View {
+        val density = resources.displayMetrics.density
+        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF1A1C24.toInt())
+        val muted = resolveFloatingMenuColor(R.attr.mutedTextColor, 0xFF686D82.toInt())
+        val header = LinearLayout(controllerThemeContext).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(
+                (8f * density).toInt(),
+                (8f * density).toInt(),
+                (8f * density).toInt(),
+                (10f * density).toInt()
+            )
+        }
+        val badge = TextView(controllerThemeContext).apply {
+            text = getString(R.string.floating_menu_badge)
+            textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(0xFFFFFFFF.toInt())
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            background = GradientDrawable().apply {
+                cornerRadius = 10f * density
+                colors = intArrayOf(0xFF6366F1.toInt(), 0xFF4338CA.toInt())
+            }
+            layoutParams = LinearLayout.LayoutParams((32f * density).toInt(), (32f * density).toInt())
+        }
+        val column = LinearLayout(controllerThemeContext).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            ).apply {
+                marginStart = (10f * density).toInt()
+            }
+        }
+        column.addView(TextView(controllerThemeContext).apply {
+            text = getString(R.string.app_name)
+            textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(textColor)
+            includeFontPadding = false
+        })
+        val subtitle = TextView(controllerThemeContext).apply {
+            text = getString(R.string.floating_menu_idle_hint)
+            textSize = 11f
+            setTextColor(muted)
+            includeFontPadding = false
+            maxLines = 3
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (2f * density).toInt()
+            }
+        }
+        menuHeaderSubtitle = subtitle
+        column.addView(subtitle)
+        header.addView(badge)
+        header.addView(column)
+        return header
+    }
+
+    private fun roundedMenuBackground(color: Int, radiusDp: Float): GradientDrawable =
+        GradientDrawable().apply {
+            cornerRadius = radiusDp * resources.displayMetrics.density
+            setColor(color)
+        }
+
+    private fun withMenuAlpha(color: Int, alpha: Int): Int =
+        (color and 0x00FFFFFF) or ((alpha and 0xFF) shl 24)
+
+    private class MenuRow(
+        val root: LinearLayout,
+        val label: TextView,
+        val state: TextView
+    )
+
+    private fun createMenuRow(
+        @DrawableRes iconRes: Int,
+        label: CharSequence,
+        primary: Boolean = false,
+        destructive: Boolean = false,
+        showState: Boolean = false,
+        onClick: () -> Unit
+    ): MenuRow {
+        val density = resources.displayMetrics.density
+        val menuContext = controllerThemeContext
+        val accent = resolveFloatingMenuColor(android.R.attr.colorAccent, 0xFF4338CA.toInt())
+        val error = resolveFloatingMenuColor(android.R.attr.colorError, 0xFFDC2626.toInt())
+        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF1A1C24.toInt())
+        val iconColor = when {
+            primary -> 0xFFFFFFFF.toInt()
+            destructive -> error
+            else -> accent
+        }
+        val root = LinearLayout(menuContext).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = (46f * density).toInt()
+            setPadding(
+                (8f * density).toInt(),
+                (6f * density).toInt(),
+                (8f * density).toInt(),
+                (6f * density).toInt()
+            )
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            if (primary) {
+                background = ContextCompat.getDrawable(menuContext, R.drawable.bg_menu_primary)
+                (layoutParams as LinearLayout.LayoutParams).bottomMargin = (4f * density).toInt()
+            } else {
+                val mask = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 12f * density
+                    setColor(0xFFFFFFFF.toInt())
+                }
+                background = RippleDrawable(
+                    ColorStateList.valueOf(withMenuAlpha(accent, 38)),
+                    null,
+                    mask
+                )
+            }
+            setOnClickListener { onClick() }
+        }
+        val iconTileColor = when {
+            primary -> withMenuAlpha(0xFFFFFFFF.toInt(), 40)
+            destructive -> withMenuAlpha(error, 30)
+            else -> withMenuAlpha(accent, 28)
+        }
+        val tileSize = (30f * density).toInt()
+        val icon = AppCompatImageView(menuContext).apply {
+            layoutParams = LinearLayout.LayoutParams(tileSize, tileSize)
+            setPadding(
+                (6f * density).toInt(),
+                (6f * density).toInt(),
+                (6f * density).toInt(),
+                (6f * density).toInt()
+            )
+            setImageResource(iconRes)
+            imageTintList = ColorStateList.valueOf(iconColor)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            background = roundedMenuBackground(iconTileColor, 10f)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        val labelView = TextView(menuContext).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = (10f * density).toInt()
+            }
+            text = label
+            textSize = 14f
+            setTextColor(if (primary) 0xFFFFFFFF.toInt() else if (destructive) error else textColor)
+            if (primary) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            includeFontPadding = false
+            maxLines = 2
+        }
+        val stateView = TextView(menuContext).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginStart = (6f * density).toInt()
+            }
+            textSize = 11f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            visibility = if (showState) View.VISIBLE else View.GONE
+        }
+        root.addView(icon)
+        root.addView(labelView)
+        root.addView(stateView)
+        return MenuRow(root, labelView, stateView)
+    }
+
+    private class ActionTile(val root: View, val label: TextView)
+
+    private class ResultActionsGroup(val root: LinearLayout, val toggleLabel: TextView)
+
+    private fun createResultActionsGroup(): ResultActionsGroup {
+        val density = resources.displayMetrics.density
+        val container = LinearLayout(controllerThemeContext).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(
+                (8f * density).toInt(),
+                (2f * density).toInt(),
+                (8f * density).toInt(),
+                (8f * density).toInt()
+            )
+            visibility = View.GONE
+        }
+        val toggle = createResultActionTile(
+            iconRes = R.drawable.ic_eye,
+            label = getString(R.string.floating_action_show_original)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            setTranslationDisplay(!settingsStore.loadFloatingTranslationVisible())
+        }
+        val edit = createResultActionTile(
+            iconRes = R.drawable.ic_edit,
+            label = getString(R.string.floating_action_edit)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            toggleEditMode()
+        }
+        val clear = createResultActionTile(
+            iconRes = R.drawable.ic_close,
+            label = getString(R.string.floating_action_clear)
+        ) {
+            controllerMenuPanel?.let { setMenuVisibility(it, false) }
+            clearSessionWithFeedback()
+        }
+        val gap = (6f * density).toInt()
+        container.addView(toggle.root, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = gap
+        })
+        container.addView(edit.root, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = gap
+        })
+        container.addView(clear.root, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        return ResultActionsGroup(container, toggle.label)
+    }
+
+    private fun createResultActionTile(
+        @DrawableRes iconRes: Int,
+        label: CharSequence,
+        onClick: () -> Unit
+    ): ActionTile {
+        val density = resources.displayMetrics.density
+        val menuContext = controllerThemeContext
+        val accent = resolveFloatingMenuColor(android.R.attr.colorAccent, 0xFF4338CA.toInt())
+        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF1A1C24.toInt())
+        val tileColor = resolveFloatingMenuColor(R.attr.surfaceAltColor, 0xFFF1F3F8.toInt())
+        val root = LinearLayout(menuContext).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            this.topMargin = topMargin.toInt()
+            minimumHeight = (58f * density).toInt()
+            setPadding(
+                (3f * density).toInt(),
+                (8f * density).toInt(),
+                (3f * density).toInt(),
+                (6f * density).toInt()
+            )
+            isClickable = true
+            isFocusable = true
+            contentDescription = label
+            background = RippleDrawable(
+                ColorStateList.valueOf(withMenuAlpha(accent, 34)),
+                roundedMenuBackground(tileColor, 12f),
+                roundedMenuBackground(0xFFFFFFFF.toInt(), 12f)
+            )
+            setOnClickListener { onClick() }
+        }
+        val icon = AppCompatImageView(menuContext).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                (19f * density).toInt(),
+                (19f * density).toInt()
+            )
+            setImageResource(iconRes)
+            imageTintList = ColorStateList.valueOf(accent)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        val labelView = TextView(menuContext).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (4f * density).toInt()
+            }
+            text = label
+            textSize = 11f
+            gravity = Gravity.CENTER
+            maxLines = 2
+            includeFontPadding = false
+            setTextColor(textColor)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        root.addView(icon)
+        root.addView(labelView)
+        return ActionTile(root, labelView)
+    }
+
+    private fun createMenuDivider(): View {
+        val density = resources.displayMetrics.density
+        val outline = resolveFloatingMenuColor(R.attr.outlineColor, 0xFFE2E4EE.toInt())
+        return View(controllerThemeContext).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (1f * density).toInt().coerceAtLeast(1)
+            ).apply {
+                marginStart = (12f * density).toInt()
+                marginEnd = (12f * density).toInt()
+                topMargin = (4f * density).toInt()
+                bottomMargin = (4f * density).toInt()
+            }
+            setBackgroundColor(outline)
+            alpha = 0.65f
+        }
+    }
+
+    private fun resolveFloatingMenuColor(attrRes: Int, fallback: Int): Int {
+        val typedValue = TypedValue()
+        return if (controllerThemeContext.theme.resolveAttribute(attrRes, typedValue, true)) {
+            if (typedValue.resourceId != 0) {
+                ContextCompat.getColor(this, typedValue.resourceId)
+            } else {
+                typedValue.data
+            }
+        } else {
+            fallback
+        }
+    }
+
+    private fun handlePrimaryMenuAction() {
+        controllerMenuPanel?.let { setMenuVisibility(it, false) }
+        if (isTranslationBusy()) {
+            cancelActiveTranslation()
+        } else {
+            runTextDetection()
+        }
+    }
+
+    private fun cancelActiveTranslation() {
+        advanceDetectionGeneration()
+        val runningJob = detectJob
+        detectJob = null
+        runningJob?.cancel()
+        mainHandler.removeCallbacks(hideProgressStatusRunnable)
+        progressStatusView?.visibility = View.GONE
+        updateBallState(FloatingBallView.State.IDLE)
+        updateEditButtons()
+        updateAutoCloseDetectionState()
+        showProgressStatus(R.string.floating_translation_cancelled_feedback, autoHide = true)
+    }
+
+    private fun clearSessionWithFeedback() {
+        val hadSession = currentSession != null || isTranslationBusy()
+        clearCurrentSession()
+        if (hadSession) {
+            showProgressStatus(R.string.floating_session_cleared_feedback, autoHide = true)
         }
     }
 
@@ -814,12 +1254,13 @@ class FloatingBallOverlayService : Service() {
     private fun enterEditMode(showToast: Boolean = true): Boolean {
         val session = currentSession ?: return false
         editConfirmCoordinator.beginEdit(session)
+        // Keep the page unobstructed while boxes are dragged or removed.
         setFloatingBallHidden(false)
         detectionOverlayView?.setEditMode(true)
         detectionOverlayView?.setCreateBubbleMode(false)
+        applyTranslationVisibility()
         refreshDetectionOverlayTouchability()
         updateAutoCloseDetectionState()
-        updateEditModeToggleButton()
         updateEditButtons()
         if (showToast) {
             Toast.makeText(this, R.string.overlay_edit_mode_enabled, Toast.LENGTH_SHORT).show()
@@ -855,12 +1296,29 @@ class FloatingBallOverlayService : Service() {
             }
         }
 
+    /** Keep system status/navigation bars out of full-screen floating OCR by default. */
+    private fun systemBarInsetPercents(bitmap: Bitmap): Pair<Int, Int> {
+        if (bitmap.height <= 0) return 0 to 0
+        val density = resources.displayMetrics.density
+        val statusResId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusPx = if (statusResId > 0) {
+            resources.getDimensionPixelSize(statusResId)
+        } else {
+            (24f * density).roundToInt()
+        }
+        val navPx = (24f * density).roundToInt()
+        val top = ceil(statusPx * 100f / bitmap.height).toInt().coerceIn(0, 12)
+        val bottom = ceil(navPx * 100f / bitmap.height).toInt().coerceIn(0, 12)
+        return top to bottom
+    }
+
     private class ProtectedScreenCaptureException : Exception()
 
     private suspend fun showProtectedCaptureMessage(generation: Long) {
         runOnMainForDetectionGeneration(generation) {
             showProgressStatus(R.string.floating_capture_protected, autoHide = true)
             Toast.makeText(this, R.string.floating_capture_protected, Toast.LENGTH_LONG).show()
+            updateBallState(FloatingBallView.State.ERROR)
         }
     }
 
@@ -872,7 +1330,9 @@ class FloatingBallOverlayService : Service() {
             return
         }
         val generation = advanceDetectionGeneration()
+        detectJob?.cancel()
         showProgressStatus(R.string.floating_progress_capturing)
+        updateBallState(FloatingBallView.State.BUSY)
         detectJob = scope.launch(Dispatchers.Default) {
             val runningJob = currentCoroutineContext()[Job]
             var bitmap: Bitmap? = null
@@ -886,6 +1346,7 @@ class FloatingBallOverlayService : Service() {
                             R.string.floating_capture_not_ready,
                             Toast.LENGTH_SHORT
                         ).show()
+                        updateBallState(FloatingBallView.State.ERROR)
                     }
                     return@launch
                 }
@@ -903,6 +1364,7 @@ class FloatingBallOverlayService : Service() {
                     bitmap = null
                     enterEditMode(showToast = false)
                     toggleCreateBubbleMode()
+                    updateBallState(FloatingBallView.State.DONE)
                     showProgressStatus(R.string.overlay_swipe_translate_ready, autoHide = true)
                     Toast.makeText(
                         this@FloatingBallOverlayService,
@@ -925,13 +1387,12 @@ class FloatingBallOverlayService : Service() {
                         R.string.floating_detect_failed,
                         Toast.LENGTH_SHORT
                     ).show()
+                    updateBallState(FloatingBallView.State.ERROR)
                 }
             } finally {
                 bitmapController.discardTransientCapture(bitmap)
                 withContext(Dispatchers.Main + NonCancellable) {
-                    if (detectJob === runningJob) {
-                        detectJob = null
-                    }
+                    finishDetectionJob(runningJob)
                     if (isDetectionGenerationCurrent(generation)) {
                         updateAutoCloseDetectionState()
                     }
@@ -965,7 +1426,6 @@ class FloatingBallOverlayService : Service() {
         syncOverlaySession()
         refreshDetectionOverlayTouchability()
         updateAutoCloseDetectionState()
-        updateEditModeToggleButton()
         updateEditButtons()
         Toast.makeText(this, R.string.overlay_edit_canceled, Toast.LENGTH_SHORT).show()
     }
@@ -976,7 +1436,6 @@ class FloatingBallOverlayService : Service() {
         detectionOverlayView?.setCreateBubbleMode(false)
         refreshDetectionOverlayTouchability()
         updateAutoCloseDetectionState()
-        updateEditModeToggleButton()
         updateEditButtons()
         if (showToast) {
             Toast.makeText(this, R.string.overlay_edit_applied, Toast.LENGTH_SHORT).show()
@@ -998,12 +1457,15 @@ class FloatingBallOverlayService : Service() {
         }
         val generation = advanceDetectionGeneration()
         showProgressStatus(R.string.overlay_empty_bubble_translating)
+        updateBallState(FloatingBallView.State.BUSY)
         if (!editConfirmCoordinator.startConfirm()) {
             bitmapController.releaseBitmap(bitmapSnapshot)
+            updateBallState(FloatingBallView.State.IDLE)
             return
         }
         detectJob = scope.launch(Dispatchers.Default) {
             val runningJob = currentCoroutineContext()[Job]
+            var committed = false
             try {
                 editConfirmCoordinator.confirm(
                     bitmapSnapshot = bitmapSnapshot,
@@ -1019,12 +1481,14 @@ class FloatingBallOverlayService : Service() {
 
                         override fun onApiError(errorCode: LlmErrorCode, detail: String?) {
                             if (isDetectionGenerationCurrent(generation)) {
+                                updateBallState(FloatingBallView.State.ERROR)
                                 showApiErrorDialog(errorCode, detail)
                             }
                         }
 
                         override fun onRequiresVlModel() {
                             if (isDetectionGenerationCurrent(generation)) {
+                                updateBallState(FloatingBallView.State.ERROR)
                                 showProgressStatus(R.string.floating_vl_model_required, autoHide = true)
                                 Toast.makeText(
                                     this@FloatingBallOverlayService,
@@ -1036,6 +1500,7 @@ class FloatingBallOverlayService : Service() {
 
                         override fun onTimedOut() {
                             if (isDetectionGenerationCurrent(generation)) {
+                                updateBallState(FloatingBallView.State.ERROR)
                                 showProgressStatus(R.string.floating_translate_timeout, autoHide = true)
                                 Toast.makeText(
                                     this@FloatingBallOverlayService,
@@ -1051,11 +1516,17 @@ class FloatingBallOverlayService : Service() {
                             ) {
                                 return
                             }
+                            committed = true
+                            settingsStore.saveFloatingTranslationVisible(true)
                             currentSession = translation
                             editConfirmCoordinator.completeConfirm()
                             syncOverlaySession()
                             finishEditSession(showToast = false)
                             rebuildAutoCloseReferenceFromCurrentSession()
+                            updateBallState(
+                                if (translation.bubbles.isEmpty()) FloatingBallView.State.EMPTY
+                                else FloatingBallView.State.DONE
+                            )
                             showProgressStatus(R.string.overlay_empty_bubble_translated, autoHide = true)
                             Toast.makeText(
                                 this@FloatingBallOverlayService,
@@ -1068,13 +1539,14 @@ class FloatingBallOverlayService : Service() {
             } finally {
                 bitmapController.releaseBitmap(bitmapSnapshot)
                 withContext(Dispatchers.Main + NonCancellable) {
-                    if (detectJob === runningJob) {
-                        detectJob = null
-                    }
                     if (isDetectionGenerationCurrent(generation)) {
+                        if (!committed) {
+                            updateBallState(FloatingBallView.State.ERROR)
+                        }
                         editConfirmCoordinator.acknowledgeConfirmEnded()
                         updateAutoCloseDetectionState()
                     }
+                    finishDetectionJob(runningJob)
                 }
             }
         }
@@ -1098,6 +1570,7 @@ class FloatingBallOverlayService : Service() {
         if (session == null) {
             detectionOverlayView?.clearDetections()
             detectionOverlayView?.setSourceBitmap(null)
+            detectionOverlayView?.visibility = View.INVISIBLE
             refreshDetectionOverlayTouchability()
             updateEditButtons()
             return
@@ -1110,6 +1583,39 @@ class FloatingBallOverlayService : Service() {
         detectionOverlayView?.setSourceBitmap(bitmapController.sessionBitmap)
         refreshDetectionOverlayTouchability()
         updateEditButtons()
+        applyTranslationVisibility()
+    }
+
+    private fun toggleTranslationDisplay() {
+        setTranslationDisplay(!settingsStore.loadFloatingTranslationVisible())
+    }
+
+    private fun setTranslationDisplay(showTranslation: Boolean) {
+        if (settingsStore.loadFloatingTranslationVisible() == showTranslation) return
+        settingsStore.saveFloatingTranslationVisible(showTranslation)
+        applyTranslationVisibility()
+        showProgressStatus(
+            getString(
+                if (showTranslation) R.string.floating_show_translation_feedback
+                else R.string.floating_show_original_feedback
+            ),
+            autoHide = true
+        )
+    }
+
+    private fun applyTranslationVisibility() {
+        val showBubbles = editConfirmCoordinator.isEditing ||
+            (hasDisplayableSession() && settingsStore.loadFloatingTranslationVisible())
+        refreshDetectionOverlayTouchability()
+        detectionOverlayView?.let { overlay ->
+            overlay.visibility = if (currentSession != null && showBubbles) {
+                View.VISIBLE
+            } else {
+                View.INVISIBLE
+            }
+            if (overlay.visibility == View.VISIBLE) overlay.invalidate()
+        }
+        updateSessionUi()
     }
 
     private fun refreshDetectionOverlayTouchability() {
@@ -1141,6 +1647,11 @@ class FloatingBallOverlayService : Service() {
 
     private fun clearCurrentSession() {
         advanceDetectionGeneration()
+        val runningJob = detectJob
+        detectJob = null
+        runningJob?.cancel()
+        mainHandler.removeCallbacks(hideProgressStatusRunnable)
+        progressStatusView?.visibility = View.GONE
         blankBubbleErrorDialog?.dismiss()
         blankBubbleErrorDialog = null
         currentSession = null
@@ -1148,12 +1659,13 @@ class FloatingBallOverlayService : Service() {
         detectionOverlayView?.setEditMode(false)
         detectionOverlayView?.setCreateBubbleMode(false)
         detectionOverlayView?.clearDetections()
+        detectionOverlayView?.visibility = View.INVISIBLE
         setFloatingBallHidden(false)
         replaceCurrentSessionBitmap(null)
         clearAutoCloseReference()
         refreshDetectionOverlayTouchability()
-        updateEditModeToggleButton()
         updateEditButtons()
+        updateBallState(FloatingBallView.State.IDLE)
     }
 
     private fun toggleMenuVisibility(menuPanel: View) {
@@ -1165,7 +1677,24 @@ class FloatingBallOverlayService : Service() {
         // Menu actions may be invoked while the ball is hidden by an edit gesture.
         // Restore it whenever the menu state changes so it remains the menu toggle target.
         setFloatingBallHidden(false)
-        if (visible) updateEditButtons()
+        menuPanel.animate().cancel()
+        if (visible) {
+            updateEditButtons()
+            menuPanel.alpha = 0f
+            menuPanel.scaleX = 0.94f
+            menuPanel.scaleY = 0.94f
+            menuPanel.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(160L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .start()
+        } else {
+            menuPanel.alpha = 1f
+            menuPanel.scaleX = 1f
+            menuPanel.scaleY = 1f
+        }
     }
 
     private fun showTranslationRegionDialog() {
@@ -1186,22 +1715,34 @@ class FloatingBallOverlayService : Service() {
         root.addView(selector, android.widget.FrameLayout.LayoutParams(-1, -1))
         val controls = android.view.LayoutInflater.from(themedContext)
             .inflate(R.layout.dialog_floating_translation_region, root, false)
-        // Keep some screen available for starting a drag even with large fonts or in landscape.
-        controls.measure(
-            View.MeasureSpec.makeMeasureSpec(metrics.widthPixels, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec((metrics.heightPixels * 0.45f).toInt(), View.MeasureSpec.AT_MOST)
-        )
-        root.addView(controls, android.widget.FrameLayout.LayoutParams(-1, controls.measuredHeight, Gravity.BOTTOM))
+        root.addView(controls, android.widget.FrameLayout.LayoutParams(-1, -1))
         val dialog = android.app.Dialog(themedContext)
         dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         dialog.setContentView(root)
+        val hintView = controls.findViewById<TextView>(R.id.region_hint)
         val confirm = controls.findViewById<View>(R.id.region_confirm)
-        selector.onSelectionChanged = { ready ->
+        val onlyBubbles = controls.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.region_only_bubbles)
+        onlyBubbles.isChecked = settingsStore.loadFloatingOnlyRecognizeBubbles()
+        fun updateRegionUi(ready: Boolean) {
             confirm.isEnabled = ready
-            controls.visibility = if (ready) View.VISIBLE else View.INVISIBLE
+            confirm.alpha = if (ready) 1f else 0.4f
+            if (ready) {
+                val region = selector.selectedRegion()
+                hintView.text = getString(
+                    R.string.floating_region_hint_selected,
+                    (region.width() * metrics.widthPixels).roundToInt(),
+                    (region.height() * metrics.heightPixels).roundToInt()
+                )
+            } else {
+                hintView.setText(R.string.floating_region_hint_drag)
+            }
         }
+        selector.onSelectionChanged = { ready -> updateRegionUi(ready) }
+        updateRegionUi(true)
         confirm.setOnClickListener {
+            if (!confirm.isEnabled) return@setOnClickListener
             val region = selector.selectedRegion()
+            if (region.width() <= 0f || region.height() <= 0f) return@setOnClickListener
             settingsStore.saveFloatingTranslateApiSettings(
                 settingsStore.loadFloatingTranslateApiSettings().copy(
                     detectionTopInsetPercent = (region.top * 100).roundToInt(),
@@ -1211,9 +1752,11 @@ class FloatingBallOverlayService : Service() {
             settingsStore.saveFloatingDetectionHorizontalInsets(
                 (region.left * 100).roundToInt(), ((1f - region.right) * 100).roundToInt()
             )
+            settingsStore.saveFloatingOnlyRecognizeBubbles(onlyBubbles.isChecked)
             dialog.dismiss()
         }
         controls.findViewById<View>(R.id.region_cancel).setOnClickListener { dialog.dismiss() }
+        controls.findViewById<View>(R.id.region_reset).setOnClickListener { selector.clearSelection() }
         controls.findViewById<View>(R.id.region_full_screen).setOnClickListener { selector.selectFullScreen() }
         dialog.window?.apply {
             setType(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1243,7 +1786,19 @@ class FloatingBallOverlayService : Service() {
         when (action) {
             FloatingBallGestureAction.START_TRANSLATE -> {
                 setMenuVisibility(menuPanel, false)
-                runTextDetection()
+                when {
+                    isTranslationBusy() -> cancelActiveTranslation()
+                    editConfirmCoordinator.isEditing -> {
+                        showProgressStatus(R.string.floating_edit_mode_active_hint, autoHide = true)
+                    }
+                    hasDisplayableSession() -> toggleTranslationDisplay()
+                    else -> runTextDetection()
+                }
+            }
+
+            FloatingBallGestureAction.RETRANSLATE -> {
+                setMenuVisibility(menuPanel, false)
+                if (isTranslationBusy()) cancelActiveTranslation() else runTextDetection()
             }
 
             FloatingBallGestureAction.OPEN_MENU -> {
@@ -1252,7 +1807,7 @@ class FloatingBallOverlayService : Service() {
 
             FloatingBallGestureAction.CLEAR_SCREEN -> {
                 setMenuVisibility(menuPanel, false)
-                clearCurrentSession()
+                clearSessionWithFeedback()
             }
 
             FloatingBallGestureAction.NONE -> Unit
@@ -1324,12 +1879,15 @@ class FloatingBallOverlayService : Service() {
             AppLogger.log("FloatingOCR", "Run detection blocked: projection not ready")
             showProgressStatus(R.string.floating_capture_not_ready, autoHide = true)
             Toast.makeText(this, R.string.floating_capture_not_ready, Toast.LENGTH_SHORT).show()
+            updateBallState(FloatingBallView.State.ERROR)
             return
         }
         val generation = advanceDetectionGeneration()
         stopAutoCloseDetection()
+        detectJob?.cancel()
         AppLogger.log("FloatingOCR", "Run detection started")
         showProgressStatus(R.string.floating_progress_capturing)
+        updateBallState(FloatingBallView.State.BUSY)
         detectJob = scope.launch(Dispatchers.Default) {
             val runningJob = currentCoroutineContext()[Job]
             val localModelLease = appContainer.localModelMemoryManager.acquire("FloatingOCR")
@@ -1347,6 +1905,7 @@ class FloatingBallOverlayService : Service() {
                                     R.string.floating_capture_not_ready,
                                     Toast.LENGTH_SHORT
                                 ).show()
+                                updateBallState(FloatingBallView.State.ERROR)
                             }
                             return@launch
                         }
@@ -1361,19 +1920,23 @@ class FloatingBallOverlayService : Service() {
                         ).also { pageRegionDetector = it }
                         val floatingSettings = settingsStore.loadFloatingTranslateApiSettings()
                         val (leftInset, rightInset) = settingsStore.loadFloatingDetectionHorizontalInsets()
+                        val (systemTopInset, systemBottomInset) = systemBarInsetPercents(capturedBitmap)
+                        val topInset = maxOf(floatingSettings.detectionTopInsetPercent, systemTopInset)
+                        val bottomInset = minOf(90 - topInset, maxOf(floatingSettings.detectionBottomInsetPercent, systemBottomInset))
                         val floatingApiSettings = settingsStore.loadResolvedFloatingTranslateApiSettings()
                         val visualApi = if (floatingSettings.useVlDirectTranslate) settingsStore.visualTranslationModel() else null
                         if (floatingSettings.useVlDirectTranslate && visualApi == null) {
                             settingsStore.saveFloatingTranslateApiSettings(floatingSettings.copy(useVlDirectTranslate = false))
                             runOnMainForDetectionGeneration(generation) {
                                 Toast.makeText(this@FloatingBallOverlayService, R.string.ai_vl_disabled, Toast.LENGTH_LONG).show()
+                                updateBallState(FloatingBallView.State.ERROR)
                             }
                             return@launch
                         }
                         val useVlDirectTranslate = visualApi != null
                         val onlyBubbles = settingsStore.loadFloatingOnlyRecognizeBubbles()
                         val vlLayout = if (useVlDirectTranslate) detectVlWithinInsets(capturedBitmap,
-                            floatingSettings.detectionTopInsetPercent, floatingSettings.detectionBottomInsetPercent,
+                            topInset, bottomInset,
                             leftInset, rightInset, detector)?.let { layout ->
                                 if (onlyBubbles) layout.copy(targets = layout.targets.filter {
                                     it.source == BubbleSource.BUBBLE_DETECTOR
@@ -1383,8 +1946,8 @@ class FloatingBallOverlayService : Service() {
                             com.manga.translate.detection.PageRegion(it.id, it.rect, it.source, it.maskContour)
                         } else detectWithinInsets(
                             capturedBitmap,
-                            floatingSettings.detectionTopInsetPercent,
-                            floatingSettings.detectionBottomInsetPercent,
+                            topInset,
+                            bottomInset,
                             leftInset, rightInset
                         ) { input -> detector.detect(input, logTag = "FloatingOCR")?.regions }
                         if (!isDetectionGenerationCurrent(generation)) return@launch
@@ -1398,6 +1961,7 @@ class FloatingBallOverlayService : Service() {
                                     R.string.floating_detect_failed,
                                     Toast.LENGTH_SHORT
                                 ).show()
+                                updateBallState(FloatingBallView.State.ERROR)
                             }
                             return@launch
                         }
@@ -1440,6 +2004,7 @@ class FloatingBallOverlayService : Service() {
                                     R.string.floating_vl_model_required,
                                     Toast.LENGTH_LONG
                                 ).show()
+                                updateBallState(FloatingBallView.State.ERROR)
                             }
                             return@launch
                         }
@@ -1485,6 +2050,7 @@ class FloatingBallOverlayService : Service() {
                                     R.string.floating_translate_timeout,
                                     Toast.LENGTH_SHORT
                                 ).show()
+                                updateBallState(FloatingBallView.State.ERROR)
                             }
                             return@launch
                         }
@@ -1520,6 +2086,7 @@ class FloatingBallOverlayService : Service() {
                             val proofreadingModeEnabled = settingsStore
                                 .loadFloatingTranslateApiSettings()
                                 .proofreadingModeEnabled
+                            settingsStore.saveFloatingTranslationVisible(true)
                             currentSession = TranslationResult(
                                 imageName = "",
                                 width = resolvedTranslation.width,
@@ -1530,22 +2097,38 @@ class FloatingBallOverlayService : Service() {
                             replaceCurrentSessionBitmap(capturedBitmap)
                             rebuildAutoCloseReferenceFromCurrentSession()
                             bitmap = null
+                            updateBallState(
+                                if (resolvedTranslation.bubbles.isEmpty()) FloatingBallView.State.EMPTY
+                                else FloatingBallView.State.DONE
+                            )
+                            val hasContent = resolvedTranslation.bubbles.any {
+                                it.translatedText.isNotBlank() || it.originalText.isNotBlank()
+                            }
+                            val doneMessage = if (hasContent) {
+                                getString(
+                                    R.string.floating_progress_done,
+                                    resolvedTranslation.bubbles.size
+                                )
+                            } else {
+                                getString(R.string.floating_detected_empty)
+                            }
                             if (proofreadingModeEnabled) {
                                 enterEditMode(showToast = true)
                                 controllerMenuPanel?.let { setMenuVisibility(it, true) }
                                 updateEditButtons()
-                                showProgressStatus(
-                                    getString(R.string.floating_progress_done, resolvedTranslation.bubbles.size),
-                                    autoHide = false
-                                )
+                                showProgressStatus(doneMessage, autoHide = false)
                             } else {
-                                showProgressStatus(
-                                    getString(R.string.floating_progress_done, resolvedTranslation.bubbles.size),
-                                    autoHide = true
-                                )
+                                showProgressStatus(doneMessage, autoHide = true)
                                 Toast.makeText(
                                     this@FloatingBallOverlayService,
-                                    getString(R.string.floating_detected_count, resolvedTranslation.bubbles.size),
+                                    if (hasContent) {
+                                        getString(
+                                            R.string.floating_detected_count,
+                                            resolvedTranslation.bubbles.size
+                                        )
+                                    } else {
+                                        getString(R.string.floating_detected_empty)
+                                    },
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -1566,6 +2149,7 @@ class FloatingBallOverlayService : Service() {
                     } catch (e: LlmRequestException) {
                         AppLogger.log("FloatingOCR", "Floating detection request failed", e)
                         runOnMainForDetectionGeneration(generation) {
+                            updateBallState(FloatingBallView.State.ERROR)
                             showApiErrorDialog(e.errorCode, e.responseBody)
                         }
                         break
@@ -1581,6 +2165,7 @@ class FloatingBallOverlayService : Service() {
                                 R.string.floating_detect_failed,
                                 Toast.LENGTH_SHORT
                             ).show()
+                            updateBallState(FloatingBallView.State.ERROR)
                         }
                         break
                     } finally {
@@ -1590,9 +2175,7 @@ class FloatingBallOverlayService : Service() {
             } finally {
                 localModelLease.close()
                 withContext(Dispatchers.Main + NonCancellable) {
-                    if (detectJob === runningJob) {
-                        detectJob = null
-                    }
+                    finishDetectionJob(runningJob)
                     if (isDetectionGenerationCurrent(generation)) {
                         updateAutoCloseDetectionState()
                     }
@@ -1746,11 +2329,12 @@ class FloatingBallOverlayService : Service() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun attachBallGesture(
-        target: FloatingBallView,
+        target: ControllerBallView,
         menuPanel: View,
         params: WindowManager.LayoutParams
     ) {
-        val touchSlop = (3f * resources.displayMetrics.density)
+        val density = resources.displayMetrics.density
+        val touchSlop = (3f * density)
         val doubleTapTimeout = ViewConfiguration.getDoubleTapTimeout().toLong()
         val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
         var downRawX = 0f
@@ -1792,6 +2376,8 @@ class FloatingBallOverlayService : Service() {
         target.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    ballSnapAnimator?.cancel()
+                    ballSnapAnimator = null
                     downRawX = event.rawX
                     downRawY = event.rawY
                     downX = params.x
@@ -1824,8 +2410,12 @@ class FloatingBallOverlayService : Service() {
                     if (!dragging) {
                         return@setOnTouchListener true
                     }
-                    params.x = (downX + dx).toInt().coerceAtLeast(0)
-                    params.y = (downY + dy).toInt().coerceAtLeast(0)
+                    val metrics = resources.displayMetrics
+                    val ballSize = (FloatingBallView.VIEW_SIZE_DP * metrics.density).toInt()
+                    val maxX = (metrics.widthPixels - ballSize).coerceAtLeast(0)
+                    val maxY = (metrics.heightPixels - ballSize).coerceAtLeast(0)
+                    params.x = (downX + dx).toInt().coerceIn(0, maxX)
+                    params.y = (downY + dy).toInt().coerceIn(0, maxY)
                     windowManager.updateViewLayout(controllerRoot, params)
                     controllerRoot?.post { updateControllerPanel() }
                     true
@@ -1837,6 +2427,18 @@ class FloatingBallOverlayService : Service() {
                     mainHandler.removeCallbacks(longPressRunnable)
                     if (dragging) {
                         dragging = false
+                        val metrics = resources.displayMetrics
+                        val ballSize = (FloatingBallView.VIEW_SIZE_DP * metrics.density).toInt()
+                        val margin = (8f * metrics.density).toInt()
+                        val maxX = (metrics.widthPixels - ballSize - margin).coerceAtLeast(0)
+                        val maxY = (metrics.heightPixels - ballSize - margin).coerceAtLeast(0)
+                        val targetX = if (params.x + ballSize / 2 < metrics.widthPixels / 2) {
+                            margin.coerceAtMost(maxX)
+                        } else {
+                            maxX
+                        }
+                        val targetY = params.y.coerceIn(margin.coerceAtMost(maxY), maxY)
+                        snapBallTo(targetX, targetY, params)
                         return@setOnTouchListener true
                     }
                     if (longPressTriggered) {
@@ -1873,8 +2475,46 @@ class FloatingBallOverlayService : Service() {
         }
     }
 
+    private fun snapBallTo(targetX: Int, targetY: Int, params: WindowManager.LayoutParams) {
+        val root = controllerRoot ?: return
+        ballSnapAnimator?.cancel()
+        val startX = params.x
+        val startY = params.y
+        if (startX == targetX && startY == targetY) {
+            settingsStore.saveFloatingBallPosition(targetX, targetY)
+            return
+        }
+        ballSnapAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 180L
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { anim ->
+                val fraction = anim.animatedValue as Float
+                params.x = (startX + (targetX - startX) * fraction).roundToInt()
+                params.y = (startY + (targetY - startY) * fraction).roundToInt()
+                if (root.isAttachedToWindow) {
+                    try {
+                        windowManager.updateViewLayout(root, params)
+                    } catch (_: Exception) {
+                    }
+                }
+                controllerRoot?.post { updateControllerPanel() }
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    if (ballSnapAnimator === animation) {
+                        ballSnapAnimator = null
+                        settingsStore.saveFloatingBallPosition(params.x, params.y)
+                    }
+                }
+            })
+            start()
+        }
+    }
+
     private fun removeOverlay() {
         stopAutoCloseDetection()
+        ballSnapAnimator?.cancel()
+        ballSnapAnimator = null
         controllerPanelWindow?.detach()
         controllerPanelWindow = null
         val root = controllerRoot
@@ -1897,12 +2537,18 @@ class FloatingBallOverlayService : Service() {
         controllerBallView = null
         detectionOverlayView = null
         detectionLayoutParams = null
-        editModeToggleButton = null
+        editMenuGroup = null
+        primaryMenuGroup = null
+        normalMenuGroup = null
+        resultActionsGroup = null
+        displayToggleTileLabel = null
         swipeTranslateButton = null
         addBubbleButton = null
         confirmEditButton = null
         cancelEditButton = null
         progressStatusView = null
+        menuHeaderSubtitle = null
+        translateNowLabel = null
     }
 
     private fun releaseProjection() {

@@ -1,43 +1,106 @@
-[中文](./README.md) | [English](./README_EN.md) | Português (Brasil) | [Русский](./README_RU.md)
+[中文](./README.md) | [English](./README_EN.md) | [Português (Brasil)](./README_PT_BR.md) | [Русский](./README_RU.md)
 
-# Manga Translator para Android
+# LongMao Mangá
 
-O aplicativo detecta balões e textos soltos na arte, reconhece as falas e insere a tradução na página. Dá para traduzir capítulos inteiros, ler webtoons com rolagem contínua ou traduzir a tela de outro aplicativo. A tradução exige acesso a uma API de sua escolha. Requer Android 7.0 (API 24) ou superior.
+Aplicativo Android de tradução e leitura de mangás totalmente off-line. Detecção de balões e textos, OCR, tradução e composição tipográfica são executados no dispositivo. Não depende de serviços on-line, e o manifesto do aplicativo não solicita permissão de rede. Requer Android 7.0 (API 24) ou superior; apenas `arm64-v8a` é empacotado.
 
-[Baixar o APK](https://github.com/jedzqer/manga-translator-android/releases) · [Tutorial em português do Brasil](./Tutorial/Tutorial_PT_BR.md)
+> Este projeto é um fork de [jedzqer/manga-translator-android](https://github.com/jedzqer/manga-translator-android) (Manga Translator, por [jedzqer](https://github.com/jedzqer)), adaptado para uso off-line e com interface redesenhada. O projeto original e esta versão modificada são distribuídos sob **AGPL-3.0**. Veja [Projeto original e licença](#projeto-original-e-licença).
 
-| Original | Tradução |
+## Documentação
 
-| --- | --- |
-| ![Original](./Tutorial/FirePunch.webp) | ![Tradução](./Tutorial/translated.webp) |
+- [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md): índice completo de componentes de terceiros, versões e links.
+- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md): avisos formais de terceiros e índice dos textos de licença.
+- [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md): auditoria completa de conformidade open source, bloqueios de lançamento e registros de correção.
+- [AGENTS.md](./AGENTS.md): restrições de desenvolvimento, guia de arquitetura e verificação.
+
+## Recursos
+
+- **Biblioteca de mangás**: pastas e coleções de capítulos, etiquetas, ordenação e ações em lote; importação de imagens ou diretórios de mangá, além de importar/exportar CBZ, ZIP e PDF.
+- **Tradução off-line**:
+  - Modelo local de detecção com dois rótulos reconhece balões de fala e textos livres; o reparo OpenCV remove a letra original e as traduções são ajustadas ao contorno dos balões.
+  - OCR local PP-OCRv6 reconhece o texto de origem e o mecanismo local **VoxNexus-MT-0.6B** gera a tradução.
+  - Tradução página a página, de pasta inteira, coleção ou seleção múltipla; opção de traduzir apenas balões; tradução completa. A tradução completa processa páginas em janelas dimensionadas pela memória disponível, conecta páginas adjacentes no modo webtoon e reutiliza o glossário existente.
+  - O idioma de destino é escolhido nas configurações: chinês simplificado, chinês tradicional, inglês, japonês, coreano, francês, alemão, espanhol, italiano, russo e português do Brasil.
+- **Leitura e edição**: paginação horizontal, rolagem de webtoon, carregamento em blocos para imagens longas, zoom; balões de tradução arrastáveis e ajustáveis com retradução; adaptação automática ao fundo; aparência separada para balões normais e flutuantes; fontes personalizadas globais e layout horizontal/vertical por balão.
+- **Tradução flutuante**: após conceder permissões de sobreposição e captura de tela, traduza conteúdo de outros aplicativos e **sobreponha a tradução no lugar**. Gestos da bolha flutuante: toque para traduzir ou alternar original/tradução, toque duplo para limpar, toque triplo para retraduzir, pressão longa para abrir o menu e toque durante a tradução para cancelar. Inclui seleção do idioma de origem flutuante, modos translúcido com toque através e opaco congelado, além de configurações independentes de aparência dos balões flutuantes.
+- **Interface e configurações**: cinco idiomas de interface (chinês simplificado, chinês tradicional, inglês, português do Brasil e russo); vários temas e temas personalizados; exibição de leitura, animação de virada de página, fonte e aparência dos balões; visualização e compartilhamento de logs; exportação/importação separada de backup para mangás+traduções e configurações do aplicativo.
+- **Não incluído**: tradução on-line por IA, OCR on-line, tradução VL de página inteira, configuração de provedores/API de IA, prompts personalizados, verificação de atualizações on-line e tutoriais de uso.
 
 ## Primeiros passos
 
-1. Instale o APK. Nas configurações, abra **Configuração de IA**: salve um provedor com formato, URL e chave e adicione o identificador do modelo. Em **Escolher modelos de tradução**, selecione o modelo principal. O aplicativo aceita Chat compatível com OpenAI, OpenAI Responses e Gemini.
-2. Defina o idioma de destino em **Idioma de destino da tradução** nas configurações. Na biblioteca, importe uma pasta de imagens ou arquivos CBZ, ZIP ou PDF. Escolha o idioma de origem nas opções da pasta.
-3. Toque em **Traduzir**. Depois do processamento, abra o capítulo no leitor. Para combinar a cor das letras com a arte, toque em **Aplicar letreiramento** na pasta do capítulo. O resultado também aparece na exportação.
+1. Na **Biblioteca**, toque em **Importar pasta** ou **Importar arquivo** para importar mangás; ou toque em **Nova pasta** e adicione imagens.
+2. Escolha o idioma de destino em **Configurações → Tradução e sobreposição**. Na página do título, **Tradução e leitura** permite alterar o idioma de origem, o modo de leitura (paginação horizontal/rolagem de webtoon) e o layout dos balões.
+3. Na página do título, toque em **Traduzir** para iniciar a tradução off-line e depois em **Começar a ler**. **Aplicar letreiramento** grava as traduções existentes nas imagens exportadas.
+4. Toque em **Flutuante** na **Biblioteca**, escolha o idioma de origem e conceda a captura de tela. Use a bolha flutuante em outros aplicativos para traduzir a tela atual. O idioma padrão, o modo de exibição e os gestos podem ser alterados em **Configurações → Tradução e sobreposição → Tradução flutuante e gestos**.
 
-## Como escolher o modo de tradução
+## Dados e backup
 
-- **Tradução comum.** O OCR local reconhece as letras no aparelho, e o modelo recebe apenas o texto. Para inscrições difíceis, você pode enviar os trechos de baixa confiança para um segundo reconhecimento por API ou usar OCR por API em toda a página. Obras com texto original em russo exigem OCR por API ou tradução visual.
-- **Tradução visual (VL).** Um modelo com suporte a imagens recebe a página com as regiões numeradas ou só as regiões de texto sobre fundo branco. É útil quando o desenho muda o sentido da fala.
-- **Tradução rápida de texto completo.** O aplicativo processa grupos de páginas, acumula um glossário e atualiza uma sinopse. A primeira página leva mais tempo para ficar pronta. O modo ajuda a manter a continuidade da história e os nomes dos personagens.
+- Biblioteca, caches de OCR e traduções ficam em `Android/data/com.longmaomanga.manga/files/manga_library/`:
+  - `*.json`: resultados de tradução por página (dados do usuário; não são invalidados por mudança de idioma, modo ou versão).
+  - `*.ocr.json`: cache de OCR reconstruível.
+  - `glossary.json`: glossário existente (o modo off-line apenas lê e reutiliza os termos; não extrai novos termos automaticamente); `synopsis*.json`: local de compatibilidade para sinopses, não atualizado no modo off-line.
+- Em **Configurações → Dados e sobre**, exporte ou importe um backup com opções separadas:
+  - Mangás e traduções: imagens dos mangás, traduções salvas, caches de OCR, glossários, preferências da biblioteca e progresso de leitura.
+  - Configurações do aplicativo: preferências do aplicativo e fontes personalizadas. A versão off-line não expõe configurações de chaves de API nem de serviços on-line.
 
-## Leitura, biblioteca e backup
+## Compilação
 
-Na biblioteca, você pode organizar capítulos em coleções, usar etiquetas e traduzir várias pastas de uma vez. O leitor oferece paginação horizontal, rolagem contínua, zoom e seleção manual de texto. O leitor e a janela flutuante têm ajustes próprios de tamanho e opacidade dos balões. Também é possível carregar uma fonte.
-
-O idioma de destino pode ser informado manualmente em **Idioma de destino da tradução**, independentemente do idioma da interface. Para resultados mais naturais, especifique a variante ou região, como português brasileiro, francês do Canadá, chinês tradicional de Taiwan ou inglês americano. A interface está disponível em português brasileiro, russo, inglês, chinês simplificado e chinês tradicional. Ao mudar o idioma, estilo ou modelo, as traduções salvas continuam disponíveis. Para substituí-las, selecione as páginas e solicite uma nova tradução. Se o processo for encerrado, inicie a tarefa novamente.
-
-A biblioteca fica em `Android/data/com.manga.translate.v3/files/manga_library/`. Os arquivos `*.json` guardam a tradução de cada página, `*.ocr.json` guarda o cache de OCR e `glossary.json` contém o glossário. Antes de reinstalar, exporte um backup nas configurações. Você pode salvar o mangá com as traduções e o progresso de leitura, a configuração com perfis de API, chaves e fontes, ou ambos. Guarde backups com chaves em local privado.
-
-## Compilação e licença
-
-Para compilar, instale o JDK 17, o Android SDK Platform 37 e o Build Tools 37.0.0. Indique o caminho do SDK em `ANDROID_HOME` ou em `sdk.dir` no arquivo `local.properties`. O repositório inclui o modelo de segmentação. Para usar OCR local, baixe os modelos PP-OCRv6 LiteRT e o modelo coreano em ONNX nos caminhos indicados. [Arquivos dos modelos e comandos de download](./README_EN.md#models-and-assets)
+Requisitos: JDK 17, Android SDK Platform 37, Build Tools 37.0.0. As bibliotecas nativas e os modelos são grandes; o projeto ainda compila sem os modelos, mas detecção/OCR/tradução falharão em tempo de execução se algum arquivo necessário estiver ausente.
 
 ```bash
-./gradlew :app:testDebugUnitTest
+./gradlew :app:compileDebugKotlin
 ./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest
 ```
 
-O APK fica em `app/build/outputs/apk/debug/`. O código-fonte e o modelo de segmentação incluído são distribuídos sob a AGPL-3.0. Os modelos de terceiros têm licenças próprias. [Licença](./LICENSE) · [Condições de uso dos modelos](./README_EN.md#license) · [Comunidade no Discord](https://discord.gg/qxfC2kqfr)
+- ID do aplicativo: `com.longmaomanga.manga`; a versão é mantida em `app/build.gradle.kts`.
+- APK de depuração: `app/build/outputs/apk/debug/`.
+- A assinatura de release usa as propriedades Gradle `STORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS` e `KEY_PASSWORD`; sem configuração de assinatura, a saída de release não é assinada.
+- Exemplo de teste direcionado: `./gradlew :app:testDebugUnitTest --tests 'com.manga.translate.SettingsStoreTest'`.
+
+### Modelos e bibliotecas nativas
+
+Confirme estes recursos antes de compilar. O repositório versiona atualmente o modelo de detecção de dois rótulos, os prompts e os documentos de licença; os recursos não marcados como versionados precisam ser preparados localmente.
+
+- `assets/models/detection/mixed-dual-s-e5_float16.tflite`: modelo de detecção YOLO26s-seg com dois rótulos (balão/texto livre), TFLite FP16, cerca de 21 MB, incluído no repositório (AGPL-3.0).
+- `assets/models/voxnexus/VoxNexus-MT-0.6B-Q4_0.gguf`: modelo local de tradução VoxNexus-MT-0.6B (presente no espaço de trabalho atual, não versionado no Git); origem <https://huggingface.co/VoxNexus/VoxNexus-MT-0.6B-GGUF>; licenças em `THIRD_PARTY_LICENSES/voxnexus-mt/`.
+- `app/src/main/jniLibs/arm64-v8a/`: CLI/mecanismo VoxNexus e bibliotecas nativas llama.cpp, ggml e libc++ (não versionados no Git).
+- Modelos locais de OCR (não versionados no Git; baixe pelos links abaixo):
+  - `assets/models/detection/ppocrv6_small_det_640_fp32.tflite`
+  - `assets/models/ocr/ppocrv6_small_rec_{320,640,960}_fp32.tflite`
+  - `assets/models/ocr/characters.json`
+  - OCR coreano opcional: `assets/models/ocr/korean_PP-OCRv5_mobile_rec.onnx` e `korean_PP-OCRv5_mobile_rec_dict.txt` (não incluídos no pacote atual; adicione para habilitar texto de origem em coreano).
+- Prompts integrados em `assets/prompts/`, com modelos em chinês e inglês escolhidos pelo idioma da interface e `{{TARGET_LANGUAGE}}` injetado na requisição.
+
+Downloads do PP-OCRv6 LiteRT (<https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT>):
+
+```bash
+cd assets/models
+litert=https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT/resolve/main
+curl -fL -o detection/ppocrv6_small_det_640_fp32.tflite $litert/ppocrv6_small_det_640_fp32.tflite
+for w in 320 640 960; do curl -fL -o ocr/ppocrv6_small_rec_${w}_fp32.tflite $litert/ppocrv6_small_rec_${w}_fp32.tflite; done
+curl -fL -o ocr/characters.json $litert/characters.json
+```
+
+OCR coreano opcional (<https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx>): baixe `inference.onnx` como `korean_PP-OCRv5_mobile_rec.onnx`; grave `PostProcess.character_dict` de `inference.yml` linha a linha em `korean_PP-OCRv5_mobile_rec_dict.txt` (11945 linhas).
+
+## Projeto original e licença
+
+- **Projeto original**: Manga Translator (Android), por **jedzqer**, <https://github.com/jedzqer/manga-translator-android>.
+- **Relação**: Este projeto é um fork modificado do projeto original. O `LICENSE` na raiz mantém o aviso de direitos autorais original de `manga-translator-android` (`Copyright (C) 2026 jedzqer`) e o texto completo da AGPL-3.0.
+- **Principais mudanças**: remoção da tradução on-line por IA, OCR on-line, tradução VL e seus menus de configuração; integração do mecanismo local VoxNexus; reformulação do nome/ícone do aplicativo, da interface no estilo Material 3, da leitura, das configurações e da tradução flutuante/bolha flutuante.
+- **Obrigações da licença**: O código-fonte e as modificações deste fork são distribuídos sob **AGPL-3.0**. Ao redistribuir uma versão modificada ou oferecer o aplicativo como serviço de rede, é necessário disponibilizar o código-fonte correspondente completo sob AGPL-3.0 e preservar o aviso de direitos autorais e a licença originais. O modelo de detecção de dois rótulos incluído segue os termos AGPL-3.0 do Ultralytics YOLO26s-seg.
+- **Onde ficam os avisos**: Para não interferir no uso, **Sobre** exibe apenas a versão do aplicativo, o nome do motor off-line e a atribuição “Powered by VoxNexus”; não exibe links/nome do projeto original, notas de modificação nem textos completos de licenças de terceiros. A atribuição ao projeto original, as notas de modificação e os documentos completos de licenças de terceiros ficam na documentação do repositório, `LICENSE`, `THIRD_PARTY_NOTICES.md` e `THIRD_PARTY_LICENSES/`; inclua esses documentos ao distribuir um APK.
+
+## Componentes de terceiros e créditos
+
+Consulte [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md) para o agradecimento completo com versões e links, e [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) para os avisos formais.
+
+- **Projeto original**: Manga Translator (Android), por **jedzqer**, <https://github.com/jedzqer/manga-translator-android>, AGPL-3.0.
+- **Motor de tradução e modelos**: VoxNexus-MT-0.6B (VoxNexus MT Community License 1.0 + Gemma Terms of Use); mecanismo nativo VoxNexus / llama.cpp / ggml (MIT); LLVM libc++ (Apache-2.0 with LLVM Exceptions).
+- **Detecção e OCR**: Ultralytics YOLO26s-seg (modelo de detecção AGPL-3.0); PaddleOCR / PP-OCRv6 LiteRT (Apache-2.0); OCR coreano opcional (Apache-2.0, não incluído).
+- **Runtime Android e interface**: AndroidX / Jetpack (Apache-2.0), Material Components for Android (Apache-2.0), Kotlin / kotlinx.coroutines / kotlinx.serialization (Apache-2.0), OkHttp / Okio (Apache-2.0), Guava (Apache-2.0), JSpecify (Apache-2.0).
+- **Inferência, arquivos e imagens**: Google LiteRT (Apache-2.0; traz transitivamente Google Play AI/Asset Delivery e Play Services, sujeitos aos Termos do Play Core SDK e à Android SDK License), Microsoft ONNX Runtime (MIT), Zip4j (Apache-2.0), PDFBox-Android (Apache-2.0), Bouncy Castle (Bouncy Castle Licence), OpenCV 4.12.0 e OpenCV FSR (Apache-2.0), avif-coder 2.2.1 com bibliotecas nativas incluídas (metadados de licença inconsistentes; correção de alto risco pendente, ver `COMPLIANCE_AUDIT.md`).
+- **Ferramentas de teste (não entram no APK de release)**: JUnit 4 (EPL-1.0), Robolectric (MIT), OkHttp MockWebServer (Apache-2.0), AndroidX Test (Apache-2.0), OW2 ASM (BSD-3-Clause), ICU4J (Unicode-3.0), javax.annotation (CDDL + GPLv2 with Classpath Exception), etc.
+
+Consulte [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) e [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md) para avisos formais e a auditoria completa de conformidade open source.

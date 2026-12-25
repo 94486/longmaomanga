@@ -3,7 +3,6 @@
     <string name="folder_vl_full_visual_info_title">VL 畫面模式說明</string>
     <string name="folder_vl_full_visual_info_desc">VL 畫面模式說明</string>
     <string name="folder_vl_full_visual_note">開啟：保留完整畫面並標註 ID，讓 AI 結合漫畫畫面翻譯。關閉：僅保留氣泡和文字區域，其餘填白。長圖仍按偵測分塊傳送。</string>
-
     <string name="translation_request_settings_button">AI 請求設定</string>
     <string name="translation_request_settings_button_format">AI 請求設定：並行 %1$d，合併 %2$d 頁</string>
     <string name="translation_request_settings_title">AI 請求設定</string>
@@ -12,7 +11,7 @@
     <string name="translation_batch_pages_note">將多頁合併交給 AI 翻譯，結果仍逐頁儲存。填 1 不合併，建議 5～15 頁。頁數過多可能降低品質、增加手機負擔或導致譯文不完整，VL 模式尤其如此。 VL 模式每次最多合併 50 頁，設定超過 50 頁時按 50 頁處理。處理視窗由軟體依記憶體與實際合併頁數自動調整。</string>
     <string name="exclamation_mark" translatable="false">!</string>
     <!-- Global / Pipeline -->
-    <string name="app_name">MT 閱讀器</string>
+    <string name="app_name">龍貓漫畫</string>
     <string name="preview_image">檢測預覽</string>
     <string name="detecting_bubbles">文字區域檢測中…</string>
     <string name="recognizing_bubbles">OCR 識別中（%1$d 個區域）…</string>
@@ -27,11 +26,12 @@
     <!-- Settings / API -->
     <string name="settings_group_api">API</string>
     <string name="settings_group_api_title">主模型與介面配置</string>
-    <string name="settings_group_translation">Translation</string>
+    <string name="settings_group_translation">翻譯與懸浮</string>
     <string name="settings_group_translation_title">翻譯與 OCR 工作流程</string>
-    <string name="settings_group_experience">Experience</string>
+    <string name="settings_group_experience">外觀</string>
+    <string name="settings_group_reading">閱讀與氣泡</string>
     <string name="settings_group_experience_title">閱讀體驗與介面行為</string>
-    <string name="settings_group_support">Support</string>
+    <string name="settings_group_support">資料與關於</string>
     <string name="settings_group_support_title">日誌、版本與問題排查</string>
     <string name="api_url_hint">LLM API 位址</string>
     <string name="api_key_hint">API Key</string>
@@ -51,17 +51,17 @@
     <string name="api_settings_note_openai_responses">例如 https://api.openai.com/v1；自動補全 /responses。</string>
     <string name="api_settings_note_gemini">範例 URL：https://generativelanguage.googleapis.com/v1beta</string>
     <string name="api_url_required">請先填寫 API 位址</string>
-    <string name="missing_api_settings">在「AI 配置」中新增模型，再選擇主翻譯 AI。</string>
-    <string name="missing_translate_api_settings">請先在設定中填寫 API 位址、Key 與模型名稱</string>
+    <string name="missing_api_settings">離線翻譯引擎尚未就緒，請重新啟動應用程式或重新安裝完整應用程式後重試。</string>
+    <string name="missing_translate_api_settings">離線翻譯引擎無法使用，請確認已安裝完整應用程式後重試。</string>
 
     <!-- Settings / Display -->
     <string name="text_layout_horizontal">漫畫優先橫排</string>
     <string name="bubble_vertical_text">氣泡優先直排</string>
-    <string name="model_io_logging">列印 AI 模型輸入輸出</string>
+    <string name="model_io_logging">記錄翻譯請求日誌</string>
     <string name="theme_setting_button">主題設定</string>
     <string name="theme_setting_title">主題設定</string>
     <string name="theme_setting_format">主題設定：%1$s</string>
-    <string name="language_setting_button">語言設定</string>
+    <string name="language_setting_button">介面語言</string>
     <string name="language_setting_title">語言設定</string>
     <string name="language_setting_format">語言設定：%1$s</string>
     <string name="language_follow_system">跟隨系統</string>
@@ -76,9 +76,6 @@
     <string name="reading_page_animation_button">翻頁動畫</string>
     <string name="reading_page_animation_title">翻頁動畫</string>
     <string name="reading_page_animation_format">翻頁動畫：%1$s</string>
-    <string name="link_source_button">更新連結來源</string>
-    <string name="link_source_title">更新連結來源</string>
-    <string name="link_source_format">更新連結來源：%1$s</string>
     <string name="reading_display_fit_width">等寬顯示</string>
     <string name="reading_display_fit_height">等高顯示</string>
     <string name="reading_page_animation_none">無動畫</string>
@@ -172,15 +169,17 @@
     <string name="translation_style_saved">文風設定已儲存</string>
     <string name="translation_style_reset">恢復預設</string>
     <string name="ocr_settings_title">OCR 設定</string>
-    <string name="floating_translate_settings_button">懸浮窗翻譯設定</string>
-    <string name="floating_translate_settings_title">懸浮窗翻譯設定</string>
-    <string name="normal_bubble_render_settings_button">普通氣泡框設定</string>
-    <string name="normal_bubble_render_settings_title">普通氣泡框設定</string>
-    <string name="normal_bubble_render_settings_note" formatted="false">用於閱讀和匯出。普通氣泡可縮小；游離氣泡大小填正數放大、負數縮小。游離氣泡指自動偵測的文字框，手動框按普通氣泡處理。文字自動適配，字型在「字型設定」中調整。</string>
-    <string name="normal_bubble_shrink_percent_hint">氣泡回縮 (0–30%)</string>
-    <string name="normal_bubble_opacity_percent_hint">普通氣泡不透明度 (0–100)</string>
-    <string name="normal_bubble_free_shrink_percent_hint">游離氣泡大小調整 (−30–30%)</string>
-    <string name="normal_bubble_free_opacity_percent_hint">游離氣泡不透明度 (0–100)</string>
+    <string name="floating_translate_settings_button">懸浮翻譯與手勢</string>
+    <string name="floating_translate_settings_title">懸浮翻譯與手勢</string>
+    <string name="normal_bubble_render_settings_button">普通氣泡外觀</string>
+    <string name="normal_bubble_render_settings_title">普通氣泡外觀</string>
+    <string name="normal_bubble_render_settings_note" formatted="false">用於閱讀與匯出。普通氣泡可設定回縮、不透明度與文字填充比例；游離文字氣泡可單獨調整大小、不透明度與文字填充比例。游離文字氣泡指自動辨識的文字區域，手動框選仍按普通氣泡處理。文字會自動調整，字型可在「字型設定」中修改。</string>
+    <string name="normal_bubble_section">普通氣泡</string>
+    <string name="free_bubble_section">游離文字氣泡</string>
+    <string name="normal_bubble_shrink_percent_hint">普通氣泡回縮（0–30%）</string>
+    <string name="normal_bubble_opacity_percent_hint">普通氣泡不透明度（0–100%）</string>
+    <string name="normal_bubble_free_shrink_percent_hint">游離氣泡大小（−30–30%）</string>
+    <string name="normal_bubble_free_opacity_percent_hint">游離氣泡不透明度（0–100%）</string>
     <string name="normal_bubble_auto_adapt_color">普通氣泡自適應背景色</string>
     <string name="normal_bubble_free_auto_adapt_color">自動適配背景</string>
     <string name="bubble_font_settings_button">字型設定</string>
@@ -201,13 +200,13 @@
     <string name="bubble_font_system_default">系統預設</string>
     <string name="bubble_font_custom_file">自訂字型檔案</string>
     <string name="bubble_font_bold">字型加粗</string>
-    <string name="floating_bubble_render_settings_button">懸浮窗氣泡設定</string>
-    <string name="floating_bubble_render_settings_title">懸浮窗氣泡設定</string>
-    <string name="floating_bubble_render_settings_note">僅用於懸浮窗譯文，可調整氣泡大小和形狀。文字自動適配，字型在「字型設定」中調整。</string>
-    <string name="floating_bubble_size_adjust_percent_hint">氣泡框大小 (-30–30，正數外擴)</string>
-    <string name="floating_bubble_opacity_percent_hint">氣泡框不透明度 (0–100)</string>
+    <string name="floating_bubble_render_settings_button">懸浮窗氣泡外觀</string>
+    <string name="floating_bubble_render_settings_title">懸浮窗氣泡外觀</string>
+    <string name="floating_bubble_render_settings_note">僅用於懸浮窗譯文，可設定氣泡大小、不透明度、文字填充比例、底色適配與形狀。文字會自動調整，字型可在「字型設定」中修改。</string>
+    <string name="floating_bubble_size_adjust_percent_hint">氣泡大小（−30–30%，正數外擴）</string>
+    <string name="floating_bubble_opacity_percent_hint">氣泡不透明度（0–100%）</string>
     <string name="floating_bubble_auto_adapt_color">氣泡自適應背景色</string>
-    <string name="floating_bubble_shape_hint">氣泡框形狀</string>
+    <string name="floating_bubble_shape_hint">氣泡形狀</string>
     <string name="floating_bubble_shape_rectangle">預設矩形</string>
     <string name="floating_bubble_shape_inscribed_ellipse">內接橢圓</string>
     <string name="floating_bubble_horizontal_text">懸浮窗優先橫排</string>
@@ -219,7 +218,7 @@
     <string name="floating_use_vl_direct_translate_warning">已開啟 VL 整頁直譯，請使用支援圖片輸入的模型。</string>
     <string name="floating_proofreading_mode">校對模式</string>
     <string name="floating_proofreading_mode_note">翻譯後自動進入編輯模式，可增刪和調整氣泡。</string>
-    <string name="floating_auto_close_on_screen_change">自動清除氣泡</string>
+    <string name="floating_auto_close_on_screen_change">翻頁時自動清除譯文</string>
     <string name="floating_auto_close_on_screen_change_note">翻頁時自動關閉譯文氣泡，會增加少量效能消耗。</string>
     <string name="floating_overlay_mode_hint">氣泡顯示方式</string>
     <string name="floating_overlay_mode_translucent">半透明，可穿透觸控</string>
@@ -231,12 +230,11 @@
     <string name="floating_detection_top_inset_hint">頂部留空比例（%）</string>
     <string name="floating_detection_bottom_inset_hint">底部留空比例（%）</string>
     <string name="floating_gesture_settings_title">懸浮球手勢</string>
-    <string name="floating_gesture_settings_note">為各手勢設定操作，可重複選擇。三擊預設不執行操作。</string>
     <string name="floating_single_tap_action_hint">單擊</string>
     <string name="floating_double_tap_action_hint">雙擊</string>
     <string name="floating_long_press_action_hint">長按</string>
     <string name="floating_triple_tap_action_hint">三擊</string>
-    <string name="floating_gesture_action_translate">開始翻譯</string>
+    <string name="floating_gesture_action_translate">翻譯 / 切換顯示</string>
     <string name="floating_gesture_action_open_menu">開啟選單</string>
     <string name="floating_gesture_action_clear_screen">清屏</string>
     <string name="floating_gesture_action_none">無操作</string>
@@ -303,18 +301,13 @@
     <string name="resource_continue_anyway">仍然繼續</string>
     <string name="resource_cancel">取消</string>
     <string name="library_collection_label">Collection</string>
-    <string name="library_collection_title">漫畫專案</string>
+    <string name="library_collection_title">我的漫畫</string>
     <string name="library_sort_by_name">名稱</string>
     <string name="library_sort_by_time">時間</string>
     <string name="library_sort_order_asc">升序</string>
     <string name="library_sort_order_desc">降序</string>
     <string name="library_action_panel_label">操作面板</string>
     <string name="library_pages_label">頁面列表</string>
-    <string name="tutorial_button">使用教學</string>
-    <string name="tutorial_open_title">開啟教學</string>
-    <string name="tutorial_open_message">是否使用國內鏡像開啟教學？</string>
-    <string name="tutorial_open_mirror">使用鏡像站</string>
-    <string name="tutorial_open_github">使用 GitHub</string>
     <string name="floating_translate_button">懸浮窗翻譯</string>
     <string name="overlay_permission_required_title">需要懸浮窗權限</string>
     <string name="overlay_permission_required_message">請先授予懸浮窗權限，才能啟用懸浮球。</string>
@@ -338,26 +331,24 @@
     <string name="screen_capture_permission_failed">未取得螢幕擷取權限，無法進行懸浮識別。</string>
     <string name="common_on">開</string>
     <string name="common_off">關</string>
-    <string name="floating_progress_capturing">懸浮翻譯中：正在擷取螢幕…</string>
-    <string name="floating_progress_detecting">懸浮翻譯中：正在檢測文字區域…</string>
-    <string name="floating_progress_recognizing">懸浮翻譯中：正在識別文字（%1$d 個區域）…</string>
-    <string name="floating_progress_vl_translating">正在使用 VL 模型翻譯標註頁面（%1$d 個區域）…</string>
-    <string name="floating_progress_translating">懸浮翻譯中：正在翻譯文字…</string>
-    <string name="floating_progress_done">懸浮翻譯完成：共 %1$d 個文字區域</string>
-    <string name="floating_detected_count">已識別 %1$d 個文字區域</string>
+    <string name="floating_progress_capturing">正在擷取螢幕…</string>
+    <string name="floating_progress_detecting">正在檢測文字區域…</string>
+    <string name="floating_progress_recognizing">正在識別文字（%1$d 個區域）…</string>
+    <string name="floating_progress_vl_translating">正在使用 VL 模型翻譯（%1$d 個區域）…</string>
+    <string name="floating_progress_translating">正在翻譯文字…</string>
+    <string name="floating_progress_done">翻譯完成：共 %1$d 個文字區域</string>
+    <string name="floating_detected_count">已翻譯 %1$d 處 · 點按切換 · 三擊重譯</string>
+    <string name="floating_detected_empty">未偵測到可翻譯的文字</string>
     <string name="overlay_empty_bubble_translating">正在補充翻譯新增氣泡…</string>
     <string name="overlay_empty_bubble_translated">新增氣泡翻譯完成</string>
     <string name="floating_capture_not_ready">螢幕擷取未就緒，請重新啟動懸浮窗翻譯。</string>
     <string name="floating_detect_failed">識別失敗，請重試。</string>
     <string name="floating_translate_timeout">翻譯逾時，請重試。</string>
-    <string name="floating_vl_model_required">懸浮窗 VL 翻譯需要支援影像輸入的模型。請在「設定目前翻譯主 AI」中選擇視覺模型。</string>
+    <string name="floating_vl_model_required">目前離線版本不支援懸浮窗 VL 翻譯。</string>
     <string name="floating_service_channel">懸浮窗識別</string>
     <string name="floating_service_title">懸浮窗識別執行中</string>
     <string name="floating_service_message">依照你設定的手勢操作懸浮球</string>
     <string name="floating_bubble_placeholder">文字區域</string>
-    <string name="tutorial_option_gitee_recommended">鏡像站</string>
-    <string name="tutorial_option_github">GitHub</string>
-
     <!-- Library / Folder Actions -->
     <string name="create_folder">新建資料夾</string>
     <string name="create_collection">新建資料夾集合</string>
@@ -370,7 +361,7 @@
     <string name="folder_empty">暫無漫畫資料夾</string>
     <string name="folder_images_empty">該資料夾暫無圖片</string>
     <string name="folder_chapters_empty">該集合暫無子章節</string>
-    <string name="folder_add_images">上傳圖片</string>
+    <string name="folder_add_images">新增圖片</string>
     <string name="folder_add_chapter">新建子章節</string>
     <string name="folder_import_chapters">匯入子章節</string>
     <string name="folder_export_collection">匯出集合</string>
@@ -392,6 +383,9 @@
     <string name="folder_delete">刪除</string>
     <string name="folder_rename">重新命名</string>
     <string name="folder_more_actions">更多資料夾操作</string>
+    <string name="folder_manage">作品設定</string>
+    <string name="folder_advanced_settings">翻譯與閱讀設定</string>
+    <string name="folder_advanced_summary_format">%1$s · %2$s</string>
     <string name="folder_edit_tags">編輯標籤</string>
     <string name="folder_edit_tags_hint">「已翻譯」和「未翻譯」為軟體內建標籤，不能刪除。點擊自訂標籤右側的關閉圖示可將其刪除。</string>
     <string name="folder_tag_name_hint">新標籤名稱</string>
@@ -424,8 +418,8 @@
     <string name="folder_bubble_layout_vertical">優先直排</string>
     <string name="folder_bubble_layout_auto">自動排版</string>
     <string name="folder_bubble_layout_horizontal">優先橫排</string>
-    <string name="folder_language_setting">語言設定：%1$s</string>
-    <string name="folder_language_setting_title">選擇翻譯語言</string>
+    <string name="folder_language_setting">原文語言：%1$s</string>
+    <string name="folder_language_setting_title">選擇原文語言</string>
     <string name="folder_language_to_target">翻譯成%1$s</string>
     <string name="translation_language_pair_format">%1$s → %2$s</string>
     <string name="translation_source_japanese">日文</string>
@@ -445,10 +439,10 @@
     <string name="folder_use_vl_direct_translate_info_desc">VL 整頁直譯說明</string>
     <string name="folder_use_vl_direct_translate_note">讓 AI 結合畫面直接翻譯，無需 OCR 辨識。需使用支援圖片輸入的模型。</string>
     <string name="folder_use_vl_direct_translate_warning">已開啟 VL 整頁直譯，請使用支援圖片輸入的模型。</string>
-    <string name="folder_vl_model_required">目前普通翻譯直翻需要 VL 模型。請在主設定中改用支援影像輸入的模型，或關閉該開關。</string>
+    <string name="folder_vl_model_required">目前離線版本不支援 VL 整頁直譯。</string>
     <string name="folder_full_translate">全文速譯</string>
     <string name="folder_full_translate_info_title">全文速譯說明</string>
-    <string name="folder_full_translate_info">開啟後，在有限的頁面視窗內擷取譯名，並持續更新最多 6000 個字元的劇情概覽，供後續視窗與接續翻譯理解上下文，再翻譯並逐頁儲存。劇情概覽會以 synopsis_zh_hant.json 儲存在資料夾中。視窗大小由軟體依記憶體與合併頁數自動調整。首張譯圖需要等待較久；想盡快看到譯文可關閉。</string>
+    <string name="folder_full_translate_info">開啟後，軟體會依裝置記憶體自動劃分處理視窗，條漫模式下銜接相鄰頁，並沿用已有譯名表。首張譯圖可能需要等待較久；想盡快看到譯文可關閉。</string>
     <string name="folder_full_translate_info_desc">全文速譯說明</string>
     <string name="folder_glossary_processing">譯名處理</string>
     <string name="folder_glossary_processing_info_title">譯名處理說明</string>
@@ -457,7 +451,7 @@
     <string name="folder_only_translate_bubbles">僅翻譯氣泡</string>
     <string name="folder_only_translate_bubbles_info_title">僅翻譯氣泡說明</string>
     <string name="folder_only_translate_bubbles_info_desc">僅翻譯氣泡說明</string>
-    <string name="folder_only_translate_bubbles_note">開啟後，內建 OCR 只辨識氣泡區域；未偵測到氣泡時不翻譯該頁的游離文字。VL 整頁直譯或 API OCR 啟用時，此選項無法使用。</string>
+    <string name="folder_only_translate_bubbles_note">開啟後，內建 OCR 只辨識氣泡區域；未偵測到氣泡時不翻譯該頁的游離文字。</string>
 
     <!-- Library / Progress -->
     <string name="translation_preparing">預處理中</string>
@@ -593,6 +587,7 @@
     <!-- Reading -->
     <string name="reading_empty">請選擇一個資料夾開始閱讀</string>
     <string name="reading_page_number">(%1$d/%2$d)</string>
+    <string name="reading_progress_format">%1$d / %2$d</string>
     <string name="reading_edit_bubbles">編輯氣泡</string>
     <string name="reading_confirm_edit">完成編輯</string>
     <string name="reading_cancel_edit">取消編輯</string>
@@ -617,24 +612,6 @@
     <string name="image_not_translated">未翻譯</string>
 
     <!-- Update -->
-    <string name="update_dialog_title">發現新版本 %1$s</string>
-    <string name="update_dialog_message_default">發現新版本，是否下載更新？</string>
-    <string name="update_dialog_latest_label">Current Latest</string>
-    <string name="update_dialog_latest_header">最新版本 %1$s</string>
-    <string name="update_dialog_latest_header_preview">最新預覽版 %1$s</string>
-    <string name="update_dialog_preview_suffix"> [預覽版]</string>
-    <string name="update_dialog_history_header">歷史更新</string>
-    <string name="update_dialog_tutorial_tip">更多用法可查看教學。</string>
-    <string name="update_dialog_preview_switch">接受預覽版推送</string>
-    <string name="update_dialog_no_update_title">暫無新版本</string>
-    <string name="update_dialog_load_failed">取得更新資訊失敗，請稍後重試。</string>
-    <string name="update_dialog_cancel">取消</string>
-    <string name="update_dialog_download">下載</string>
-    <string name="update_dialog_ignore">忽略此版本</string>
-    <string name="update_download_title">正在下載更新 %1$s</string>
-    <string name="update_download_description">下載完成後可在通知欄安裝（%1$s）</string>
-    <string name="update_download_failed_manual_tip">下載失敗，可手動開啟專案頁面下載更新。</string>
-
     <!-- About / Crash / Permission -->
     <string name="about_button">關於軟體</string>
     <string name="backup_export_button">匯出漫畫與設定</string>
@@ -646,12 +623,10 @@
     <string name="backup_export_running">正在匯出應用程式備份，請稍候…</string>
     <string name="backup_import_running">正在匯入應用程式備份，請稍候…</string>
     <string name="backup_operation_canceled">備份操作已取消</string>
-    <string name="about_dialog_title">關於</string>
+    <string name="about_dialog_title">關於龍貓漫畫</string>
     <string name="about_dialog_message">目前版本：%1$s</string>
     <string name="about_dialog_message_with_group">目前版本：%1$s
 交流與回饋群：%2$s</string>
-    <string name="about_open_project">開啟專案頁面</string>
-    <string name="about_view_updates">查看更新</string>
     <string name="crash_dialog_title">檢測到上次異常退出</string>
     <string name="crash_dialog_message">上次執行可能發生了崩潰，是否分享日誌以便排查？</string>
     <string name="crash_dialog_share">分享崩潰日誌</string>
@@ -669,6 +644,12 @@
     <string name="global_progress_count">%1$s %2$d/%3$d</string>
     <string name="floating_region_full_screen">全螢幕</string>
     <string name="floating_region_margin_value">%1$s：%2$d</string>
+        <string name="floating_menu_open_settings">開啟設定</string>
+    <string name="floating_translation_count_format">%1$d 則</string>
+    <string name="floating_region_hint_drag">拖曳框選辨識區域，選區外不會被辨識</string>
+    <string name="floating_region_hint_selected">辨識區域 %1$d × %2$d，可拖曳調整</string>
+    <string name="floating_region_reset">重選</string>
+    <string name="floating_region_done">完成</string>
     <string name="floating_region_configuration_note">拖曳框選後點選確認，下次翻譯生效。可重新框選，寬高均不能小於螢幕的 10%。</string>
     <string name="folder_style_follow_global">跟隨全域文風</string>
     <string name="folder_style_note">關閉「跟隨全域」後，可單獨設定文風；合集內章節共用。留空則不附加文風要求。</string>
@@ -678,7 +659,7 @@
     <string name="backup_include_manga">漫畫和譯文</string>
     <string name="backup_include_manga_hint">包含漫畫圖片、已有譯文、OCR 快取、譯名表、漫畫庫設定和閱讀進度。</string>
     <string name="backup_include_settings">軟體設定</string>
-    <string name="backup_include_settings_hint">包含應用程式設定、AI 供應商設定（含 API 金鑰）和自訂字型。請妥善保管備份。</string>
+    <string name="backup_include_settings_hint">包含應用程式設定和自訂字型。</string>
     <string name="backup_export_continue">選擇儲存位置</string>
     <string name="ocr_api_supplement">AI OCR 補充模式（低信心度區域使用 API 辨識）</string>
     <string name="ocr_manual_api">手動框選氣泡預設使用 API OCR</string>
@@ -723,7 +704,6 @@
     <string name="floating_bubble_text_fill_percent_label" formatted="false">懸浮視窗氣泡文字填充比例</string>
     <string name="bubble_text_fill_percent_range" formatted="false">20–100（%）</string>
     <string name="bubble_text_fill_percent_note" formatted="false">100% 使用自動調整字級，降低比例可縮小文字；20% 為自動字級的五分之一。不會改變氣泡大小。</string>
-
     <string name="model_context_title">模型上下文設定</string>
     <string name="model_context_scope">供應商：%1$s\n模型：%2$s\n位址：%3$s</string>
     <string name="model_context_unsaved">目前設定（未存為供應商）</string>
@@ -738,6 +718,10 @@
     <string name="model_context_missing_identity">請先填寫模型名稱和介面位址。</string>
     <string name="llm_param_max_output_tokens">單次請求輸出上限（token）</string>
     <string name="reading_page_jump_title">跳轉到指定頁面</string>
+    <string name="reading_back_to_library">返回漫畫庫</string>
+    <string name="reading_settings">閱讀設定</string>
+    <string name="reading_prev_page">上一頁</string>
+    <string name="reading_next_page">下一頁</string>
     <string name="reading_page_jump_value">第 %1$d / %2$d 頁</string>
     <string name="image_status_pending">待檢查</string>
     <string name="custom_prompt_pack_export">匯出提示詞包</string>
@@ -761,7 +745,7 @@
     <string name="ai_effort">使用的思考程度</string>
     <string name="ai_supported">支援</string>
     <string name="ai_unsupported">不支援</string>
-    <string name="ai_vl_disabled">已關閉 VL 翻譯。請選擇支援視覺的翻譯模型，或在 AI 配置中修改模型的視覺能力。</string>
+    <string name="ai_vl_disabled">目前離線版本僅支援離線文字翻譯，已使用離線翻譯繼續。</string>
     <string name="ai_invalid_value">請輸入有效值</string>
     <string name="ai_none">尚未選擇模型</string>
     <string name="ai_lookup">正在查詢 Models.dev…</string>
@@ -769,6 +753,48 @@
     <string name="translation_target_language_button">翻譯目標語言</string>
     <string name="translation_target_language_button_format">翻譯目標語言：%1$s</string>
     <string name="translation_target_language_dialog_title">設定翻譯目標語言</string>
-    <string name="translation_target_language_hint">例如：日語、巴西葡萄牙語、French (Canada)</string>
     <string name="translation_target_language_saved">翻譯目標語言已更新為 %1$s</string>
+        <string name="quick_import_folder">匯入資料夾</string>
+    <string name="quick_import_archive">匯入壓縮檔</string>
+    <string name="quick_floating">懸浮翻譯</string>
+    <string name="overlay_translate_screen_button">翻譯目前畫面</string>
+    <string name="overlay_edit_translation_button">編輯譯文</string>
+    <string name="floating_only_bubbles_label">僅辨識氣泡</string>
+    <string name="settings_gesture_options">更多手勢與效能</string>
+    <string name="language_japanese">日語</string>
+    <string name="language_korean">韓語</string>
+    <string name="language_french">法語</string>
+    <string name="language_german">德語</string>
+    <string name="language_spanish">西班牙語</string>
+    <string name="language_italian">義大利語</string>
+    <string name="quick_floating_desc">辨識畫面並原位覆蓋譯文</string>
+    <string name="overlay_retranslate_screen_button">重新翻譯畫面</string>
+    <string name="floating_menu_idle_hint">辨識目前畫面，原位顯示譯文</string>
+    <string name="floating_menu_session_hint">點按切換 · 雙擊清除 · 三擊重譯</string>
+    <string name="floating_menu_edit_hint">拖動氣泡調整位置，完成後確認儲存</string>
+    <string name="floating_show_translation_feedback">已顯示譯文 · 點懸浮球切回原文</string>
+    <string name="floating_show_original_feedback">已顯示原文 · 點懸浮球恢復譯文</string>
+    <string name="floating_session_cleared_feedback">已清除 · 點懸浮球翻譯新內容</string>
+    <string name="floating_ball_desc_idle">懸浮翻譯球，點按開始翻譯，長按開啟選單</string>
+    <string name="floating_ball_desc_translation">懸浮翻譯球，目前顯示譯文，點按切回原文，雙擊清除，三擊重譯</string>
+    <string name="floating_ball_desc_original">懸浮翻譯球，目前顯示原文，點按顯示譯文，雙擊清除，三擊重譯</string>
+    <string name="floating_ball_desc_editing">懸浮翻譯球，正在編輯譯文，長按開啟選單</string>
+    <string name="floating_cancel_translation_button">取消翻譯</string>
+    <string name="floating_edit_mode_active_hint">編輯中 · 長按懸浮球確認或取消</string>
+    <string name="floating_gesture_action_retranslate">重新翻譯</string>
+    <string name="floating_menu_busy_hint">正在辨識並翻譯目前畫面，點按可取消</string>
+    <string name="floating_action_show_original">看原文</string>
+    <string name="floating_action_show_translation">看譯文</string>
+    <string name="floating_action_edit">編輯</string>
+    <string name="floating_gesture_note_default">常用手勢：點按翻譯或切換原文/譯文，雙擊清除，三擊重新翻譯，長按開啟選單；可於本頁分別自訂。</string>
+    <string name="floating_menu_badge">譯</string>
+    <string name="floating_translation_cancelled_feedback">已取消翻譯</string>
+    <string name="floating_action_clear">清除</string>
+    <string name="floating_ball_desc_busy">懸浮翻譯球，正在翻譯，點按取消</string>
+    <string name="floating_translate_language_hint">懸浮翻譯語言</string>
+    <string name="settings_summary_floating">%1$s · %2$s</string>
+    <string name="normal_bubble_render_summary">不透明度 %1$d%% · 回縮 %2$d%%</string>
+    <string name="floating_bubble_render_summary">不透明度 %1$d%% · %2$s</string>
+    <string name="floating_overlay_mode_short_translucent">半透明穿透</string>     <string name="floating_overlay_mode_short_opaque">不透明凍結</string>
+    <string name="about_offline_engine">離線翻譯引擎：VoxNexus-MT-0.6B\nPowered by VoxNexus</string>
 </resources>

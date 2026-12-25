@@ -43,7 +43,13 @@ internal class FloatingControllerPanel(
             View.MeasureSpec.makeMeasureSpec(heightLimit, View.MeasureSpec.AT_MOST)
         )
         val x = if (onLeft) ball.left - gap - width else ball.right + gap
-        val y = ball.top.coerceIn(frame.top + gap,
+        // Short status pills are centered against the ball; tall menus align their top with the ball.
+        val preferredY = if (panel.measuredHeight <= ball.height()) {
+            ball.centerY() - panel.measuredHeight / 2
+        } else {
+            ball.top
+        }
+        val y = preferredY.coerceIn(frame.top + gap,
             maxOf(frame.top + gap, frame.bottom - gap - panel.measuredHeight))
         // Both windows use the same inset frame, so convert screen coordinates back to it.
         params.x = x - frame.left

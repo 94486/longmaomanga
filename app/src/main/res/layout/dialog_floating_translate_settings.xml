@@ -9,61 +9,36 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="12dp">
 
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/floating_use_vl_direct_translate_switch"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/floating_language_layout"
+            style="@style/Widget.MangaTranslator.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="?attr/dialogTextColor"
-            android:text="@string/floating_use_vl_direct_translate" />
+            android:layout_marginTop="2dp"
+            android:hint="@string/floating_translate_language_hint"
+            app:endIconMode="dropdown_menu">
 
-        <TextView
-            android:id="@+id/floating_translate_vl_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/floating_use_vl_direct_translate_note"
-            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/floating_proofreading_mode_switch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="?attr/dialogTextColor"
-            android:text="@string/floating_proofreading_mode" />
-
-        <TextView
-            android:id="@+id/floating_proofreading_mode_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/floating_proofreading_mode_note"
-            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/floating_auto_close_on_screen_change_switch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="?attr/dialogTextColor"
-            android:text="@string/floating_auto_close_on_screen_change" />
-
-        <TextView
-            android:id="@+id/floating_auto_close_on_screen_change_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/floating_auto_close_on_screen_change_note"
-            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/floating_language_input"
+                style="@style/Widget.MangaTranslator.DialogEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusable="false"
+                android:importantForAutofill="no"
+                android:inputType="none" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/floating_overlay_mode_layout"
             style="@style/Widget.MangaTranslator.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:hint="@string/floating_overlay_mode_hint"
             app:endIconMode="dropdown_menu">
 
@@ -81,70 +56,8 @@
             android:id="@+id/floating_overlay_mode_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:text="@string/floating_overlay_mode_note"
-            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
-
-        <TextView
-            android:id="@+id/floating_detection_region_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/floating_detection_region_title"
-            android:textAppearance="@style/Widget.MangaTranslator.CardTitle" />
-
-        <TextView
-            android:id="@+id/floating_detection_region_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/floating_detection_region_note"
-            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_detection_top_inset_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/floating_detection_top_inset_input"
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_detection_bottom_inset_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/floating_detection_bottom_inset_input"
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            android:id="@+id/floating_gesture_settings_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/floating_gesture_settings_title"
-            android:textAppearance="@style/Widget.MangaTranslator.CardTitle" />
-
-        <TextView
-            android:id="@+id/floating_gesture_settings_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/floating_gesture_settings_note"
             android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
 
         <com.google.android.material.textfield.TextInputLayout
@@ -152,7 +65,7 @@
             style="@style/Widget.MangaTranslator.Input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:hint="@string/floating_single_tap_action_hint"
             app:endIconMode="dropdown_menu">
 
@@ -166,173 +79,147 @@
                 android:inputType="none" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_double_tap_action_layout"
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_double_tap_action_hint"
-            app:endIconMode="dropdown_menu">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/floating_double_tap_action_input"
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusable="false"
-                android:importantForAutofill="no"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_long_press_action_layout"
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_long_press_action_hint"
-            app:endIconMode="dropdown_menu">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/floating_long_press_action_input"
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusable="false"
-                android:importantForAutofill="no"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_triple_tap_action_layout"
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_triple_tap_action_hint"
-            app:endIconMode="dropdown_menu">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/floating_triple_tap_action_input"
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusable="false"
-                android:importantForAutofill="no"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_vl_translate_concurrency_layout"
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_ocr_concurrency_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:id="@+id/floating_vl_translate_concurrency_input"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_ai_api_concurrency_layout"
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_ai_api_concurrency_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/floating_ai_api_concurrency_input"
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_api_timeout_layout"
-            style="@style/Widget.MangaTranslator.Input"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_api_timeout_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:id="@+id/floating_api_timeout_input"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
-
         <TextView
-            android:id="@+id/api_timeout_policy_description"
+            android:id="@+id/floating_gesture_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="@string/api_timeout_policy_description"
+            android:text="@string/floating_gesture_note_default"
             android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_api_url_layout"
-            style="@style/Widget.MangaTranslator.Input"
+        <LinearLayout
+            android:id="@+id/floating_more_options_toggle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/floating_api_url_hint"
-            app:placeholderTextColor="?attr/dialogHintTextColor"
-            app:placeholderText="@string/ocr_api_reuse_main_hint">
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="44dp"
+            android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputEditText
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:id="@+id/floating_api_url_input"
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:inputType="textUri" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_weight="1"
+                android:text="@string/settings_gesture_options"
+                android:textColor="?attr/colorAccent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_api_key_layout"
-            style="@style/Widget.MangaTranslator.Input"
+            <ImageView
+                android:id="@+id/floating_more_options_arrow"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_expand_more"
+                android:tint="?attr/colorAccent" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/floating_more_options_group"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_api_key_hint"
-            app:placeholderTextColor="?attr/dialogHintTextColor"
-            app:placeholderText="@string/ocr_api_reuse_main_hint">
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <com.google.android.material.textfield.TextInputEditText
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:id="@+id/floating_api_key_input"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/floating_double_tap_action_layout"
+                style="@style/Widget.MangaTranslator.Input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textPassword" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="10dp"
+                android:hint="@string/floating_double_tap_action_hint"
+                app:endIconMode="dropdown_menu">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/floating_model_name_layout"
-            style="@style/Widget.MangaTranslator.Input"
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/floating_double_tap_action_input"
+                    style="@style/Widget.MangaTranslator.DialogEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:importantForAutofill="no"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/floating_long_press_action_layout"
+                style="@style/Widget.MangaTranslator.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="@string/floating_long_press_action_hint"
+                app:endIconMode="dropdown_menu">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/floating_long_press_action_input"
+                    style="@style/Widget.MangaTranslator.DialogEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:importantForAutofill="no"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/floating_triple_tap_action_layout"
+                style="@style/Widget.MangaTranslator.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="@string/floating_triple_tap_action_hint"
+                app:endIconMode="dropdown_menu">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/floating_triple_tap_action_input"
+                    style="@style/Widget.MangaTranslator.DialogEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:importantForAutofill="no"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/floating_vl_translate_concurrency_layout"
+                style="@style/Widget.MangaTranslator.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:hint="@string/floating_ocr_concurrency_hint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/floating_vl_translate_concurrency_input"
+                    style="@style/Widget.MangaTranslator.DialogEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:alpha="0.65"
+            android:background="?attr/outlineColor" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/floating_auto_close_on_screen_change_switch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/floating_model_name_hint"
-            app:placeholderTextColor="?attr/dialogHintTextColor"
-            app:placeholderText="@string/ocr_api_reuse_main_hint">
+            android:layout_marginTop="4dp"
+            android:minHeight="44dp"
+            android:textColor="?attr/dialogTextColor"
+            android:text="@string/floating_auto_close_on_screen_change" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                style="@style/Widget.MangaTranslator.DialogEditText"
-                android:id="@+id/floating_model_name_input"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
-
+        <TextView
+            android:id="@+id/floating_auto_close_on_screen_change_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/floating_auto_close_on_screen_change_note"
+            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
     </LinearLayout>
-
 </ScrollView>

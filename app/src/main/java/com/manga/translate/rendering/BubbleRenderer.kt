@@ -30,7 +30,7 @@ class BubbleRenderer(context: Context) {
     }
 
     private val appContext = context.applicationContext
-    private val bubbleRenderSettings = SettingsStore(appContext).loadNormalBubbleRenderSettings()
+    private val bubbleRenderSettings = SettingsStore(appContext, offlineOnly = true).loadNormalBubbleRenderSettings()
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = DEFAULT_TEXT_COLOR
         applyInitialTypefaceSettings(this)

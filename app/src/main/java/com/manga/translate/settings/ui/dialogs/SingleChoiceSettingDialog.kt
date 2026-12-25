@@ -6,12 +6,10 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 
 /**
- * Generic single-choice settings dialog shared by the language, API format,
- * reading display, reading page animation, link source and thinking-length
- * dialogs.
+ * 设置页共享的单选弹窗。
  *
- * Moved out of [com.manga.translate.settings.ui.SettingsFragment] as a plain
- * top-level helper; behavior is identical to the original private method.
+ * 用于语言、主题、阅读显示与翻页动画等选项列表：高亮 [current]，点选后回调
+ * [onSelected]；取消按钮不修改设置。
  */
 internal fun <T> showSingleChoiceSettingDialog(
     context: Context,

@@ -43,4 +43,22 @@ class PromptAssetResolverTest {
         PromptAssetResolver.saveTranslationTargetLanguage(context, "")
     }
 
+    @Test
+    fun `known target language uses stable key and localized display name`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        PromptAssetResolver.saveTranslationTargetLanguage(context, "ja")
+        assertEquals("ja", PromptAssetResolver.translationTargetKey(context))
+        assertEquals(context.getString(R.string.language_japanese), PromptAssetResolver.translationTargetDisplayName(context))
+        PromptAssetResolver.saveTranslationTargetLanguage(context, "")
+    }
+
+    @Test
+    fun `legacy chinese target value still maps to stable key`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        PromptAssetResolver.saveTranslationTargetLanguage(context, "繁体中文")
+        assertEquals("zh_hant", PromptAssetResolver.translationTargetKey(context))
+        assertEquals(context.getString(R.string.language_traditional_chinese), PromptAssetResolver.translationTargetDisplayName(context))
+        PromptAssetResolver.saveTranslationTargetLanguage(context, "")
+    }
+
 }

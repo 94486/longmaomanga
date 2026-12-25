@@ -1,4 +1,14 @@
-# Manga Translator AI Agent 指南
+# 龙猫漫画（LongMaoManga）AI Agent 指南
+
+> 本项目 fork 自 [jedzqer/manga-translator-android](https://github.com/jedzqer/manga-translator-android)（Manga Translator，AGPL-3.0），保留原项目版权与许可声明于 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`。离线分支已移除在线 AI 翻译、在线 OCR、VL 直译及其配置入口，翻译统一走本地 VoxNexus-MT-0.6B；应用内菜单与「关于软件」不展示原项目链接、声明或在线服务说明。
+
+## 文档导航
+
+- `README*.md`：四语用户说明、构建步骤与资源准备。
+- `ACKNOWLEDGMENTS.md`：第三方组件、版本与链接的完整鸣谢索引。
+- `THIRD_PARTY_NOTICES.md`：正式第三方声明与许可文本索引。
+- `COMPLIANCE_AUDIT.md`：开源合规审查结论、发布阻断项与整改清单。
+- `THIRD_PARTY_LICENSES/`：随仓库保存的许可与声明原文。
 
 ## 适用范围
 
@@ -10,7 +20,8 @@
 
 ## 项目基线
 
-- Android 应用按业务领域组织为 `library`、`reader`、`translation`、`detection`、`ocr`、`network`、`rendering`、`floating`、`background`、`settings`、`storage` 等源码模块，共享依赖由 `di/AppContainer.kt` 装配。
+- Android 应用按业务领域组织为 `library`、`reader`、`translation`、`detection`、`ocr`、`network`、`rendering`、`floating`、`background`、`settings`、`storage`、`offline`、`theming` 等源码模块，共享依赖由 `di/AppContainer.kt` 装配。
+- 应用名为「龙猫漫画」（`app_name`），`applicationId` 为 `com.longmaomanga.manga`，namespace 为 `com.manga.translate`；离线翻译引擎为 `assets/models/voxnexus/VoxNexus-MT-0.6B-Q4_0.gguf`。
 - Gradle 构建模块以 `settings.gradle.kts` 的实际声明为准；当前注册的构建模块为 `:app`。业务源码模块与 Gradle 子项目须明确区分，不得用构建模块数量概括业务架构。
 - JDK 17；Java/Kotlin JVM target 17。
 - `compileSdk` / `targetSdk` 37，`minSdk` 24；仅打包 `arm64-v8a`。
@@ -58,6 +69,12 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 
 ## 强制开发约束
 
+### 离线产品与声明边界
+
+- 应用内界面、菜单、关于弹窗与错误提示不得出现原项目名称/链接/声明，也不得引导用户前往已移除的「AI 配置」「API 设置」「OCR 设置」等入口；离线引擎不可用时提示检查完整应用或重启。
+- 原项目归属、修改说明与完整第三方许可文档保留在 `LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md`，不得从仓库文档中删除；应用内「关于软件」只做许可要求的最简展示：应用版本、离线引擎名称与 “Powered by VoxNexus”，不展示原项目链接/声明或第三方许可全文，也不得把完整许可文本、许可说明页或无关声明塞进应用界面或 APK 资源。单独分发 APK 时需随附仓库中的 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/`。开源合规以许可证义务为依据做合适展示与开发文档说明，依赖增删需同步更新鸣谢与许可清单，详细清单与整改项见 `COMPLIANCE_AUDIT.md`。
+- 不再新增在线 AI/OCR 供应商、提示词编辑、在线更新检查或使用教程入口；翻译统一使用本地 VoxNexus 引擎。
+
 ### 用户数据与兼容性
 
 - 修复检测、OCR、渲染或缓存问题时，不得删除、覆盖、隐藏或主动使已有 `*.json` 翻译结果失效。
@@ -91,7 +108,7 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 - 主入口 `codegraph explore "<符号名或问题>"`：一次返回相关符号的逐行源码、彼此的调用链和受影响范围（blast radius）。配置了 MCP 的 Agent 用等价的 `codegraph_explore` 工具。
 - `codegraph query <关键字>` 按名字找符号位置；`codegraph node <符号>` 看单个符号的源码与调用上下游。
 - 改动共享契约前用 `codegraph impact <符号>` 确认影响面，`codegraph callers <符号>` 列出全部调用方，`codegraph affected <文件...>` 找出需要跟着跑的测试。
-- `codegraph explore` 输出的源码即当前磁盘内容，已展示的文件不需再读一遍。图谱只覆盖代码符号，资源、Prompt asset、`update.json` 等非代码文件仍需直接查看。
+- `codegraph explore` 输出的源码即当前磁盘内容，已展示的文件不需再读一遍。图谱只覆盖代码符号，资源、Prompt asset 等非代码文件仍需直接查看。
 - 图谱是本地派生数据，不进版本库；新克隆的工作副本执行一次 `codegraph init` 即可，无需手动重建或提交。
 
 下表是按领域的高频入口，用于确定探索起点；具体调用关系查图谱，不在本文展开。以下路径均相对于 `app/src/main/java/com/manga/translate/`：
@@ -112,9 +129,10 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 | 设置 | `settings/ui/SettingsFragment.kt`、`settings/SettingsStore.kt` 及同目录各领域 Store |
 | 持久化 | `storage/TranslationStore.kt`、`OcrStore.kt`、`GlossaryStore.kt`、`TranslationProgressStore.kt`、`TranslationTaskPersistence.kt` |
 | 平台能力 | `platform/AppLogger.kt`、`PromptAssetResolver.kt`、`ModelErrorDialogs.kt`、`ErrorDialogFormatter.kt`、`PerformanceTrace.kt`、`RequestPerfTrace.kt` |
-| 更新 | `app/UpdateChecker.kt`、根目录 `update.json` |
 
 ## 核心行为契约
+
+> 离线边界：当前产品默认路径为本地检测、PP-OCRv6 与 VoxNexus 翻译，界面不暴露供应商、VL 或云端 OCR 配置。以下涉及 LLM 请求、整页直译（VL）、在线 OCR、模型目录、提示词编辑与网络重试的条目，描述仓库保留的兼容层和测试契约；修改共享组件时仍需遵守，但不得据此恢复在线配置入口。
 
 ### 翻译与结构化响应
 
@@ -127,7 +145,7 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 
 ### 纯文本预算
 
-- `translation/TextRequestBudget.kt` 是独立预算与有序分批组件，使用模型能力快照、完整序列化输入、输出及推理预留和安全余量；默认 UTF-8 字节保守估算不是服务端精确 token 计数。使用契约见 `dev_doc/纯文本请求预算.md`。
+- `translation/TextRequestBudget.kt` 是独立预算与有序分批组件，使用模型能力快照、完整序列化输入、输出及推理预留和安全余量；默认 UTF-8 字节保守估算不是服务端精确 token 计数。使用契约以 `TextRequestBudget.kt` 及其单元测试为准。
 - 一张图片的全部文字作为不可拆单元；上下文超限或输出截断只能按完整图片边界缩小批次，单页失败不得截断原文。组件只规划批次，实际请求接入须共享原重试预算并严格验证完整响应后提交。
 
 ### 翻译供应商与 glossary
@@ -138,8 +156,8 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 - VL 整页直译由共享 `VlPageTranslationCoordinator` 处理：漫画库可按文件夹或集合选择完整画面或仅气泡：完整画面保留原图并标注 ID，仅气泡使用白底蒙版着色标注；悬浮窗和 API OCR 仍使用白底蒙版。默认每页或长图检测分块发送一次结构化图片请求；合并设置大于 1 时，漫画库按页序将多页及其检测分块作为独立图片合并发送，ID 按图片顺序在请求内连续编号，响应拆回各页原始 ID 与几何。合并请求受 AI 并发数限制，超时按实际发送的图片（页及其检测分块）数扩展，逐张编码后释放位图；已有结果仍直接读取，部分结果单独补填。文本块优先编号，无文本块气泡单独编号；响应 ID 必须与请求完全一致。回填时同一气泡内的非空文字块译文合并到父气泡的坐标与蒙版，游离文字保持文字块几何；误检与纯拟声词返回空译文并过滤。漫画库沿用译名处理开关，开启时使用 glossary 快照并在成功后串行合并，关闭时只读已有译名。悬浮窗暂不处理译名；携带译名上下文或启用译名提取的图片请求不得复用悬浮窗图片缓存。全文速译不接入 VL。
 - 多页气泡合并仅合并 AI 请求，不拼接图片或改写页内坐标；由 `TranslationPipeline.translatePagesWithGlossary()` 分配请求级唯一 ID 并拆回逐页结果。合并后的请求受 AI 并发数限制，超时按实际含文字页数扩展；已有部分译文仍走补填流程，已有缓存不因合并页数变化而失效。普通阅读模式使用有界、保持页序的 OCR 队列，凑批后即可发送并继续准备后续页面；不得将该流水线直接套用于条漫或全文速译。
 - 全文速译按有界窗口依次完成 OCR、译名提取和翻译落盘，译名请求按 token 预算装入完整页面文本并沿用已累积的译名；不得恢复为整文件夹 OCR 结果常驻或一次性全文译名请求。条漫窗口须保留相邻页衔接，跨页合并结果仍只存在于内存。
-- 剧情概览仅用于全文速译：随译名请求按完整页预算滚动更新，提示词要求压缩关键事件与人物关系，最多 6000 字符。概览保存于文件夹内按目标语言隔离的 `synopsis.json`（旧文件缺失时从空概览开始），续译加载后继续更新；全文翻译请求读取最新概览。概览不修改用户译文或 glossary 结构；全文速译分析响应必须返回字符串 synopsis，缺失或类型错误按无效响应报错，旧自定义提示词不豁免。
-- 全文速译固定启用译名处理；`CrossPageBubbleMerger` 只用于 `WEBTOON_SCROLL`，普通横向阅读不得执行跨页气泡合并。
+- 剧情概览与译名提取的在线兼容路径：离线接线通过 `FolderTranslationCoordinator` 将 `onlineExtractionEnabled` 设为 `false`，`FolderTranslationGlossary.extractWindow()` 只把当前窗口页面标记为已处理并返回 `false`，不调用模型生成译名或更新 `synopsis.json`；界面不得暴露对应入口。保留的 `extractWindowOnline()` 遵循按完整页预算滚动更新、提示词压缩关键事件与人物关系、最多 6000 字符的契约；概览按目标语言隔离保存于 `synopsis.json`（旧文件缺失时从空概览开始），分析响应必须返回字符串 `synopsis`，缺失或类型错误按无效响应报错。概览不修改用户译文或 glossary 结构。
+- 全文速译固定启用译名处理（离线模式只沿用已有译名表，不提取新译名）；`CrossPageBubbleMerger` 只用于 `WEBTOON_SCROLL`，普通横向阅读不得执行跨页气泡合并。
 - 条漫模式下，相邻两页在接缝附近有区域时，先由 `TranslationPipeline.repairPageSeam()` 在拼接视图（`StitchedBitmapCropSource`）上对接缝上下各 0.25 倍页宽的条带重新检测一次（`PageRegionDetector.detectSeamBubbles()`），只保留跨越接缝且未被条带边缘截断的气泡并整体 OCR，替换两页上的残片后再执行 `CrossPageBubbleMerger`。修复结果与跨页合并一样只存在于内存，不写入 OCR 缓存；修复失败时保留原逐页结果。
 
 - AI 请求设置仅提供并发数和每次请求合并页数（1–500）。VL 实际合并最多 50 页，超过时按 50 页处理。处理窗口按应用堆容量与余量自动估算，并至少容纳当前模式实际使用的合并页数，每个窗口重新计算；旧的手动处理页数偏好不再读取。普通翻译、全文速译、条漫和 VL 均受窗口约束，条漫额外保留一页衔接；这不是 native/GPU 内存的精确预算，文本请求还受模型预算约束。
@@ -182,7 +200,7 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 - Service 的任务展示快照由 `GlobalTaskProgressStore` 提供，`LibraryUiBridge` / `ServiceLibraryUiCallbacks` 仅适配瞬时 UI 操作和待确认错误；不得让后台任务直接持有 Fragment/View 引用。
 - 任务展示状态统一由 `GlobalTaskProgressStore` 的只读 `StateFlow` 提供；Service 接收任务时分配 taskId，Coordinator 仅通过绑定该 ID 的 `TaskProgressWriter` 更新快照。旧任务回调不能更新新任务，同任务完成、取消和失败的首个终态不可被后续进度或终态覆盖；`running` 由 Service 在清理完成后释放。
 - 页面按视图生命周期在主线程收集快照并合并积压进度，完成或清除状态不得被排队中的旧进度覆盖。`LibraryUiBridge` 不维护第二套任务进度，负责带任务 ID 校验的瞬时 UI 操作及待确认错误/决策；无人订阅和视图重建不能丢失未确认错误，决策确认必须幂等，超时或取消清除模型决策。
-- 书架列表、目录、筛选和选择状态由 `LibraryViewModel` 管理，目录加载复用 `LibraryPageLoader`；阅读目录、图片列表、页索引与模式由 `ReadingSessionViewModel` 一次发布一致快照。ViewModel 不持有 Fragment、View 或 Activity，SavedStateHandle 只保存轻量恢复信息。状态写入入口和恢复来源见 `dev_doc/页面状态与任务生命周期.md`。
+- 书架列表、目录、筛选和选择状态由 `LibraryViewModel` 管理，目录加载复用 `LibraryPageLoader`；阅读目录、图片列表、页索引与模式由 `ReadingSessionViewModel` 一次发布一致快照。ViewModel 不持有 Fragment、View 或 Activity，SavedStateHandle 只保存轻量恢复信息。状态写入入口和恢复来源以这两个 ViewModel 及相关测试为准。
 
 ### 网络请求
 
@@ -213,12 +231,12 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 | `*.json` 翻译结果 | `TranslationStore` |
 | `*.ocr.json` OCR 缓存 | `OcrStore` |
 | `glossary.json` | `GlossaryStore` |
-| `synopsis.json` / `synopsis_<目标语言>.json` 剧情概览 | `SynopsisStore` |
+| `synopsis.json` / `synopsis_<目标语言>.json` 剧情概览 | `SynopsisStore`（离线模式不提取或更新，仅保留兼容读取） |
 | `.extract-state.json` | `ExtractStateStore` |
 | 页级任务进度 | `TranslationProgressStore` |
 | `cache/floating_translate_cache.json` | `FloatingTranslationCacheStore`；清除应用缓存即可删除 |
 | `files/ai_provider_profiles.json` | `ProviderProfileStore` |
-| 应用备份包（ZIP） | `AppBackupManager`；可独立选择漫画和译文（含库偏好、阅读进度）与软件配置（含 AI profile、自定义字体），沿用 v2 格式；迁移约定见 `dev_doc/备份迁移协议.md` |
+| 应用备份包（ZIP） | `AppBackupManager`；可独立选择漫画和译文（含库偏好、阅读进度）与软件配置（含 AI profile、自定义字体），沿用 v2 格式；备份格式与兼容逻辑以 `AppBackupManager.kt` 及对应测试为准 |
 | 当前后台任务描述 | `TranslationTaskPersistence` |
 | 阅读进度 | `ReadingProgressStore` |
 
@@ -231,7 +249,7 @@ Prompt 位于 `assets/prompts/`，基础文件包括 `llm_prompts.json`、`llm_p
 - 文档或纯注释：检查 diff、路径和命令是否真实存在。
 - Kotlin 小改动：至少运行 `./gradlew :app:compileDebugKotlin`。
 - 有对应测试的逻辑改动：运行相关定向测试；共享契约、Store、Pipeline、网络或渲染算法改动应运行 `./gradlew :app:testDebugUnitTest`。
-- 资源、Manifest、依赖、打包或跨模块行为：运行 `./gradlew :app:assembleDebug`；发布相关改动再检查 release 构建和 `update.json`。
+- 资源、Manifest、依赖、打包或跨模块行为：运行 `./gradlew :app:assembleDebug`；发布相关改动再检查 release 构建。
 - UI 改动必须检查窄屏、长文案、滚动、深浅主题和关键交互，不得只以编译通过作为完成标准。
 - 无法运行要求的验证时，交付说明中必须明确未验证项和原因。
 
@@ -253,11 +271,9 @@ Prompt 位于 `assets/prompts/`，基础文件包括 `llm_prompts.json`、`llm_p
 - OCR/区域问题检查 `OcrSharedTools`、`PageRegionDetector`、模型加载日志与坐标映射；不要先改缓存兼容规则。
 - 后台任务问题检查 `TranslationKeepAliveService`、`FolderTranslationCoordinator`、`TranslationTaskPersistence` 和 `LibraryUiBridge`。
 
-## 更新与文档维护
+## 文档维护
 
 - 现状类文档（包括本文、README 和架构说明）只记录当前有效的实现、约束与使用方式，不记录修改过程、阶段回顾、前后对比或已废弃方案。实现变化时直接改写或删除过时描述，不追加“原先／本次改为／已完成”等过程记录；变更历史由版本控制和发布说明承载。开发计划只保留尚待执行的事项，完成后同步更新相关现状文档并移除对应计划，不累积完成日志。
-- 更新元数据位于根目录 `update.json`，解析和弹窗入口为 `UpdateChecker.kt` / `MainActivity.kt`。
-- 自动检查更新按持久化的成功时间限频，至少间隔 24 小时；连续无更新逐步延长至最多 30 天，发现新版本恢复每日检查。失败不推进成功记录，自动检查须串行判定限频；手动检查不受此限制。记录通过 `SettingsStore` / `AppSettingsStore` 访问。
-- `update.json` 的 `changelog` 为简体中文默认值；`changelog_hant`、`changelog_en`、`changelog_ru` 为语言覆盖，缺失时回退 `changelog`。
+- 本离线 fork 不包含在线更新检查、使用教程入口或更新链接来源设置；应用版本信息只读取本地构建配置。
 - 新增模块、资源类型、持久化格式或跨模块行为约束时更新本文；普通实现调整只需更新源码和测试。
 - 本文只保留当前有效的稳定约束和定位信息。具体阈值、模型尺寸和完整偏好键以源码与测试为准；版本迁移历史及一次性排查记录放在提交说明、发布说明或专门的历史记录中，不混入现状文档。兼容和恢复说明只保留当前仍适用的规则。

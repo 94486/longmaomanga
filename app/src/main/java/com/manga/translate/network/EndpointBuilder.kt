@@ -6,15 +6,15 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /**
- * 端点/URL 解析：按 AGENTS.md 网络契约拼接各供应商端点。
+ * 解析各接口格式对应的请求 URL。
  *
- * - OpenAI 兼容地址：已以 /chat/completions 结尾则原样使用，否则直接追加；
- *   不得自动插入 /v1。模型列表地址追加 /models。
- * - OpenAI Responses 地址追加 /responses。
- * - Gemini 生成与模型列表端点按 v1/v1beta 规则拼接并把 apiKey 作为查询参数。
+ * - OpenAI 兼容 Chat：以 `/chat/completions` 结尾则原样使用，否则追加该路径；
+ *   不自动插入 `/v1`。模型列表地址追加 `/models`。
+ * - OpenAI Responses：以 `/responses` 结尾则原样使用，否则追加 `/responses`。
+ * - Gemini：模型端点复用 `/v1` 或 `/v1beta` 路径（缺失时默认 `/v1beta`），在其后
+ *   拼接 `/models`；生成请求再追加 `/{model}:generateContent`，`apiKey` 作为查询参数。
  *
- * LlmClient 的 companion 公开函数（buildOpenAiCompatibleChatEndpoint 等）与本对象
- * 为同一实现，仅保留门面上的调用形式。
+ * [LlmClient] 的 companion 函数转调本对象，提供门面层调用方式。
  */
 internal object EndpointBuilder {
     fun buildOpenAiCompatibleChatEndpoint(baseUrl: String): String {

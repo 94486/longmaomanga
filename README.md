@@ -1,136 +1,78 @@
-中文 | [English](./README_EN.md) | [Português (Brasil)](./README_PT_BR.md) | [Русский](./README_RU.md)
+[中文](./README.md) | [English](./README_EN.md) | [Português (Brasil)](./README_PT_BR.md) | [Русский](./README_RU.md)
 
-# Manga Translator 📖
+# 龙猫漫画（LongMaoManga）
 
-面向 Android 的漫画翻译与阅读 App。自动检测气泡和游离文字，使用本地 OCR 或云端 OCR 配合 AI 翻译，也可直接交给视觉模型翻译，再将译文覆盖到原图上。支持漫画库批量处理、条漫阅读和跨应用悬浮窗翻译。
+一个完全离线的 Android 漫画翻译与阅读应用：气泡与文字检测、OCR、翻译、嵌字排版都在设备本地完成，不依赖在线服务，应用清单不申请网络权限。支持 Android 7.0（API 24）及以上，当前仅打包 `arm64-v8a`。
 
-**需要自备翻译 API。** 本地检测和 OCR 可在设备上运行，翻译仍需要配置 AI 服务。
+> 本项目 fork 自 [jedzqer/manga-translator-android](https://github.com/jedzqer/manga-translator-android)（Manga Translator，作者 [jedzqer](https://github.com/jedzqer)），并进行了离线化与界面重做。原项目及本修改版均按 **AGPL-3.0** 发布，详见[原项目声明与许可证](#原项目声明与许可证)。
 
-[下载 APK](https://github.com/jedzqer/manga-translator-android/releases) · [简中教程](./Tutorial/简中教程.md)
+## 文档导航
 
-运行要求：Android 7.0（API 24）及以上。
+- [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md)：完整第三方组件、版本与链接索引。
+- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)：正式第三方声明与许可文本索引。
+- [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md)：全量开源合规审查、发布阻断项与整改记录。
+- [AGENTS.md](./AGENTS.md)：开发约束、架构导航与验证方式。
 
-| 原图 | 翻译结果 |
-| --- | --- |
-| ![原图](./Tutorial/FirePunch.webp) | ![翻译结果](./Tutorial/translated.webp) |
+## 功能概览
 
-## 主要功能
+- **漫画库**：文件夹与章节集合、标签、排序与批量操作；从文件夹导入图片或漫画目录，导入/导出 CBZ、ZIP、PDF。
+- **离线翻译**：
+  - 本地双标签检测模型识别普通气泡与游离文字，OpenCV 修补去除原文笔画，译文按气泡轮廓自动排版。
+  - 本地 PP-OCRv6 OCR 识别原文，内置 **VoxNexus-MT-0.6B** 本地翻译引擎生成译文。
+  - 支持逐页翻译、整文件夹/合集/多选批量翻译、仅翻译气泡与全文速译。全文速译按设备内存自动分窗处理，条漫模式下衔接相邻页，并沿用已有译名表。
+  - 翻译目标语言在设置中选择：简体中文、繁体中文、英语、日语、韩语、法语、德语、西班牙语、意大利语、俄语、巴西葡萄牙语。
+- **阅读与编辑**：横向翻页、条漫滚动、长图分片加载、缩放；译文气泡可拖动、调整和重新翻译；支持「自动适配背景」、普通/悬浮气泡独立外观、全局自定义字体与逐气泡横竖排版。
+- **悬浮翻译**：授予悬浮窗与录屏权限后，可直接识别其他应用画面并**在原位置覆盖译文**。悬浮球单击翻译/切换原文与译文、双击清除、三击重译、长按打开菜单；翻译中单击取消。支持悬浮语言选择、半透明穿透与不透明冻结两种显示方式，以及独立的悬浮气泡外观设置。
+- **界面与设置**：简体中文、繁体中文、英语、巴西葡萄牙语、俄语五种界面语言；多套主题与自定义主题；阅读显示、翻页动画、气泡字体与气泡外观；日志查看与分享；漫画/译文与软件配置分别导出、导入备份。
+- **不包含**：在线 AI 翻译、在线 OCR、VL 整页直译、AI 供应商/API 配置、自定义提示词、在线更新检查和使用教程。
 
-- **漫画库**：管理文件夹、集合与章节，支持标签、排序、批量操作，导入图片或漫画文件夹，以及 CBZ、ZIP、PDF 导入导出。
-- **多种翻译方式**：本地 OCR、API OCR、低置信度 AI OCR 补充、VL 视觉直译和全文速译；支持文件夹、集合及批量翻译。
-- **跨页上下文**：多页合并请求，逐页保存结果；全文速译滚动维护译名表与剧情概览。
-- **阅读与编辑**：横向阅读、条漫滚动、长图分块加载、缩放、气泡拖动和手动框选，自动保存阅读进度；条漫支持接缝气泡修复与跨页合并。
-- **排版与字体**：横排或竖排、自定义字体与加粗、气泡形状、大小、透明度和文字填充比例。普通阅读与悬浮窗分别设置气泡样式，阅读与导出共用普通气泡设置。
-- **自动适配背景**默认开启。阅读和导出时，会尝试抹除游离文字和手动框内的原文笔画，尽量保留周围的漫画线条与纹理。
-- **悬浮窗翻译**：截取当前屏幕并叠加译文，支持手动框选、自定义悬浮球手势、半透明穿透或不透明模式。
-- **AI 配置**：支持 OpenAI 兼容 Chat、OpenAI Responses 和 Gemini 接口，可保存多个供应商与统一模型目录，分别指定文字翻译、VL 和 OCR 模型；支持自定义请求参数、提示词与翻译文风；文件夹或集合可单独设置文风。
-- **自定义提示词**：按当前界面语言编辑 7 种模式，导入导出单个 JSON，或通过 ZIP「导出提示词包／导入提示词包」批量迁移全部模式；导出包含草稿，整包导入校验成功后立即保存。详见[自定义提示词教程](Tutorial/简中教程.md#自定义提示词)。
-- **任务与备份**：后台翻译进度和完成通知，应用内日志与更新检查；可分别备份漫画和译文、软件配置（含供应商与自定义字体）。
+## 快速上手
 
-## 翻译方式怎么选
-
-| 方式 | 工作流程与适用场景 |
-| --- | --- |
-| 标准翻译 | 检测区域 → OCR → 文字模型翻译。可使用本地 OCR 或 OpenAI 兼容 API OCR；本地 OCR 可启用低置信度 AI 补充。 |
-| VL 直译 | 将标注了区域 ID 的图片发送给支持图片输入的模型。漫画库可选择完整画面或仅气泡；悬浮窗使用仅气泡的白底蒙版。 |
-| 全文速译 | 在有界页面窗口内完成 OCR、译名提取、剧情概览更新和文字翻译，适合需要连续剧情上下文的作品。首张译图等待更久，固定启用译名处理，不使用 VL 直译。 |
-
-“每次请求合并页数”可设为 1–500，1 表示不合并；VL 每次实际最多 50 页。合并仅影响 AI 请求，图片和译文仍逐页保存。处理窗口由应用根据内存自动调整，文字请求还会按模型上下文预算分批。
-
-模型上下文可分别配置最大输入、最大输出和总上下文；留空表示该项上限未知，实际限制由服务端执行。请按实际模型限制填写，尤其是本地部署的小上下文模型。
-
-## 语言支持
-
-翻译目标语言可在设置页的「翻译目标语言」中手动填写，提示词支持自定义任意目标语言。为了获得更符合当地用法的译文，建议明确写出语言变体或地区，例如「巴西葡萄牙语」「加拿大法语」「台湾繁体中文」或「美式英语」。模型对不同语言与变体的实际效果取决于所选服务和模型。
-
-软件界面目前适配简体中文、繁体中文、英语、巴西葡萄牙语和俄语。界面语言与翻译目标语言可独立设置。
-
-源语言可按文件夹设置：日文、英文、韩文、简体中文、繁体中文、中英混合、法文、西班牙文、葡萄牙文、德文、意大利文和俄文。俄文识别需要 API OCR；悬浮窗启动时可选择源语言，简繁中文译文还可设置排版方向。
-
-## 快速使用
-
-1. 安装 APK，打开设置 →「AI 配置」：先保存供应商的接口格式、地址和密钥，再输入模型 ID 或获取模型列表添加模型，核对 Models.dev 预填的视觉与思考能力（查不到时手动配置）。然后在「设置当前翻译主 AI」中选择文字翻译模型。
-2. 选择识别方式：本地 OCR 可直接使用；API OCR 和 AI OCR 补充在「OCR 设置」→「选择 OCR 模型」中从已保存的视觉模型选择。VL 可单独指定视觉模型，默认跟随主翻译 AI。
-3. 在漫画库导入图片、文件夹或 CBZ / ZIP / PDF，确认页序，并设置源语言、阅读模式和需要的翻译方式。
-4. 发起文件夹或集合翻译，在任务进度中查看状态；完成后进入阅读，可调整气泡位置、排版和字体。
-5. 使用屏幕翻译时，授予悬浮窗与屏幕捕获权限，选择语言并启动悬浮球；通过悬浮球操作翻译或清屏。
-
-## 常见问题
-
-**API 地址怎么填？**
-
-使用服务商提供的地址，例如 `https://api.deepseek.com/v1`。OpenAI 兼容格式自动追加 `/chat/completions`，Responses 格式追加 `/responses`；已经包含对应端点时原样使用，不会自动插入 `/v1`。API OCR 使用所选模型的供应商接口。接口格式、模型名和图片输入能力需与服务商一致，详见 [简中教程的「配置 API」章节](./Tutorial/简中教程.md#2-配置-api)。
-
-**请求超限、超时或译文不完整怎么办？**
-
-检查服务商余额、网络和报错信息，并核对模型上下文设置。可降低并发数和合并页数；提高合并页数不保证更快，也可能降低质量。应用会自动分批并进行有限重试，无需为了全文速译手动拆分整个文件夹。
-
-**更换语言、模型或文风后，为什么已有译文没变？**
-
-已保存的译文是用户数据，会直接读取，不因设置变化自动失效。需要更新时主动重译；部分完成的页面只补填尚未翻译的气泡。OCR 缓存单独按识别配置校验。
-
-**应用被系统结束后，会自动继续翻译吗？**
-
-不会。重新打开后需手动发起任务，应用会利用已有页级译文和有效 OCR 缓存跳过已完成工作。
-
-**悬浮译文显示时，为什么不能操作下方应用？**
-
-不透明模式会拦截屏幕触摸，需使用配置的清屏手势退出；该模式要求至少设置一个清屏手势。需要继续操作下方应用时，选择半透明穿透模式，Android 12 及以上窗口透明度最高为 80%。
-
-**局域网服务连不上？**
-
-检查手机与服务所在网络及地址。Android 17 及以上还需要在设置页授予局域网访问权限。
+1. 在「漫画库」点击「导入文件夹」或「导入压缩包」导入漫画；也可点击「新建文件夹」后添加图片。
+2. 在「设置 → 翻译与悬浮」选择翻译目标语言；进入作品页后，可在「翻译与阅读设置」中修改作品原文语言、阅读方式（横向阅读/条漫滚动）与气泡排版。
+3. 在作品页点击「一键翻译」开始离线翻译；完成后点击「开始阅读」。作品页的「一键嵌字」会把已有译文写回导出图片。
+4. 在「漫画库」点击「悬浮翻译」选择源语言并授权录屏，即可在其他应用中通过悬浮球翻译当前画面。悬浮窗显示方式、手势与源语言默认值可在「设置 → 翻译与悬浮 → 悬浮翻译与手势」调整。
 
 ## 数据与备份
 
-漫画库位于应用的外部私有目录 `Android/data/com.manga.translate.v3/files/manga_library/`。
+- 漫画库、OCR 缓存与译文保存在应用外部私有目录：`Android/data/com.longmaomanga.manga/files/manga_library/`。
+  - `*.json`：逐页翻译结果（用户数据，不会因语言、模式或版本变化自动失效）。
+  - `*.ocr.json`：可重建的 OCR 缓存。
+  - `glossary.json`：已有译名表（离线模式只读取和沿用，不自动提取新译名）；`synopsis*.json`：剧情概览文件的兼容位置，离线模式不写入新内容。
+- 在「设置 → 数据与关于」可导出/导入备份包，分别选择：
+  - 漫画和译文：漫画图片、已有译文、OCR 缓存、译名表、漫画库设置和阅读进度。
+  - 软件配置：应用设置和自定义字体。离线版本不提供 API 密钥或在线服务配置入口。
 
-| 数据 | 内容 |
-| --- | --- |
-| `*.json` | 页级翻译结果 |
-| `*.ocr.json` | 可重建的 OCR 缓存 |
-| `glossary.json` | 文件夹译名表 |
-| `synopsis.json` / `synopsis_<目标语言>.json` | 按目标语言保存的全文速译剧情概览 |
+## 构建
 
-普通翻译可关闭译名处理，关闭后仍读取已有译名，但不新增译名。跨页合并的 OCR 结果仅保留在内存中。
-
-在设置页导出应用备份，可独立选择“漫画和译文”（含库偏好、阅读进度）与“软件配置”（含 AI 供应商与模型、API 密钥、自定义字体）。换机或卸载前请先导出备份，并妥善保管包含密钥的备份文件。
-
-## 从源码构建
-
-### 环境与命令
-
-- JDK 17。
-- Android SDK Platform 37、Build Tools 37.0.0。
-- 使用仓库的 Gradle Wrapper（9.3.1）；插件及依赖版本以 `build.gradle.kts` 和 `app/build.gradle.kts` 为准。
-- 当前 Gradle 构建模块为 `:app`，源码按业务领域分包。
-
-通过 `ANDROID_HOME` 或 `local.properties` 的 `sdk.dir` 配置 SDK 路径，然后运行：
+环境要求：JDK 17、Android SDK Platform 37、Build Tools 37.0.0。原生库与模型资源较大；缺少模型时仍可编译，但运行到对应检测/OCR/翻译会失败。
 
 ```bash
 ./gradlew :app:compileDebugKotlin
-./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
-./gradlew :app:assembleRelease
-./gradlew :app:lint
+./gradlew :app:testDebugUnitTest
 ```
 
-Debug APK 位于 `app/build/outputs/apk/debug/`，Release APK 位于 `app/build/outputs/apk/release/`。发布签名通过 Gradle 属性 `STORE_FILE`、`STORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD` 配置；缺少签名配置时 release 产物不会自动签名。
+- 应用包名：`com.longmaomanga.manga`；版本号在 `app/build.gradle.kts` 中维护。
+- Debug APK 位于 `app/build/outputs/apk/debug/`。
+- Release 签名通过 Gradle 属性 `STORE_FILE`、`STORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 提供；缺少签名配置时 release 产物不会自动签名。
+- 定向测试示例：`./gradlew :app:testDebugUnitTest --tests 'com.manga.translate.SettingsStoreTest'`。
 
-### 模型与资源
+### 模型与原生库
 
-随本仓库提供的气泡/文字分割模型，无需额外下载：
+构建前请确认以下资源就位。仓库当前跟踪双标签检测模型、提示词与许可文档；未标注“随仓库提供”的资源需要在本地准备。
 
-- `assets/models/detection/mixed-dual-s-e5_float16.tflite`：双标签（气泡 / 游离文字）实例分割，基于 Ultralytics YOLO26s-seg 在标注数据上训练，1472×1472 输入，TFLite FP16，约 21 MB，与本项目源码同为 AGPL-3.0
-- SHA-256：`d030134cb00fb178a6433a8f2cfe5680c0bf34365ec64e0f6e5d0f28ec252c76`
+- `assets/models/detection/mixed-dual-s-e5_float16.tflite`：双标签（气泡/游离文字）YOLO26s-seg 分割模型，TFLite FP16，约 21 MB，随仓库提供（AGPL-3.0）。
+- `assets/models/voxnexus/VoxNexus-MT-0.6B-Q4_0.gguf`：VoxNexus-MT-0.6B 本地翻译模型（当前工作区已放置，未纳入 Git）；来源 <https://huggingface.co/VoxNexus/VoxNexus-MT-0.6B-GGUF>，许可与使用条款见 `THIRD_PARTY_LICENSES/voxnexus-mt/`。
+- `app/src/main/jniLibs/arm64-v8a/`：VoxNexus CLI/引擎及 llama.cpp、ggml、libc++ 原生库（未纳入 Git）。
+- 本地 OCR 模型（未纳入 Git，可从下方链接获取）：
+  - `assets/models/detection/ppocrv6_small_det_640_fp32.tflite`
+  - `assets/models/ocr/ppocrv6_small_rec_{320,640,960}_fp32.tflite`
+  - `assets/models/ocr/characters.json`
+  - 可选韩文 OCR：`assets/models/ocr/korean_PP-OCRv5_mobile_rec.onnx` 与 `korean_PP-OCRv5_mobile_rec_dict.txt`（当前构建包未内置，补齐后可用韩文原文）。
+- 本地提示词位于 `assets/prompts/`，按界面语言选择中文或英文模板，目标语言通过 `{{TARGET_LANGUAGE}}` 注入。
 
-其余模型都是第三方模型，不随开源仓库分发，构建前请自行下载并放到对应路径：
-
-- `assets/models/detection/ppocrv6_small_det_640_fp32.tflite`：OCR 区域内部的 Paddle 文字行检测
-- `assets/models/ocr/ppocrv6_small_rec_{320,640,960}_fp32.tflite` 与 `assets/models/ocr/characters.json`：日文、英文、中文及中英混合 OCR
-- `assets/models/ocr/korean_PP-OCRv5_mobile_rec.onnx` 与 `assets/models/ocr/korean_PP-OCRv5_mobile_rec_dict.txt`：韩文 OCR 与字符表
-
-也可以直接从上游仓库下载，下载到的文件名与上游一致：
+PP-OCRv6 LiteRT 下载（<https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT>）：
 
 ```bash
 cd assets/models
@@ -138,39 +80,27 @@ litert=https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT/resolve/mai
 curl -fL -o detection/ppocrv6_small_det_640_fp32.tflite $litert/ppocrv6_small_det_640_fp32.tflite
 for w in 320 640 960; do curl -fL -o ocr/ppocrv6_small_rec_${w}_fp32.tflite $litert/ppocrv6_small_rec_${w}_fp32.tflite; done
 curl -fL -o ocr/characters.json $litert/characters.json
-kr=https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/resolve/main
-curl -fL -o ocr/korean_PP-OCRv5_mobile_rec.onnx $kr/inference.onnx
 ```
 
-- PP-OCRv6 LiteRT 模型：https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT
-- 韩文 OCR 模型：https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx （`inference.onnx` 改名为 `korean_PP-OCRv5_mobile_rec.onnx`；字符表取 `inference.yml` 中 `PostProcess.character_dict`，逐行写成 `korean_PP-OCRv5_mobile_rec_dict.txt`，共 11945 行）
+韩文 OCR 可选资源（<https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx>）：下载 `inference.onnx` 并重命名为 `korean_PP-OCRv5_mobile_rec.onnx`；字符表取 `inference.yml` 中 `PostProcess.character_dict`，逐行写入 `korean_PP-OCRv5_mobile_rec_dict.txt`（11945 行）。
 
-缺第三方模型时工程仍可编译，但运行到本地检测或 OCR 会因缺少 assets 文件失败。
+## 原项目声明与许可证
 
-通用 OCR 与行检测使用 LiteRT GPU FP32，失败后在 CPU 重试。识别模型按行宽按需加载 320/640/960，超宽行完整缩放到 960；字典保留原始 CTC 索引。韩文仍使用 ONNX。
-应用保留居中补边、轴对齐行框和 Android 图像缩放；不声明与上游 OpenCV/PyTorch 整条流程逐像素一致。
+- **原项目**：Manga Translator（Android），作者 **jedzqer**，仓库 <https://github.com/jedzqer/manga-translator-android>。
+- **本项目关系**：本项目基于原项目 fork 并修改。根目录 `LICENSE` 保留原项目 `manga-translator-android` 的版权声明（`Copyright (C) 2026 jedzqer`）与完整 AGPL-3.0 许可证文本。
+- **主要修改**：移除在线 AI 翻译、在线 OCR、VL 直译与相关配置入口；接入本地 VoxNexus 翻译引擎；重做应用名称/图标、Material 3 风格界面、阅读体验、设置页与悬浮翻译/悬浮球交互。
+- **许可义务**：本项目源码及修改同样按 **AGPL-3.0** 发布。再分发修改版，或通过网络向他人提供本应用服务时，须按 AGPL-3.0 公开完整对应源码，并保留原项目版权声明与许可证。随仓库提供的双标签分割模型沿用 Ultralytics YOLO26s-seg 的 AGPL-3.0 条款。
+- **声明位置**：为避免干扰使用，应用内「关于软件」只展示应用版本、离线翻译引擎名称与许可要求的 “Powered by VoxNexus”；不展示原项目链接、名称、修改说明或第三方许可全文。原项目归属、修改说明与完整第三方许可文档统一保留在仓库文档、`LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `THIRD_PARTY_LICENSES/` 中；单独分发 APK 时请随附这些文档。
 
-内置提示词位于 `assets/prompts/`，维护简体中文与英文两套，目标语言通过模板变量注入；资源文件名需与代码保持一致。
+## 第三方组件与致谢
 
-## 致谢
+完整鸣谢与版本/链接索引见 [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md)，正式许可与声明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
 
-- [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)：OCR 模型。
-- [Ultralytics](https://github.com/ultralytics/ultralytics)：YOLO26s-seg 训练框架，随仓库提供的分割模型由此训练（AGPL-3.0）。
-- [LiteRT Community](https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT)：PP-OCRv6 LiteRT 模型。
-- 所有贡献者与用户的支持。
+- **原项目**：Manga Translator（Android），作者 **jedzqer**，<https://github.com/jedzqer/manga-translator-android>，AGPL-3.0。
+- **翻译引擎与模型**：VoxNexus-MT-0.6B（VoxNexus MT Community License 1.0 + Gemma Terms of Use）；VoxNexus 原生引擎 / llama.cpp / ggml（MIT）；LLVM libc++（Apache-2.0 with LLVM Exceptions）。
+- **检测与 OCR**：Ultralytics YOLO26s-seg（分割模型 AGPL-3.0）；PaddleOCR / PP-OCRv6 LiteRT（Apache-2.0）；可选韩文 OCR（Apache-2.0，当前未内置）。
+- **Android 运行库与界面**：AndroidX / Jetpack（Apache-2.0）、Material Components for Android（Apache-2.0）、Kotlin / kotlinx.coroutines / kotlinx.serialization（Apache-2.0）、OkHttp / Okio（Apache-2.0）、Guava（Apache-2.0）、JSpecify（Apache-2.0）。
+- **推理、文件与图像处理**：Google LiteRT（Apache-2.0；传递引入 Google Play AI/Asset Delivery、Play Services，受 Play Core SDK 条款与 Android SDK License 约束）、Microsoft ONNX Runtime（MIT）、Zip4j（Apache-2.0）、PDFBox-Android（Apache-2.0）、Bouncy Castle（Bouncy Castle Licence）、OpenCV 4.12.0 与 OpenCV FSR（Apache-2.0）、avif-coder 2.2.1 及其原生库（许可声明不一致，高风险待整改，见 `COMPLIANCE_AUDIT.md`）。
+- **测试工具（不进入发布包）**：JUnit 4（EPL-1.0）、Robolectric（MIT）、OkHttp MockWebServer（Apache-2.0）、AndroidX Test（Apache-2.0）、OW2 ASM（BSD-3-Clause）、ICU4J（Unicode-3.0）、javax.annotation（CDDL + GPLv2 with Classpath Exception）等。
 
-## 许可证
-
-本项目源码与随仓库提供的分割模型 `mixed-dual-s-e5_float16.tflite` 均按 [AGPL-3.0](./LICENSE) 发布，Copyright (C) 2026 jedzqer。分发修改版，或通过网络向他人提供本应用服务时，需按 AGPL-3.0 公开对应的完整源码。再分发模型或将其用于闭源商业场景前，请按 AGPL-3.0 与 Ultralytics 的许可条款自行评估并履行相应义务。
-
-随仓库提供的分割模型基于 Ultralytics YOLO26s-seg 训练，因此沿用 AGPL-3.0；如在闭源或商业环境中使用本应用，需自行向 Ultralytics 取得企业许可。
-
-第三方模型不随本仓库分发，许可归各自作者：PP-OCRv6 LiteRT 模型与韩文 OCR 模型均为 Apache-2.0。
-
-## 交流
-
-QQ群：1080302768
-
-喜欢这个项目的话，欢迎点个 Star。
-
-[![Star History Chart](https://api.star-history.com/svg?repos=jedzqer/manga-translator-android&type=date&legend=top-left)](https://www.star-history.com/#jedzqer/manga-translator-android&type=date&legend=top-left)
+完整第三方声明与全量开源合规审查见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) 与 [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md)。

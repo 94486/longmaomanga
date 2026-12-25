@@ -3,6 +3,7 @@ package com.manga.translate.platform
 import android.content.Context
 import androidx.annotation.StringRes
 import com.manga.translate.R
+import com.manga.translate.model.TranslationTarget
 import com.manga.translate.settings.SettingsStore
 import java.util.Locale
 
@@ -34,31 +35,26 @@ object PromptAssetResolver {
     }
 
     fun translationTargetKey(context: Context): String {
-        val saved = SettingsStore(context).loadTranslationTargetLanguage()
+        val saved = SettingsStore(context, offlineOnly = true).loadTranslationTargetLanguage()
         if (saved.isNullOrBlank()) return promptLocaleVariant(context).key
-        val target = saved
-        return when (target.lowercase(Locale.ROOT)) {
-            "简体中文", "simplified chinese", "简体中文（中国大陆）", context.getString(R.string.language_simplified_chinese).lowercase(Locale.ROOT) -> "zh_hans"
-            "繁体中文", "traditional chinese", "繁體中文", "繁體中文（台灣）", context.getString(R.string.language_traditional_chinese).lowercase(Locale.ROOT) -> "zh_hant"
-            context.getString(R.string.language_english).lowercase(Locale.ROOT) -> "en"
-            context.getString(R.string.language_russian).lowercase(Locale.ROOT) -> "ru"
-            context.getString(R.string.language_portuguese_brazil).lowercase(Locale.ROOT) -> "pt_br"
-            else -> target.lowercase(Locale.ROOT)
-                .replace(Regex("[^\\p{L}\\p{N}_-]+"), "_")
-                .trim('_').take(64).ifBlank { "custom" }
-        }
+        TranslationTarget.fromPref(saved)?.let { return it.prefValue }
+        return saved.lowercase(Locale.ROOT)
+            .replace(Regex("[^\\p{L}\\p{N}_-]+"), "_")
+            .trim('_').take(64).ifBlank { "custom" }
     }
 
     @StringRes
     fun translationTargetLabelRes(context: Context): Int = promptLocaleVariant(context).targetLabelRes
 
     fun translationTargetDisplayName(context: Context): String {
-        val saved = SettingsStore(context).loadTranslationTargetLanguage()
+        val key = translationTargetKey(context)
+        TranslationTarget.fromPref(key)?.let { return context.getString(it.labelRes) }
+        val saved = SettingsStore(context, offlineOnly = true).loadTranslationTargetLanguage()
         return saved?.takeIf { it.isNotEmpty() } ?: context.getString(translationTargetLabelRes(context))
     }
 
     fun saveTranslationTargetLanguage(context: Context, language: String) {
-        SettingsStore(context).saveTranslationTargetLanguage(language)
+        SettingsStore(context, offlineOnly = true).saveTranslationTargetLanguage(language)
     }
 
     private fun assetExists(context: Context, assetName: String): Boolean {
@@ -71,7 +67,7 @@ object PromptAssetResolver {
     }
 
     fun isTraditionalChinese(context: Context): Boolean {
-        val saved = SettingsStore(context).loadTranslationTargetLanguage()
+        val saved = SettingsStore(context, offlineOnly = true).loadTranslationTargetLanguage()
         return if (saved.isNullOrBlank()) promptLocaleVariant(context) == HANT_VARIANT
         else translationTargetKey(context) == "zh_hant"
     }

@@ -128,28 +128,6 @@ class LibraryFragment : Fragment() {
         ModelErrorDialogController(this, dialogs)
     }
 
-    private fun getTutorialUrls(): Pair<String, String> {
-        val locale = resources.configuration.locales[0]
-        val language = locale.language.lowercase()
-
-        val tutorialFile = when (language) {
-            "zh" -> "简中教程.md"
-            "ru" -> "Tutorial_RU.md"
-            "pt" -> "Tutorial_PT_BR.md"
-            else -> "Tutorial_EN.md"
-        }
-
-        return Pair(
-            "https://github.com/jedzqer/manga-translator-android/blob/main/Tutorial/$tutorialFile",
-            "https://gitee.com/jedzqer/manga-translator/blob/main/Tutorial/$tutorialFile"
-        )
-    }
-
-    private fun isChineseLanguage(): Boolean {
-        val locale = resources.configuration.locales[0]
-        return locale.language.lowercase() == "zh"
-    }
-
     private val folderAdapter by lazy(LazyThreadSafetyMode.NONE) { LibraryFolderAdapter(
         onClick = { openFolder(it.folder) },
         onDelete = { confirmDeleteFolder(it.folder) },
@@ -158,6 +136,7 @@ class LibraryFragment : Fragment() {
         onEditTags = { showEditFolderTagsDialog(it) },
         onTagClick = { applyFolderFilter(FolderFilter.CustomTag(it)) },
         onStatusClick = null,
+        onManage = { openFolderSettings(it.folder) },
         showOverflowMenu = true,
         onSelectionChanged = { updateLibrarySelectionActions() },
         onItemLongPress = { selectionManager.enterLibrarySelectionMode(it.folder) },
@@ -527,13 +506,6 @@ class LibraryFragment : Fragment() {
                 )
             )
         }
-        binding.tutorialButton.setOnClickListener { openTutorial() }
-        if (!settingsStore.hasShownTutorialPrompt()) {
-            settingsStore.markTutorialPromptShown()
-            view.post {
-                if (isAdded && _binding != null) openTutorial()
-            }
-        }
         listOf(
             binding.libraryTranslateSelected, binding.libraryDeleteSelected,
             binding.librarySelectAll, binding.libraryCancelSelection,
@@ -573,86 +545,22 @@ class LibraryFragment : Fragment() {
         binding.folderFullTranslateLabel.setOnClickListener {
             binding.folderFullTranslateSwitch.performClick()
         }
-        binding.folderGlossaryProcessingLabel.setOnClickListener {
-            if (binding.folderGlossaryProcessingSwitch.isEnabled) {
-                binding.folderGlossaryProcessingSwitch.performClick()
-            }
-        }
-        binding.folderVlDirectTranslateLabel.setOnClickListener {
-            if (binding.folderVlDirectTranslateSwitch.isEnabled) {
-                binding.folderVlDirectTranslateSwitch.performClick()
-            }
-        }
-        binding.folderVlFullVisualLabel.setOnClickListener {
-            if (binding.folderVlFullVisualSwitch.isEnabled) {
-                binding.folderVlFullVisualSwitch.performClick()
-            }
-        }
         binding.folderOnlyTranslateBubblesLabel.setOnClickListener {
             if (binding.folderOnlyTranslateBubblesSwitch.isEnabled) {
                 binding.folderOnlyTranslateBubblesSwitch.performClick()
             }
         }
-        binding.folderGlossaryProcessingInfo.setOnClickListener {
-            dialogs.showGlossaryProcessingInfo(requireContext())
-        }
-        binding.folderVlDirectTranslateInfo.setOnClickListener {
-            dialogs.showVlDirectTranslateInfo(requireContext())
-        }
-        binding.folderVlFullVisualInfo.setOnClickListener {
-            dialogs.showVlFullVisualInfo(requireContext())
-        }
         binding.folderOnlyTranslateBubblesInfo.setOnClickListener {
             dialogs.showOnlyTranslateBubblesInfo(requireContext())
         }
-        binding.folderTranslationStyle.setOnClickListener {
-            currentFolder?.let { folder ->
-                showFolderTranslationStyleDialog(
-                    requireContext(), folder, preferencesGateway, settingsStore.loadTranslationStyle()
-                )
-            }
-        }
         binding.folderLanguageSetting.setOnClickListener { showLanguageSettingDialog() }
+        binding.folderAdvancedToggle.setOnClickListener { toggleFolderAdvancedSettings() }
         binding.folderReadingModeButton.setOnClickListener { showFolderReadingModeDialog() }
         binding.folderBubbleLayoutButton.setOnClickListener { showFolderBubbleLayoutDialog() }
         binding.folderFullTranslateSwitch.setOnCheckedChangeListener { _, isChecked ->
             currentFolder?.let { folder ->
                 preferencesGateway.setFullTranslateEnabled(folder, isChecked)
-                if (isChecked && preferencesGateway.isVlDirectTranslateEnabled(folder)) {
-                    binding.folderVlDirectTranslateSwitch.isChecked = false
-                }
                 updateFolderTranslationSwitchStates(folder)
-            }
-        }
-        binding.folderGlossaryProcessingSwitch.setOnCheckedChangeListener { _, isChecked ->
-            currentFolder?.let { preferencesGateway.setGlossaryProcessingEnabled(it, isChecked) }
-        }
-        binding.folderVlDirectTranslateSwitch.setOnCheckedChangeListener { _, isChecked ->
-            currentFolder?.let { folder ->
-                if (isChecked && settingsStore.visualTranslationModel() == null) {
-                    binding.folderVlDirectTranslateSwitch.isChecked = false
-                    preferencesGateway.setVlDirectTranslateEnabled(folder, false)
-                    Toast.makeText(requireContext(), R.string.ai_vl_disabled, Toast.LENGTH_LONG).show()
-                    return@setOnCheckedChangeListener
-                }
-                preferencesGateway.setVlDirectTranslateEnabled(folder, isChecked)
-                updateGlossaryProcessingSwitchState(folder)
-                updateVlFullVisualSwitchState(folder)
-                updateOnlyTranslateBubblesSwitchState(folder)
-                if (isChecked) {
-                    Toast.makeText(
-                        requireContext(),
-                        R.string.folder_use_vl_direct_translate_warning,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        }
-        binding.folderVlFullVisualSwitch.setOnCheckedChangeListener { _, isChecked ->
-            currentFolder?.let { folder ->
-                if (binding.folderVlFullVisualSwitch.isEnabled) {
-                    preferencesGateway.setVlFullVisualEnabled(folder, isChecked)
-                }
             }
         }
         binding.folderOnlyTranslateBubblesSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -809,7 +717,7 @@ class LibraryFragment : Fragment() {
 
     private fun showFloatingTranslateLanguageDialog() {
         val ocrSettings = settingsStore.loadOcrApiSettings()
-        val supportedLanguages = TranslationLanguage.supportedForOcr(ocrSettings.useLocalOcr)
+        val supportedLanguages = TranslationLanguage.supportedForFloating(ocrSettings.useLocalOcr)
         val currentLanguage = pendingFloatingTranslateLanguage
             ?: defaultFloatingTranslateLanguage()
         dialogs.showLanguageSettingConfirmDialog(
@@ -821,15 +729,22 @@ class LibraryFragment : Fragment() {
             settingsStore.saveFloatingBubbleRenderSettings(
                 settingsStore.loadFloatingBubbleRenderSettings().copy(layoutMode = layoutMode)
             )
+            settingsStore.saveFloatingTranslateLanguage(selectedLanguage)
             launchScreenCapturePermissionRequest(selectedLanguage)
         }
     }
 
     private fun defaultFloatingTranslateLanguage(): TranslationLanguage {
+        val supported = TranslationLanguage.supportedForFloating(
+            settingsStore.loadOcrApiSettings().useLocalOcr
+        )
+        settingsStore.loadFloatingTranslateLanguage()
+            ?.takeIf { it in supported }
+            ?.let { return it }
         return TranslationLanguage.resolveForOcr(
             TranslationLanguage.JA_TO_ZH,
             settingsStore.loadOcrApiSettings().useLocalOcr
-        )
+        ).takeIf { it in supported } ?: supported.first()
     }
 
     private fun startFloatingTranslateEntry(
@@ -917,13 +832,10 @@ class LibraryFragment : Fragment() {
         lastFolderDetailScrollY = targetScrollY
         resetFolderTopBar(forceVisible = true)
         binding.folderTitle.text = buildFolderTitle(folder)
+        binding.folderAdvancedSettingsContainer.visibility = View.GONE
+        binding.folderAdvancedChevron.rotation = 0f
         binding.folderFullTranslateSwitch.isChecked = preferencesGateway.isFullTranslateEnabled(folder)
-        binding.folderGlossaryProcessingSwitch.isChecked =
-            preferencesGateway.isGlossaryProcessingEnabled(folder)
-        binding.folderVlDirectTranslateSwitch.isChecked =
-            preferencesGateway.isVlDirectTranslateEnabled(folder)
-        binding.folderVlFullVisualSwitch.isChecked =
-            preferencesGateway.isVlFullVisualEnabled(folder)
+        preferencesGateway.setVlDirectTranslateEnabled(folder, false)
         binding.folderOnlyTranslateBubblesSwitch.isChecked =
             preferencesGateway.isOnlyTranslateBubblesEnabled(folder)
         updateFolderTranslationSwitchStates(folder)
@@ -1242,6 +1154,11 @@ class LibraryFragment : Fragment() {
 
     private fun openFolder(folder: File) {
         folderAdapter.clearActionSelection()
+        launchReader(null, explicitFolder = folder, fallbackToDetail = true)
+    }
+
+    private fun openFolderSettings(folder: File) {
+        folderAdapter.clearActionSelection()
         showFolderDetail(folder)
     }
 
@@ -1250,29 +1167,6 @@ class LibraryFragment : Fragment() {
         chapterAdapter.clearActionSelection()
         val parent = currentFolder ?: return
         showFolderDetail(folder, parent)
-    }
-
-    private fun openTutorial() {
-        val (githubUrl, giteeUrl) = getTutorialUrls()
-
-        // For non-Chinese languages, open GitHub directly without asking
-        if (!isChineseLanguage()) {
-            openUrlOrToast(githubUrl)
-            return
-        }
-
-        // For Chinese users, ask which mirror to use
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.tutorial_open_title)
-            .setScrollableMessage(R.string.tutorial_open_message)
-            .setPositiveButton(R.string.tutorial_open_mirror) { _, _ ->
-                openUrlOrToast(giteeUrl)
-            }
-            .setNegativeButton(R.string.tutorial_open_github) { _, _ ->
-                openUrlOrToast(githubUrl)
-            }
-            .setNeutralButton(android.R.string.cancel, null)
-            .showWithScrollableMessage()
     }
 
     private fun openUrlOrToast(url: String) {
@@ -1669,47 +1563,15 @@ class LibraryFragment : Fragment() {
         )
     }
 
-    private fun updateGlossaryProcessingSwitchState(folder: File) {
-        val enabled = !preferencesGateway.isFullTranslateEnabled(folder)
-        binding.folderGlossaryProcessingSwitch.isEnabled = enabled
-        binding.folderGlossaryProcessingLabel.isEnabled = enabled
-        binding.folderGlossaryProcessingInfo.alpha = if (enabled) 1f else 0.5f
-    }
-
-    private fun updateVlDirectTranslateSwitchState(folder: File) {
-        val enabled = !preferencesGateway.isFullTranslateEnabled(folder)
-        if (!enabled && preferencesGateway.isVlDirectTranslateEnabled(folder)) {
-            preferencesGateway.setVlDirectTranslateEnabled(folder, false)
-            if (binding.folderVlDirectTranslateSwitch.isChecked) {
-                binding.folderVlDirectTranslateSwitch.isChecked = false
-            }
-        }
-        binding.folderVlDirectTranslateSwitch.isEnabled = enabled
-        binding.folderVlDirectTranslateLabel.isEnabled = enabled
-        binding.folderVlDirectTranslateInfo.alpha = if (enabled) 1f else 0.5f
-    }
-
     private fun updateOnlyTranslateBubblesSwitchState(folder: File) {
         val ocrSettings = settingsStore.loadOcrApiSettings()
-        val enabled = !preferencesGateway.isVlDirectTranslateEnabled(folder) &&
-            ocrSettings.useLocalOcr
+        val enabled = ocrSettings.useLocalOcr
         binding.folderOnlyTranslateBubblesSwitch.isEnabled = enabled
         binding.folderOnlyTranslateBubblesLabel.isEnabled = enabled
         binding.folderOnlyTranslateBubblesInfo.alpha = if (enabled) 1f else 0.5f
     }
 
-    private fun updateVlFullVisualSwitchState(folder: File) {
-        val enabled = !preferencesGateway.isFullTranslateEnabled(folder) &&
-            preferencesGateway.isVlDirectTranslateEnabled(folder)
-        binding.folderVlFullVisualSwitch.isEnabled = enabled
-        binding.folderVlFullVisualLabel.isEnabled = enabled
-        binding.folderVlFullVisualInfo.alpha = if (enabled) 1f else 0.5f
-    }
-
     private fun updateFolderTranslationSwitchStates(folder: File) {
-        updateGlossaryProcessingSwitchState(folder)
-        updateVlDirectTranslateSwitchState(folder)
-        updateVlFullVisualSwitchState(folder)
         updateOnlyTranslateBubblesSwitchState(folder)
     }
 
@@ -1868,9 +1730,17 @@ class LibraryFragment : Fragment() {
         launchReader(imageFile)
     }
 
-    private fun launchReader(imageFile: File?) {
-        val folder = currentFolder ?: return
-        val cachedContent = pageViewModel.state.value.content as? FolderContent.Images
+    private fun launchReader(
+        imageFile: File?,
+        explicitFolder: File? = null,
+        fallbackToDetail: Boolean = false
+    ) {
+        val folder = explicitFolder ?: currentFolder ?: return
+        val cachedContent = if (currentFolder == folder) {
+            pageViewModel.state.value.content as? FolderContent.Images
+        } else {
+            null
+        }
         readingLaunchJob?.cancel()
         readingLaunchJob = viewLifecycleOwner.lifecycleScope.launch {
             val (isCollection, images) = withContext(Dispatchers.IO) {
@@ -1885,11 +1755,16 @@ class LibraryFragment : Fragment() {
                 }
                 collection to pages
             }
-            if (currentFolder != folder) return@launch
+            if (!isAdded) return@launch
+            if (explicitFolder == null && currentFolder != folder) return@launch
             if (images.isEmpty()) {
-                uiCallbacks.setFolderStatus(getString(
-                    if (isCollection) R.string.folder_chapters_empty else R.string.folder_images_empty
-                ))
+                if (fallbackToDetail) {
+                    showFolderDetail(folder)
+                } else {
+                    uiCallbacks.setFolderStatus(getString(
+                        if (isCollection) R.string.folder_chapters_empty else R.string.folder_images_empty
+                    ))
+                }
                 return@launch
             }
             val startIndex = if (imageFile == null) readingProgressStore.load(folder)
@@ -1897,7 +1772,7 @@ class LibraryFragment : Fragment() {
             if (startIndex < 0) return@launch
             val readingMode = preferencesGateway.getReadingMode(folder)
             readingSessionViewModel.setFolder(folder, images, startIndex, readingMode)
-            (activity as? MainActivity)?.switchToTab(MainPagerAdapter.READING_INDEX)
+            (activity as? MainActivity)?.openReader()
         }
     }
 
@@ -1906,13 +1781,11 @@ class LibraryFragment : Fragment() {
     }
 
     private fun updateLanguageSettingButton(folder: File) {
-        val useLocalOcr = settingsStore.loadOcrApiSettings().useLocalOcr
-        val language = TranslationLanguage.resolveForOcr(
-            preferencesGateway.getTranslationLanguage(folder),
-            useLocalOcr
+        binding.folderLanguageSetting.text = getString(
+            R.string.folder_language_setting,
+            folderLanguageDisplayName(folder)
         )
-        val displayName = language.displayName(requireContext())
-        binding.folderLanguageSetting.text = getString(R.string.folder_language_setting, displayName)
+        updateFolderAdvancedSummary(folder)
     }
 
     private fun updateReadingModeButton(folder: File) {
@@ -1927,6 +1800,36 @@ class LibraryFragment : Fragment() {
             R.string.folder_bubble_layout_format,
             getString(bubbleLayout)
         )
+        updateFolderAdvancedSummary(folder)
+    }
+
+    private fun folderLanguageDisplayName(folder: File): String {
+        val useLocalOcr = settingsStore.loadOcrApiSettings().useLocalOcr
+        val language = TranslationLanguage.resolveForOcr(
+            preferencesGateway.getTranslationLanguage(folder),
+            useLocalOcr
+        )
+        return language.displayName(requireContext())
+    }
+
+    private fun updateFolderAdvancedSummary(folder: File) {
+        val languageText = getString(
+            R.string.folder_language_setting,
+            folderLanguageDisplayName(folder)
+        )
+        val readingModeText = getString(preferencesGateway.getReadingMode(folder).labelRes)
+        binding.folderAdvancedSummary.text = getString(
+            R.string.folder_advanced_summary_format,
+            languageText,
+            readingModeText
+        )
+    }
+
+    private fun toggleFolderAdvancedSettings() {
+        if (!isAdded || _binding == null) return
+        val expanded = binding.folderAdvancedSettingsContainer.visibility != View.VISIBLE
+        binding.folderAdvancedSettingsContainer.visibility = if (expanded) View.VISIBLE else View.GONE
+        binding.folderAdvancedChevron.rotation = if (expanded) 180f else 0f
     }
 
     private fun showLanguageSettingDialog() {
@@ -1988,6 +1891,11 @@ class LibraryFragment : Fragment() {
             if (useParentCollectionSettings) View.GONE else View.VISIBLE
         binding.folderReadingSettings.visibility =
             if (useParentCollectionSettings) View.GONE else View.VISIBLE
+        binding.folderAdvancedToggle.isVisible = !useParentCollectionSettings
+        if (useParentCollectionSettings) {
+            binding.folderAdvancedSettingsContainer.visibility = View.GONE
+            binding.folderAdvancedChevron.rotation = 0f
+        }
         binding.folderSelectionActions.visibility = View.GONE
         binding.folderRetranslateSelected.visibility = if (isCollection) View.GONE else View.VISIBLE
         if (isCollection) {
