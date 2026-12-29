@@ -16,8 +16,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
@@ -34,8 +32,6 @@ import com.manga.translate.platform.GlobalTaskProgressStage
 import com.manga.translate.platform.GlobalTaskProgressStore
 import com.manga.translate.platform.showWithScrollableMessage
 import com.manga.translate.reader.ReadingFragment
-import com.manga.translate.theming.CustomThemeUiApplier
-import com.manga.translate.theming.ThemePaletteRuntime
 import java.util.Locale
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -74,46 +70,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val themeMode = settingsStore.loadThemeMode()
-        when (themeMode) {
-            ThemeMode.PASTEL -> {
-                ThemePaletteRuntime.clear()
-                setTheme(R.style.Theme_MangaTranslator_Pastel)
-            }
-            ThemeMode.DEEP_SEA -> {
-                ThemePaletteRuntime.clear()
-                setTheme(R.style.Theme_MangaTranslator_DeepSea)
-            }
-            ThemeMode.RETRO -> {
-                ThemePaletteRuntime.clear()
-                setTheme(R.style.Theme_MangaTranslator_Retro)
-            }
-            ThemeMode.CUSTOM -> {
-                val palette = ThemePaletteRuntime.activate(settingsStore.loadCustomThemeColors())
-                setTheme(
-                    if (palette.isDark) R.style.Theme_MangaTranslator_Custom_Dark
-                    else R.style.Theme_MangaTranslator_Custom_Light
-                )
-            }
-            else -> ThemePaletteRuntime.clear()
-        }
         AppCompatDelegate.setDefaultNightMode(themeMode.nightMode)
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        supportFragmentManager.registerFragmentLifecycleCallbacks(
-            object : FragmentManager.FragmentLifecycleCallbacks() {
-                override fun onFragmentViewCreated(
-                    fm: FragmentManager,
-                    fragment: Fragment,
-                    view: View,
-                    savedInstanceState: Bundle?
-                ) {
-                    CustomThemeUiApplier.apply(view)
-                }
-            },
-            true
-        )
-        CustomThemeUiApplier.applyToActivity(this)
 
         pagerAdapter = MainPagerAdapter(this)
         binding.mainPager.adapter = pagerAdapter
@@ -137,6 +97,12 @@ class MainActivity : AppCompatActivity() {
             }
         })
         observeGlobalProgress()
+        binding.globalProgressCancel.setOnClickListener {
+            if (GlobalTaskProgressStore.state.value.translationTask) {
+                TranslationKeepAliveService.requestCancelTranslation(this)
+                Toast.makeText(this, R.string.translation_canceling, Toast.LENGTH_SHORT).show()
+            }
+        }
         requestNotificationPermissionIfNeeded()
         maybeShowCrashDialog()
         handleLaunchIntent(intent)
@@ -298,6 +264,8 @@ class MainActivity : AppCompatActivity() {
             resolveColorAttr(R.attr.buttonTextColor)
         }
         binding.globalProgressText.setTextColor(textColor)
+        binding.globalProgressCancel.isVisible =
+            state.translationTask && state.running && !state.terminal
 
         if (binding.globalProgressCard.visibility != android.view.View.VISIBLE) {
             binding.globalProgressCard.alpha = 0f

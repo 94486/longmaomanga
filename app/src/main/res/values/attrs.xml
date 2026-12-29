@@ -3,6 +3,7 @@
     <declare-styleable name="NotebookPaperLayout">
         <attr name="android:colorBackground" />
         <attr name="outlineColor" />
+        <attr name="heroStartColor" />
     </declare-styleable>
     <attr name="surfaceColor" format="color" />
     <attr name="surfaceAltColor" format="color" />

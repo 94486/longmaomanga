@@ -1,6 +1,6 @@
 [中文](./README.md) | English | [Português (Brasil)](./README_PT_BR.md) | [Русский](./README_RU.md)
 
-# LongMaoManga
+# LongMaoManga Translator
 
 A fully offline Android manga translation and reading app. Bubble and text detection, OCR, translation, and typesetting all run on the device. It does not depend on online services, and the app manifest requests no network permission. Requires Android 7.0 (API 24) or later; only `arm64-v8a` is packaged.
 
@@ -15,15 +15,18 @@ A fully offline Android manga translation and reading app. Bubble and text detec
 
 ## Features
 
-- **Manga library**: folders and chapter collections, tags, sorting, and batch actions; import images or manga directories from storage, and import/export CBZ, ZIP, and PDF.
+- **Manga library**: folders and chapter collections, tags, sorting, and batch actions; import images or manga directories from storage, and import ZIP/CBZ, RAR/CBR (RAR4/RAR5), 7z/CB7, and PDF archives; export CBZ, ZIP, and PDF.
 - **Offline translation**:
   - A local dual-label detection model recognizes speech bubbles and free-standing text. OpenCV inpainting removes original lettering, and translations are typeset to fit bubble contours.
   - Local PP-OCRv6 OCR recognizes source text, and the bundled **VoxNexus-MT-0.6B** engine translates it locally.
   - Page-by-page, whole-folder, collection, and multi-select batch translation; translate-bubbles-only mode; full-text fast translation. Full-text fast translation processes pages in memory-sized windows, connects adjacent pages in webtoon mode, and reuses the existing glossary.
+  - Translation tasks can be canceled at any time. After a cancel, failure, or app restart the task never auto-resumes; the Library shows a **Resume last translation** card so the user can continue with the already saved pages and translate only what is left.
+  - Source languages match the OCR models actually bundled: Korean appears only when the optional Korean OCR assets are present, and Russian (no local OCR engine) stays hidden. Floating translation shares the same list as the Library.
   - Translation target language is selected in Settings: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, German, Spanish, Italian, Russian, and Brazilian Portuguese.
-- **Reading and editing**: horizontal paging, webtoon scrolling, tiled loading for long images, zoom; draggable and adjustable translation bubbles with retranslation; automatic background adaptation; separate appearance settings for normal and floating bubbles; global custom fonts and per-bubble horizontal/vertical layout.
-- **Floating translation**: after granting overlay and screen-capture permissions, translate content in other apps and **overlay the translation in place**. Floating-ball gestures: tap always translates/retranslates (even when a translation is already shown), double-tap toggles translation/original, long-press opens the menu, and tap during translation cancels. Includes floating source-language selection, translucent touch-through and opaque frozen display modes, plus independent floating bubble appearance settings.
-- **Interface and settings**: five UI languages (Simplified Chinese, Traditional Chinese, English, Brazilian Portuguese, Russian); multiple themes and custom themes; reading display, page-turn animation, bubble font and bubble appearance; log viewing/sharing; separate backup export/import for manga+translations and app settings.
+  - Post-translation quality check: **Quality check** on a work page scans all pages read-only and lists failed, partial, empty-translation, untranslated, and stale-source pages (with chapter names in collections); tapping an item opens that page.
+- **Reading and editing**: horizontal paging, webtoon scrolling, tiled loading for long images, zoom; draggable and adjustable translation bubbles with retranslation; automatic background adaptation; separate appearance settings for normal and floating bubbles; global custom fonts and per-bubble horizontal/vertical layout; a per-work **Quality check** list.
+- **Floating translation**: after granting overlay and screen-capture permissions, translate content in other apps and **overlay the translation in place**. Floating-ball gestures: tap always translates/retranslates (even when a translation is already shown), double-tap toggles translation/original, long-press opens the menu, and tap during translation cancels. Includes floating source-language selection (following the same actual OCR model capabilities as the Library), translucent touch-through and opaque frozen display modes, plus independent floating bubble appearance settings.
+- **Interface and settings**: five UI languages (Simplified Chinese, Traditional Chinese, English, Brazilian Portuguese, Russian); three themes (follow system, light, dark); reading display, page-turn animation, bubble font and bubble appearance; offline engine self-check and warm-up (**Settings → Translation & overlay**) that verifies detection/OCR/translation models and native libraries and can pre-start the engine; log viewing/sharing; separate backup export/import for manga+translations and app settings.
 - **Not included**: online AI translation, online OCR, VL full-page translation, AI provider/API configuration, custom prompts, online update checks, and usage tutorials.
 
 ## Quick Start
@@ -100,7 +103,7 @@ See [ACKNOWLEDGMENTS.md](./ACKNOWLEDGMENTS.md) for the complete acknowledgements
 - **Translation engine & models**: VoxNexus-MT-0.6B (VoxNexus MT Community License 1.0 + Gemma Terms of Use); VoxNexus native engine / llama.cpp / ggml (MIT); LLVM libc++ (Apache-2.0 with LLVM Exceptions).
 - **Detection & OCR**: Ultralytics YOLO26s-seg (detection model under AGPL-3.0); PaddleOCR / PP-OCRv6 LiteRT (Apache-2.0); optional Korean OCR (Apache-2.0, not bundled).
 - **Android runtime & UI**: AndroidX / Jetpack (Apache-2.0), Material Components for Android (Apache-2.0), Kotlin / kotlinx.coroutines / kotlinx.serialization (Apache-2.0), OkHttp / Okio (Apache-2.0), Guava (Apache-2.0), JSpecify (Apache-2.0).
-- **Inference, file & image processing**: Google LiteRT (Apache-2.0; transitively brings Google Play AI/Asset Delivery and Play Services, subject to Play Core SDK Terms and Android SDK License), Microsoft ONNX Runtime (MIT), Zip4j (Apache-2.0), PDFBox-Android (Apache-2.0), Bouncy Castle (Bouncy Castle Licence), OpenCV 4.12.0 and OpenCV FSR (Apache-2.0), avif-coder 2.2.1 with bundled native libraries (inconsistent license metadata; high-risk remediation pending, see `COMPLIANCE_AUDIT.md`).
+- **Inference, file & image processing**: Google LiteRT (Apache-2.0; transitively brings Google Play AI/Asset Delivery and Play Services, subject to Play Core SDK Terms and Android SDK License), Microsoft ONNX Runtime (MIT), Zip4j (Apache-2.0), Junrar (UnRAR License, extraction only), Apache Commons Compress / Codec (Apache-2.0), XZ for Java (Public Domain), SLF4J (MIT), PDFBox-Android (Apache-2.0), Bouncy Castle (Bouncy Castle Licence), OpenCV 4.12.0 and OpenCV FSR (Apache-2.0), avif-coder 2.2.1 with bundled native libraries (inconsistent license metadata; high-risk remediation pending, see `COMPLIANCE_AUDIT.md`).
 - **Test tools (not shipped in release APK)**: JUnit 4 (EPL-1.0), Robolectric (MIT), OkHttp MockWebServer (Apache-2.0), AndroidX Test (Apache-2.0), OW2 ASM (BSD-3-Clause), ICU4J (Unicode-3.0), javax.annotation (CDDL + GPLv2 with Classpath Exception), etc.
 
 See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md) for formal notices and the full open-source compliance audit.

@@ -11,9 +11,7 @@ import androidx.core.text.HtmlCompat
 import com.manga.translate.app.VersionInfo
 import com.manga.translate.platform.SafeNestedScrollView
 import com.manga.translate.settings.ui.AboutActivity
-import com.manga.translate.theming.ThemePaletteRuntime
 import java.io.File
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,9 +24,6 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AboutPageUiTest {
-    @After
-    fun clearPalette() = ThemePaletteRuntime.clear()
-
     @Test
     @Config(qualifiers = "zh-rCN-w320dp-h640dp-notnight-mdpi")
     fun `Chinese about page fits narrow light screen`() =

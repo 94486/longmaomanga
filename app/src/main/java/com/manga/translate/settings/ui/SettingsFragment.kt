@@ -31,6 +31,9 @@ import com.manga.translate.model.ReadingPageAnimationMode
 import com.manga.translate.model.ThemeMode
 import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.model.TranslationTarget
+import com.manga.translate.app.VersionInfo
+import com.manga.translate.offline.EngineCheckReport
+import com.manga.translate.offline.OfflineEngineSelfCheck
 import com.manga.translate.platform.AppLogger
 import com.manga.translate.platform.PromptAssetResolver
 import com.manga.translate.rendering.BubbleFont
@@ -288,6 +291,13 @@ class SettingsFragment : Fragment(), BackupOperationCancelHost, BackupExportOpti
         binding.themeRow.setOnClickListener {
             showThemeDialog()
         }
+        binding.settingsBrandHeader.setOnClickListener {
+            startActivity(Intent(requireContext(), AboutActivity::class.java))
+        }
+        binding.settingsBrandVersion.text = getString(
+            R.string.about_version_format,
+            VersionInfo.versionName(requireContext())
+        )
         binding.languageRow.setOnClickListener {
             showLanguageDialog()
         }
@@ -303,6 +313,10 @@ class SettingsFragment : Fragment(), BackupOperationCancelHost, BackupExportOpti
 
         binding.floatingTranslateSettingsRow.setOnClickListener {
             showFloatingTranslateSettingsDialog()
+        }
+
+        binding.engineSelfCheckRow.setOnClickListener {
+            showEngineSelfCheckDialog()
         }
 
         binding.bubbleFontSettingsRow.setOnClickListener {
@@ -337,9 +351,6 @@ class SettingsFragment : Fragment(), BackupOperationCancelHost, BackupExportOpti
             openBackupLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
         }
 
-        binding.aboutRow.setOnClickListener {
-            startActivity(Intent(requireContext(), AboutActivity::class.java))
-        }
     }
 
     override fun onResume() {
@@ -467,6 +478,52 @@ class SettingsFragment : Fragment(), BackupOperationCancelHost, BackupExportOpti
             settings.opacityPercent,
             getString(settings.shape.labelRes)
         )
+    }
+
+    private fun showEngineSelfCheckDialog() {
+        val appContext = requireContext().applicationContext
+        binding.engineSelfCheckValue.text = getString(R.string.engine_self_check_checking)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val report = OfflineEngineSelfCheck.check(appContext)
+            if (!isAdded) return@launch
+            binding.engineSelfCheckValue.text = getString(
+                if (report.allReady) R.string.engine_self_check_status_ready
+                else R.string.engine_self_check_status_incomplete
+            )
+            showEngineSelfCheckReportDialog(report)
+        }
+    }
+
+    private fun showEngineSelfCheckReportDialog(report: EngineCheckReport) {
+        val appContext = requireContext().applicationContext
+        val lines = report.items.map { item ->
+            getString(
+                when {
+                    item.ready -> R.string.engine_self_check_component_ready
+                    item.required -> R.string.engine_self_check_component_missing
+                    else -> R.string.engine_self_check_component_optional
+                },
+                getString(item.titleRes)
+            )
+        }.joinToString("\n")
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.settings_engine_self_check_title)
+            .setMessage(lines)
+            .setPositiveButton(R.string.engine_self_check_warmup) { _, _ ->
+                Toast.makeText(requireContext(), R.string.engine_self_check_warming, Toast.LENGTH_SHORT).show()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val warmed = OfflineEngineSelfCheck.warmUp(appContext)
+                    if (!isAdded) return@launch
+                    Toast.makeText(
+                        requireContext(),
+                        if (warmed) R.string.engine_self_check_warm_done else R.string.engine_self_check_warm_failed,
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            .setNeutralButton(R.string.engine_self_check_redetect) { _, _ -> showEngineSelfCheckDialog() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // Entry methods: each dialog lives in its own class under dialogs/.

@@ -15,7 +15,6 @@ import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.settings.AiProviderProfilesFileWriter
 import com.manga.translate.settings.ApiSettingsStore
 import com.manga.translate.settings.ApiSettings
-import com.manga.translate.settings.CustomThemeColors
 import com.manga.translate.settings.LlmParameterStore
 import com.manga.translate.settings.NormalBubbleRenderSettings
 import com.manga.translate.settings.OcrSettingsStore
@@ -232,31 +231,30 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun `translation language availability follows ocr mode`() {
+    fun `translation language availability aligns with bundled offline ocr models`() {
         val localLanguages = TranslationLanguage.supportedForOcr(useLocalOcr = true)
         assertTrue(localLanguages.contains(TranslationLanguage.JA_TO_ZH))
         assertTrue(localLanguages.contains(TranslationLanguage.EN_TO_ZH))
-        assertTrue(localLanguages.contains(TranslationLanguage.KO_TO_ZH))
+        assertTrue(localLanguages.contains(TranslationLanguage.FR_TO_ZH))
+        assertTrue(localLanguages.contains(TranslationLanguage.ZH_HANS_TO_TARGET))
         assertFalse(localLanguages.contains(TranslationLanguage.RU_TO_ZH))
+        // Korean needs optional PP-OCRv5 assets; only offer it when those assets are bundled.
+        val koreanAvailable = com.manga.translate.offline.LocalOcrAvailability.koreanOcrAvailable
+        assertEquals(koreanAvailable, localLanguages.contains(TranslationLanguage.KO_TO_ZH))
 
         assertTrue(
             TranslationLanguage.supportedForOcr(useLocalOcr = false)
                 .contains(TranslationLanguage.RU_TO_ZH)
         )
-        assertEquals(
-            listOf(
-                TranslationLanguage.JA_TO_ZH,
-                TranslationLanguage.EN_TO_ZH,
-                TranslationLanguage.KO_TO_ZH,
-                TranslationLanguage.ZH_HANT_TO_TARGET,
-                TranslationLanguage.CHN_ENG_TO_ZH
-            ),
+        // Floating translation uses the same offline language set as page translation.
+        assertEquals(localLanguages, TranslationLanguage.supportedForFloating(useLocalOcr = true))
+        assertTrue(
             TranslationLanguage.supportedForFloating(useLocalOcr = true)
+                .contains(TranslationLanguage.ZH_HANS_TO_TARGET)
         )
-        assertFalse(
-            TranslationLanguage.supportedForFloating(useLocalOcr = false).contains(
-                TranslationLanguage.ZH_HANS_TO_TARGET
-            )
+        assertTrue(
+            TranslationLanguage.supportedForFloating(useLocalOcr = false)
+                .contains(TranslationLanguage.ZH_HANS_TO_TARGET)
         )
     }
 
@@ -295,7 +293,7 @@ class SettingsStoreTest {
             }
         }
 
-        store.saveThemeMode(ThemeMode.PASTEL)
+        store.saveThemeMode(ThemeMode.DARK)
 
         val changedKeys = changeDeferred.await()
         assertTrue(changedKeys.isNotEmpty())
@@ -347,27 +345,14 @@ class SettingsStoreTest {
     }
 
     @Test
-    fun `custom theme colors persist as opaque rgb values`() {
-        val store = SettingsStore(context)
-        val colors = CustomThemeColors.DEFAULT.copy(
-            background = 0xFF123456.toInt(),
-            surface = 0xFFABCDEF.toInt(),
-            surfaceAlt = 0xFF223344.toInt(),
-            accent = 0xFFCC5500.toInt(),
-            accentContent = 0xFF112233.toInt(),
-            foreground = 0xFF334455.toInt(),
-            mutedForeground = 0xFF556677.toInt(),
-            outline = 0xFF778899.toInt(),
-            buttonFill = 0xFF99AABB.toInt(),
-            buttonPressed = 0xFFBBAA99.toInt(),
-            buttonText = 0xFF102030.toInt(),
-            heroStart = 0xFF405060.toInt(),
-            heroEnd = 0xFF607080.toInt()
-        )
-
-        store.saveCustomThemeColors(colors)
-
-        assertEquals(colors, SettingsStore(context).loadCustomThemeColors())
+    fun `retired theme preferences fall back to follow system`() {
+        val prefs = context.getSharedPreferences("manga_translate_settings", Context.MODE_PRIVATE)
+        listOf("pastel", "deep_sea", "retro", "custom").forEach { legacy ->
+            prefs.edit().putString("theme_mode", legacy).commit()
+            assertEquals(ThemeMode.FOLLOW_SYSTEM, SettingsStore(context).loadThemeMode())
+        }
+        prefs.edit().putString("theme_mode", "dark").commit()
+        assertEquals(ThemeMode.DARK, SettingsStore(context).loadThemeMode())
     }
 
     @Test

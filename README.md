@@ -1,6 +1,6 @@
 [中文](./README.md) | [English](./README_EN.md) | [Português (Brasil)](./README_PT_BR.md) | [Русский](./README_RU.md)
 
-# 龙猫漫画（LongMaoManga）
+# 龙猫漫画翻译（LongMaoManga）
 
 一个完全离线的 Android 漫画翻译与阅读应用：气泡与文字检测、OCR、翻译、嵌字排版都在设备本地完成，不依赖在线服务，应用清单不申请网络权限。支持 Android 7.0（API 24）及以上，当前仅打包 `arm64-v8a`。
 
@@ -15,15 +15,18 @@
 
 ## 功能概览
 
-- **漫画库**：文件夹与章节集合、标签、排序与批量操作；从文件夹导入图片或漫画目录，导入/导出 CBZ、ZIP、PDF。
+- **漫画库**：文件夹与章节集合、标签、排序与批量操作；支持从文件夹导入图片或漫画目录，导入 ZIP/CBZ、RAR/CBR（RAR4/RAR5）、7z/CB7、PDF 压缩包，导出 CBZ、ZIP、PDF。
 - **离线翻译**：
   - 本地双标签检测模型识别普通气泡与游离文字，OpenCV 修补去除原文笔画，译文按气泡轮廓自动排版。
   - 本地 PP-OCRv6 OCR 识别原文，内置 **VoxNexus-MT-0.6B** 本地翻译引擎生成译文。
   - 支持逐页翻译、整文件夹/合集/多选批量翻译、仅翻译气泡与全文速译。全文速译按设备内存自动分窗处理，条漫模式下衔接相邻页，并沿用已有译名表。
+  - 任务可随时取消中断；取消、失败或应用重启后不会自动续跑，书库顶部会保留「继续上次翻译」入口，由用户一键按已完成页面续跑、只补未完成页面。
+  - 原文语言列表与实际内置 OCR 模型对齐：韩语仅在补入可选韩语 OCR 模型后显示，无本地 OCR 引擎的俄语不显示；悬浮翻译与漫画库共用同一份可选语种。
   - 翻译目标语言在设置中选择：简体中文、繁体中文、英语、日语、韩语、法语、德语、西班牙语、意大利语、俄语、巴西葡萄牙语。
-- **阅读与编辑**：横向翻页、条漫滚动、长图分片加载、缩放；译文气泡可拖动、调整和重新翻译；支持「自动适配背景」、普通/悬浮气泡独立外观、全局自定义字体与逐气泡横竖排版。
-- **悬浮翻译**：授予悬浮窗与录屏权限后，可直接识别其他应用画面并**在原位置覆盖译文**。悬浮球单击始终翻译/重新翻译（已有译文也会重新识别），双击切换译文或原文、长按打开菜单；翻译中单击取消。支持悬浮语言选择、半透明穿透与不透明冻结两种显示方式，以及独立的悬浮气泡外观设置。
-- **界面与设置**：简体中文、繁体中文、英语、巴西葡萄牙语、俄语五种界面语言；多套主题与自定义主题；阅读显示、翻页动画、气泡字体与气泡外观；日志查看与分享；漫画/译文与软件配置分别导出、导入备份。
+  - 支持译后质检：作品页「译后质检」只读扫描全部页面，按失败、部分完成、空译文、未翻译、原图已变更归类并列出页码（合集附章节名），点击条目可直接跳到对应页面。
+- **阅读与编辑**：横向翻页、条漫滚动、长图分片加载、缩放；译文气泡可拖动、调整和重新翻译；支持「自动适配背景」、普通/悬浮气泡独立外观、全局自定义字体与逐气泡横竖排版。作品页提供「译后质检」清单。
+- **悬浮翻译**：授予悬浮窗与录屏权限后，可直接识别其他应用画面并**在原位置覆盖译文**。悬浮球单击始终翻译/重新翻译（已有译文也会重新识别），双击切换译文或原文、长按打开菜单；翻译中单击取消。支持悬浮语言选择（与漫画库同样跟随实际 OCR 模型能力）、半透明穿透与不透明冻结两种显示方式，以及独立的悬浮气泡外观设置。
+- **界面与设置**：简体中文、繁体中文、英语、巴西葡萄牙语、俄语五种界面语言；跟随系统、浅色、深色三种主题；阅读显示、翻页动画、气泡字体与气泡外观；离线引擎自检与预热（设置 → 翻译与悬浮），可检查检测/OCR/翻译模型与原生库是否就绪并手动预热；日志查看与分享；漫画/译文与软件配置分别导出、导入备份。
 - **不包含**：在线 AI 翻译、在线 OCR、VL 整页直译、AI 供应商/API 配置、自定义提示词、在线更新检查和使用教程。
 
 ## 快速上手
@@ -100,7 +103,7 @@ curl -fL -o ocr/characters.json $litert/characters.json
 - **翻译引擎与模型**：VoxNexus-MT-0.6B（VoxNexus MT Community License 1.0 + Gemma Terms of Use）；VoxNexus 原生引擎 / llama.cpp / ggml（MIT）；LLVM libc++（Apache-2.0 with LLVM Exceptions）。
 - **检测与 OCR**：Ultralytics YOLO26s-seg（分割模型 AGPL-3.0）；PaddleOCR / PP-OCRv6 LiteRT（Apache-2.0）；可选韩文 OCR（Apache-2.0，当前未内置）。
 - **Android 运行库与界面**：AndroidX / Jetpack（Apache-2.0）、Material Components for Android（Apache-2.0）、Kotlin / kotlinx.coroutines / kotlinx.serialization（Apache-2.0）、OkHttp / Okio（Apache-2.0）、Guava（Apache-2.0）、JSpecify（Apache-2.0）。
-- **推理、文件与图像处理**：Google LiteRT（Apache-2.0；传递引入 Google Play AI/Asset Delivery、Play Services，受 Play Core SDK 条款与 Android SDK License 约束）、Microsoft ONNX Runtime（MIT）、Zip4j（Apache-2.0）、PDFBox-Android（Apache-2.0）、Bouncy Castle（Bouncy Castle Licence）、OpenCV 4.12.0 与 OpenCV FSR（Apache-2.0）、avif-coder 2.2.1 及其原生库（许可声明不一致，高风险待整改，见 `COMPLIANCE_AUDIT.md`）。
+- **推理、文件与图像处理**：Google LiteRT（Apache-2.0；传递引入 Google Play AI/Asset Delivery、Play Services，受 Play Core SDK 条款与 Android SDK License 约束）、Microsoft ONNX Runtime（MIT）、Zip4j（Apache-2.0）、Junrar（UnRAR License，仅用于解压 RAR）、Apache Commons Compress / Codec（Apache-2.0）、XZ for Java（Public Domain）、SLF4J（MIT）、PDFBox-Android（Apache-2.0）、Bouncy Castle（Bouncy Castle Licence）、OpenCV 4.12.0 与 OpenCV FSR（Apache-2.0）、avif-coder 2.2.1 及其原生库（许可声明不一致，高风险待整改，见 `COMPLIANCE_AUDIT.md`）。
 - **测试工具（不进入发布包）**：JUnit 4（EPL-1.0）、Robolectric（MIT）、OkHttp MockWebServer（Apache-2.0）、AndroidX Test（Apache-2.0）、OW2 ASM（BSD-3-Clause）、ICU4J（Unicode-3.0）、javax.annotation（CDDL + GPLv2 with Classpath Exception）等。
 
 完整第三方声明与全量开源合规审查见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) 与 [COMPLIANCE_AUDIT.md](./COMPLIANCE_AUDIT.md)。

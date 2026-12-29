@@ -86,12 +86,12 @@
 
         <ImageButton
             android:id="@+id/folder_overflow"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="4dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="0dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/folder_more_actions"
-            android:padding="8dp"
+            android:padding="14dp"
             android:src="@drawable/ic_more_vert"
             android:visibility="gone" />
 

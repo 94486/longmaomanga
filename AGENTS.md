@@ -21,7 +21,7 @@
 ## 项目基线
 
 - Android 应用按业务领域组织为 `library`、`reader`、`translation`、`detection`、`ocr`、`network`、`rendering`、`floating`、`background`、`settings`、`storage`、`offline`、`theming` 等源码模块，共享依赖由 `di/AppContainer.kt` 装配。
-- 应用名为「龙猫漫画」（`app_name`），`applicationId` 为 `com.longmaomanga.manga`，namespace 为 `com.manga.translate`；离线翻译引擎为 `assets/models/voxnexus/VoxNexus-MT-0.6B-Q4_0.gguf`。
+- 应用名为「龙猫漫画翻译」（`app_name`），`applicationId` 为 `com.longmaomanga.manga`，namespace 为 `com.manga.translate`；离线翻译引擎为 `assets/models/voxnexus/VoxNexus-MT-0.6B-Q4_0.gguf`。
 - Gradle 构建模块以 `settings.gradle.kts` 的实际声明为准；当前注册的构建模块为 `:app`。业务源码模块与 Gradle 子项目须明确区分，不得用构建模块数量概括业务架构。
 - JDK 17；Java/Kotlin JVM target 17。
 - `compileSdk` / `targetSdk` 37，`minSdk` 24；仅打包 `arm64-v8a`。
@@ -86,6 +86,8 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 - 必须变更持久化格式时，先说明影响并获得用户同意，同时提供向后兼容、迁移或恢复方案。`cacheDir` 下的可重建缓存（如 `floating_translate_cache.json`）可通过提升版本直接丢弃，不属于用户数据。
 - 漫画库页级翻译标记使用 `cache/library_status/` 下可重建的目录快照，先显示缓存，再在打开目录后后台核对译文文件；合集只读取章节摘要。该缓存仅供展示，不能参与译文读取、跳过或重译判定，缺失标记显示待检查。
 - 漫画库文件操作统一经 `LibraryRepository`；翻译、OCR、glossary 和进度数据统一经对应 Store，避免在 UI 或 Coordinator 中另写一套文件协议。
+- 归档导入统一走 `library/ArchiveReaders.kt`（ZIP/CBZ、RAR/CBR RAR4/RAR5、7z/CB7；先按文件魔数识别、再按扩展名回退，条目按路径自然排序），不支持的密码保护/损坏归档映射为 `ArchivePasswordRequiredException` / `ArchiveInvalidException` 并弹对应文案。RAR 仅使用 Junrar 解压（UnRAR License：只能用于解压，不得用于开发 RAR 兼容压缩器），7z 使用 Apache Commons Compress + XZ，SLF4J 仅保留 NOP 绑定；不得把归档读取细节复制到 Fragment。
+- 译后质检统一走 `library/TranslationQualityInspector.kt`：只读 `TranslationStore` / `OcrStore`，把页面归为失败、部分完成、空译文、未翻译、原图已变更，跳过 `manual` 与 `SKIPPED` 页；合集按展平页序并带章节名。质检不得修改任何译文、OCR 或进度文件。
 
 ### 多语言与文案
 
@@ -94,6 +96,8 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 - 新增或修改用户可见文案时，必须同步补齐全部四套语言资源（`values-b+zh+Hant`、`values-en`、`values-pt-rBR`、`values-ru`）；只更新简体中文会导致其他界面语言回退。非英语语言资源中与英文逐字相同的长文案属于未翻译缺口，不得引入。
 - 新增界面语言时，必须同时接入 `model/AppLanguage.kt`、`res/xml/locales_config.xml`、对应 `values-*` 资源，以及该语言需要的 Prompt 变体。
 - 内置提示词维护简体中文与英文两套；`PromptAssetResolver` 按界面语言选择中文或英文模板，目标语言通过 `{{TARGET_LANGUAGE}}` 注入。新增目标语言规则应同时检查两套模板及提示词缓存。
+- 原文语种列表必须与实际内置 OCR 模型一致：统一走 `TranslationLanguage.supportedForOcr(true)` / `supportedForFloating(true)`。`KO_TO_ZH` 由 `LocalOcrAvailability.koreanOcrAvailable`（`App.onCreate` 与引擎自检刷新）按可选韩语 OCR 资产是否存在决定；`RU_TO_ZH` 无本地 OCR 引擎，不进入离线选择器；悬浮翻译与漫画库共用同一列表，不得另写排除表。
+- 主题仅保留 `ThemeMode.FOLLOW_SYSTEM` / `DARK` / `LIGHT` 三档，应用样式仅 `Theme.MangaTranslator`（`values` 与 `values-night`）。旧偏好 `pastel` / `deep_sea` / `retro` / `custom` 由 `ThemeMode.fromPref` 回落到跟随系统；不得恢复自定义主题运行时、旧主题样式或相关文案。
 
 ### 依赖与共享实例
 
@@ -195,8 +199,8 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 - `LibraryFragment` 只提交任务描述；`TranslationKeepAliveService` 持有任务 `CoroutineScope` / `Job`，是文件夹、合集和批量翻译的实际执行宿主。
 - 翻译任务通过 `PendingTranslationTasks` 在同进程中一次性交接，启动 Service 的 Intent 只携带任务 ID，不得携带整批图片路径或任务 JSON，避免超过 Binder 事务大小限制。进程死亡后交接任务自然失效，不从持久化描述恢复。
 - `FolderTranslationCoordinator` 负责编排并返回任务，不得自行启动或停止保活 Service。
-- `TranslationTaskPersistence` 只记录活动任务描述，供同进程管理和异常清理；应用冷启动或 Service 被系统重建时必须清除，绝不自动续跑旧任务。
-- 进程重启后只能由用户重新发起任务；此时依靠已有 `*.ocr.json` / `*.json` 页级结果跳过已完成页面。
+- `TranslationTaskPersistence` 同时保存 `active_task`（供同进程管理与异常清理）与 `resumable_task`（最近一次翻译任务，供用户手动续跑，`typeset` 任务不覆盖它）。`clear()` 只清 `active_task`；`clearResumable()` 清续跑记录。应用冷启动、崩溃处理与 Service `onDestroy` 只清 `active_task`，绝不自动续跑；只有 Service 确认任务成功完成（终态非取消/失败且非嵌字任务）才清除 `resumable_task`。
+- 取消、失败或进程重启后，书库顶部「继续上次翻译」卡片从 `resumable_task` 读取并一键提交给 `TranslationKeepAliveService.startTranslationTask()`；`resumableDescriptor()` 必须剔除已不存在的文件夹/图片并把 `force` 改为 `false`，使已有 `*.json` / `*.ocr.json` 被直接复用、只补未完成页面；取消/继续/忽略都必须在书库中可见并更新卡片。翻译任务进入终态时，书库列表需对本次任务涉及的文件夹（及所属合集）重新核对译文文件并刷新仅用于展示的文件夹状态缓存，使徽标无需打开详情即可更新。
 - Service 的任务展示快照由 `GlobalTaskProgressStore` 提供，`LibraryUiBridge` / `ServiceLibraryUiCallbacks` 仅适配瞬时 UI 操作和待确认错误；不得让后台任务直接持有 Fragment/View 引用。
 - 任务展示状态统一由 `GlobalTaskProgressStore` 的只读 `StateFlow` 提供；Service 接收任务时分配 taskId，Coordinator 仅通过绑定该 ID 的 `TaskProgressWriter` 更新快照。旧任务回调不能更新新任务，同任务完成、取消和失败的首个终态不可被后续进度或终态覆盖；`running` 由 Service 在清理完成后释放。
 - 页面按视图生命周期在主线程收集快照并合并积压进度，完成或清除状态不得被排队中的旧进度覆盖。`LibraryUiBridge` 不维护第二套任务进度，负责带任务 ID 校验的瞬时 UI 操作及待确认错误/决策；无人订阅和视图重建不能丢失未确认错误，决策确认必须幂等，超时或取消清除模型决策。
@@ -215,6 +219,7 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 
 ### 设置与持久化
 
+- 引擎自检与预热统一在 `offline/OfflineEngineSelfCheck.kt`：`check()` 只读检查检测模型、OCR 模型与字符表、翻译模型、原生库（含 `libggml-cpu-android*`）及可选韩语 OCR，不加载大模型；`warmUp()` 用互斥锁串行执行模型解包并按当前悬浮翻译语种预启动 VoxNexus worker，低内存设备只解包不预启动。应用启动后台调用 `warmUp()`，设置页「翻译与悬浮 → 离线引擎自检」展示分项结果并可手动预热。
 - `SettingsStore` 是设置访问门面；新增设置应归入 `ApiSettingsStore`、`OcrSettingsStore`、`RenderSettingsStore`、`AppSettingsStore`、`LlmParameterStore` 或 `ProviderProfileStore`，不得继续膨胀 UI 层持久化逻辑。
 - 文件夹级设置、标签、排序和阅读方式统一经 `LibraryPreferencesGateway`。
 - 文件夹及集合文风由 `LibraryPreferencesGateway` 管理，默认跟随全局；集合内章节共用集合设置。专属空字符串表示不附加文风要求，不能当作跟随全局。实际文风随请求传递，禁止临时修改全局文风实现覆盖。
@@ -237,7 +242,7 @@ env ANDROID_HOME="$api28_sdk" ANDROID_SDK_ROOT="$api28_sdk" \
 | `cache/floating_translate_cache.json` | `FloatingTranslationCacheStore`；清除应用缓存即可删除 |
 | `files/ai_provider_profiles.json` | `ProviderProfileStore` |
 | 应用备份包（ZIP） | `AppBackupManager`；可独立选择漫画和译文（含库偏好、阅读进度）与软件配置（含 AI profile、自定义字体），沿用 v2 格式；备份格式与兼容逻辑以 `AppBackupManager.kt` 及对应测试为准 |
-| 当前后台任务描述 | `TranslationTaskPersistence` |
+| 当前后台任务描述与可续跑记录 | `TranslationTaskPersistence`（`active_task` 仅同进程有效；`resumable_task` 供用户手动续跑） |
 | 阅读进度 | `ReadingProgressStore` |
 
 Prompt 位于 `assets/prompts/`，基础文件包括 `llm_prompts.json`、`llm_prompts_abstract.json`、`llm_prompts_FullTrans.json`、`float_llm_prompts.json`、`vl_bubble_prompts.json`、`vl_page_prompts.json` 和 `ocr_prompts.json`。加载时必须通过 `PromptAssetResolver` 处理语言变体。自定义提示词由 `CustomPromptStore` 按界面语言与模式保存在设置偏好中，请求构造通过该 Store 读取覆盖内容，未配置时读取内置资源。内置提示词以 `_说明` 字段按模式提供说明，编辑器直接展示，导出保留文档自身的说明，不另行注入。导入使用严格 JSON 校验，兼容缺失说明的旧文件；说明不参与协议占位符校验、保存的有效指令或缓存指纹，不得发送给模型。自定义提示词窗口支持当前界面语言全部模式的 ZIP 提示词包；根目录使用各模式基础 JSON 文件名，导出包含草稿，导入须完整校验全部模式后一次性保存，仅覆盖当前语言。自定义提示词指纹计入悬浮缓存 scope 及使用 API 的 OCR 缓存，不影响已有译文的直接读取规则。

@@ -3,6 +3,7 @@ package com.manga.translate.model
 import android.content.Context
 import androidx.annotation.StringRes
 import com.manga.translate.R
+import com.manga.translate.offline.LocalOcrAvailability
 import com.manga.translate.platform.PromptAssetResolver
 
 enum class TranslationLanguage(
@@ -30,10 +31,16 @@ enum class TranslationLanguage(
         )
     }
 
+    /**
+     * Whether the bundled offline OCR pipeline can read this source language.
+     * Korean needs the optional Korean PP-OCRv5 model assets; Russian has no
+     * local OCR engine at all and must stay hidden from offline pickers.
+     */
     fun supportsLocalOcr(): Boolean {
         return when (this) {
-            JA_TO_ZH, EN_TO_ZH, KO_TO_ZH, FR_TO_ZH, ES_TO_ZH, PT_TO_ZH, DE_TO_ZH, IT_TO_ZH -> true
-            ZH_HANS_TO_TARGET, ZH_HANT_TO_TARGET, CHN_ENG_TO_ZH -> true
+            JA_TO_ZH, EN_TO_ZH, ZH_HANS_TO_TARGET, ZH_HANT_TO_TARGET, CHN_ENG_TO_ZH,
+            FR_TO_ZH, ES_TO_ZH, PT_TO_ZH, DE_TO_ZH, IT_TO_ZH -> true
+            KO_TO_ZH -> LocalOcrAvailability.koreanOcrAvailable
             RU_TO_ZH -> false
         }
     }
@@ -57,14 +64,14 @@ enum class TranslationLanguage(
             }
         }
 
-        /** Floating translation keeps the core East-Asian pairs only. */
+        /**
+         * Floating translation shares the same offline OCR/model capabilities
+         * as library translation, so every language offered on pages is also
+         * selectable for overlay translation.
+         */
         fun supportedForFloating(useLocalOcr: Boolean): List<TranslationLanguage> {
-            return supportedForOcr(useLocalOcr).filterNot { it in FLOATING_EXCLUDED_LANGUAGES }
+            return supportedForOcr(useLocalOcr)
         }
-
-        private val FLOATING_EXCLUDED_LANGUAGES = setOf(
-            ZH_HANS_TO_TARGET, FR_TO_ZH, ES_TO_ZH, PT_TO_ZH, DE_TO_ZH, IT_TO_ZH
-        )
 
         fun resolveForOcr(language: TranslationLanguage, useLocalOcr: Boolean): TranslationLanguage {
             return if (!useLocalOcr || language.supportsLocalOcr()) {

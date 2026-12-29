@@ -31,21 +31,67 @@ internal class TranslationTaskPersistence(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun save(task: TranslationTaskDescriptor) {
+        val json = task.toJson().toString()
         prefs.edit {
-            putString(KEY_ACTIVE_TASK, task.toJson().toString())
+            putString(KEY_ACTIVE_TASK, json)
+            // 最近一次翻译任务同时留存为可续跑记录；成功完成或用户忽略时清除。
+            if (task.mode != MODE_TYPESET && task.tasks.isNotEmpty()) {
+                putString(KEY_RESUMABLE_TASK, json)
+            }
         }
     }
 
     fun load(): TranslationTaskDescriptor? {
         val raw = prefs.getString(KEY_ACTIVE_TASK, null) ?: return null
-        return runCatching {
-            parseTranslationTaskDescriptor(JSONObject(raw))
-        }.getOrNull()
+        return parseDescriptor(raw)
     }
 
+    fun loadResumable(): TranslationTaskDescriptor? {
+        val raw = prefs.getString(KEY_RESUMABLE_TASK, null) ?: return null
+        return parseDescriptor(raw)
+    }
+
+    /**
+     * 生成用户主动续跑用的任务描述：只保留仍存在的文件夹与图片，并统一改为 `force = false`，
+     * 使已落盘的译文 sidecar 被直接复用、只补译未完成页面。没有可续跑内容时返回 null。
+     */
+    fun resumableDescriptor(): TranslationTaskDescriptor? {
+        val saved = loadResumable() ?: return null
+        if (saved.mode == MODE_COLLECTION) {
+            val collection = saved.collectionFolderPath?.let(::File)
+            if (collection == null || !collection.exists()) return null
+        }
+        val tasks = saved.toFolderTasks()
+        if (tasks.isEmpty()) return null
+        return saved.copy(
+            tasks = tasks.map { task ->
+                FolderTranslationTaskDescriptor(
+                    folderPath = task.folder.absolutePath,
+                    imagePaths = task.images.map(File::getAbsolutePath),
+                    force = false,
+                    fullTranslate = task.fullTranslate,
+                    glossaryProcessingEnabled = task.glossaryProcessingEnabled,
+                    useVlDirectTranslate = task.useVlDirectTranslate,
+                    language = task.language,
+                    onlyTranslateBubbles = task.onlyTranslateBubbles
+                )
+            },
+            startedAtEpochMs = System.currentTimeMillis()
+        )
+    }
+
+    /** 只清除当前活动任务记录，保留可续跑记录供用户手动继续。 */
     fun clear() {
         prefs.edit { remove(KEY_ACTIVE_TASK) }
     }
+
+    fun clearResumable() {
+        prefs.edit { remove(KEY_RESUMABLE_TASK) }
+    }
+
+    private fun parseDescriptor(raw: String): TranslationTaskDescriptor? = runCatching {
+        parseTranslationTaskDescriptor(JSONObject(raw))
+    }.getOrNull()
 
     private fun TranslationTaskDescriptor.toJson(): JSONObject {
         val taskArray = JSONArray()
@@ -76,6 +122,7 @@ internal class TranslationTaskPersistence(context: Context) {
     companion object {
         private const val PREFS_NAME = "translation_task_persistence"
         private const val KEY_ACTIVE_TASK = "active_task"
+        private const val KEY_RESUMABLE_TASK = "resumable_task"
 
         fun fromFolder(task: FolderTranslationTask): TranslationTaskDescriptor {
             return TranslationTaskDescriptor(

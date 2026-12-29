@@ -82,6 +82,32 @@ internal class LibraryPageLoader(
         }
     }
 
+    /**
+     * Recomputes one folder's display status badge from translated sidecar files on disk.
+     * Used after a background translation task finishes while the shelf list stays visible.
+     */
+    suspend fun refreshFolderStatusFromDisk(folder: File): FolderStatus {
+        val status = if (repository.isCollectionFolder(folder)) {
+            val children = repository.listChildFolders(folder)
+            val statuses = children.map { child ->
+                currentCoroutineContext().ensureActive()
+                refreshFolderStatusFromDisk(child)
+            }
+            if (children.isNotEmpty() && statuses.all { it == FolderStatus.TRANSLATED }) {
+                FolderStatus.TRANSLATED
+            } else {
+                FolderStatus.UNTRANSLATED
+            }
+        } else {
+            val images = repository.listImages(folder)
+            resolveFolderStatus(images.map { image ->
+                if (isImageTranslated(image)) FolderStatus.TRANSLATED else FolderStatus.UNTRANSLATED
+            })
+        }
+        preferencesGateway.setCachedFolderStatus(folder, status)
+        return status
+    }
+
     fun buildFolderPreviewItems(folders: List<File>): List<FolderItem> {
         val items = ArrayList<FolderItem>(folders.size)
         for (folder in folders) {

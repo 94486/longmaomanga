@@ -29,9 +29,4 @@
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 
-    <style name="Theme.MangaTranslator.Pastel" parent="Theme.MangaTranslator" />
-    <style name="Theme.MangaTranslator.DeepSea" parent="Theme.MangaTranslator" />
-    <style name="Theme.MangaTranslator.Retro" parent="Theme.MangaTranslator" />
-    <style name="Theme.MangaTranslator.Custom.Light" parent="Theme.MangaTranslator" />
-    <style name="Theme.MangaTranslator.Custom.Dark" parent="Theme.MangaTranslator" />
 </resources>

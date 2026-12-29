@@ -66,6 +66,73 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/library_resume_task_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_surface_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@null"
+                        android:padding="8dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_translate_rounded"
+                        android:tint="?attr/colorAccent" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/library_resume_task_title"
+                            android:textColor="?attr/dialogTextColor"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/library_resume_task_detail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/library_resume_task_dismiss"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/library_resume_task_dismiss"
+                        android:focusable="true"
+                        android:padding="10dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_close"
+                        android:tint="?attr/mutedTextColor" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/library_quick_actions_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -205,7 +272,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="3dp"
-                                android:alpha="0.78"
+                                android:alpha="0.82"
                                 android:lineSpacingExtra="1.5dp"
                                 android:text="@string/quick_floating_desc"
                                 android:textColor="?attr/heroTextColor"
@@ -253,31 +320,31 @@
                             android:background="@drawable/bg_status_chip"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="10dp"
-                            android:paddingTop="3dp"
-                            android:paddingEnd="2dp"
-                            android:paddingBottom="3dp">
+                            android:paddingStart="8dp"
+                            android:paddingTop="0dp"
+                            android:paddingEnd="0dp"
+                            android:paddingBottom="0dp">
 
                             <TextView
                                 android:id="@+id/library_sort_field"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="?attr/selectableItemBackgroundBorderless"
-                                android:paddingStart="2dp"
-                                android:paddingTop="2dp"
+                                android:paddingStart="4dp"
+                                android:paddingTop="12dp"
                                 android:paddingEnd="4dp"
-                                android:paddingBottom="2dp"
+                                android:paddingBottom="12dp"
                                 android:text="@string/library_sort_by_time"
                                 android:textAppearance="@style/Widget.MangaTranslator.BodyMuted"
                                 android:textStyle="bold" />
 
                             <ImageButton
                                 android:id="@+id/library_sort_order"
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:contentDescription="@string/library_sort_order_desc"
-                                android:padding="4dp"
+                                android:padding="15dp"
                                 android:scaleType="centerInside"
                                 android:src="@drawable/ic_sort_arrow_down" />
                         </LinearLayout>
@@ -311,15 +378,30 @@
                         android:paddingEnd="2dp"
                         android:paddingBottom="4dp" />
 
-                    <TextView
+                    <LinearLayout
                         android:id="@+id/library_empty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:gravity="center"
-                        android:text="@string/folder_empty"
-                        android:textAppearance="@style/Widget.MangaTranslator.BodyMuted"
-                        android:visibility="gone" />
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="72dp"
+                            android:layout_height="72dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_launcher_foreground" />
+
+                        <TextView
+                            android:id="@+id/library_empty_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:text="@string/folder_empty"
+                            android:textAppearance="@style/Widget.MangaTranslator.BodyMuted" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </com.manga.translate.platform.SafeNestedScrollView>
@@ -380,7 +462,7 @@
 
                         <Button
                             android:id="@+id/folder_translate"
-                            style="@style/Widget.MangaTranslator.Button"
+                            style="@style/Widget.MangaTranslator.PrimaryButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="2dp"
@@ -430,7 +512,7 @@
 
                             <Button
                                 android:id="@+id/folder_translate_collection"
-                                style="@style/Widget.MangaTranslator.Button"
+                                style="@style/Widget.MangaTranslator.PrimaryButton"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginBottom="8dp"
@@ -507,6 +589,16 @@
                                 android:layout_weight="1"
                                 android:text="@string/folder_export" />
                         </LinearLayout>
+
+                        <Button
+                            android:id="@+id/folder_quality_check"
+                            style="@style/Widget.MangaTranslator.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="2dp"
+                            android:layout_marginTop="8dp"
+                            android:layout_marginEnd="2dp"
+                            android:text="@string/folder_quality_check" />
 
                     </LinearLayout>
                 </LinearLayout>

@@ -28,8 +28,8 @@ android {
         applicationId = "com.longmaomanga.manga"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.1.3-offline"
+        versionCode = 8
+        versionName = "0.1.7-offline"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -90,6 +90,7 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.maxHeapSize = "1536m" }
     }
 
     packaging {
@@ -150,6 +151,10 @@ dependencies {
     implementation("com.google.ai.edge.litert:litert:2.2.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     implementation("net.lingala.zip4j:zip4j:2.11.6")
+    implementation("com.github.junrar:junrar:8.1.2")
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("org.tukaani:xz:1.12")
+    implementation("org.slf4j:slf4j-nop:2.0.17")
     implementation("io.github.awxkee:avif-coder:2.2.1")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("org.opencv:opencv:4.12.0")

@@ -242,6 +242,22 @@
         <item name="android:paddingEnd">12dp</item>
     </style>
 
+    <!-- 三级按钮体系：朱砂实底主按钮 > 现有浅底次级按钮 > 无底色文字按钮。 -->
+    <style name="Widget.MangaTranslator.PrimaryButton" parent="Widget.MangaTranslator.Button">
+        <item name="android:background">@drawable/bg_primary_button</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:textColor">@color/primary_button_text</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Widget.MangaTranslator.PrimaryDialogButton" parent="Widget.MangaTranslator.DialogActionButton">
+        <item name="android:background">@drawable/bg_primary_button</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:textColor">@color/primary_button_text</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="ThemeOverlay.MangaTranslator.AlertDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_dialog_surface</item>
         <item name="android:textColor">?attr/dialogTextColor</item>
@@ -257,7 +273,7 @@
         <item name="colorControlActivated">@color/dialog_accent</item>
         <item name="buttonBarButtonStyle">@style/Widget.MangaTranslator.AlertDialogButton</item>
         <item name="android:buttonBarButtonStyle">@style/Widget.MangaTranslator.AlertDialogButton</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.MangaTranslator.AlertDialogButton</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.MangaTranslator.PrimaryDialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.MangaTranslator.AlertDialogButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.MangaTranslator.AlertDialogButton</item>
         <item name="android:windowMinWidthMajor">92%</item>

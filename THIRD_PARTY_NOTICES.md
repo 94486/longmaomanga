@@ -1,6 +1,6 @@
 # Third-Party Notices — LongMaoManga Offline Fork
 
-> 更新日期：2026-12-25  
+> 更新日期：2026-12-28  
 > 适用范围：本仓库源码、文档与构建出的 Android 安装包（`applicationId`：`com.longmaomanga.manga`）。
 
 ## 原项目声明
@@ -11,8 +11,8 @@
 
 ## 修改声明（AGPL-3.0 §5(a)）
 
-- **修改版本**：LongMaoManga Offline Fork（龙猫漫画离线版，版本 `0.1.3-offline`）。
-- **修改日期**：2026-12-25。功能修改持续记录于版本控制历史。
+- **修改版本**：LongMaoManga Offline Fork（龙猫漫画翻译离线版，版本 `0.1.7-offline`）。
+- **修改日期**：2026-12-28。功能修改持续记录于版本控制历史。
 - **修改性质**：对原项目的衍生修改，不是原项目官方发布版本。修改文件保留在原仓库路径中，具体变更可通过版本控制历史 diff 查阅。
 - 对外分发修改版或通过网络提供本应用服务时，应按 AGPL-3.0 提供完整对应源码、保留原项目版权声明与 `LICENSE`，并随附本文件及相关许可文本。
 
@@ -79,7 +79,7 @@
 
 ## 运行库与框架依赖
 
-以下版本来自 `:app:dependencies --configuration releaseRuntimeClasspath` 的实际解析结果（2026-12-25，共 114 个解析坐标）；面向开发的完整鸣谢、项目链接与分组说明见 `ACKNOWLEDGMENTS.md`。
+以下版本来自 `:app:dependencies --configuration releaseRuntimeClasspath` 的实际解析结果（2026-12-28，共 122 个解析坐标）；面向开发的完整鸣谢、项目链接与分组说明见 `ACKNOWLEDGMENTS.md`。
 
 | 组件 | 版本 | 许可证 | 备注 |
 |---|---|---|---|
@@ -93,6 +93,10 @@
 | Guava / failureaccess / listenablefuture / error_prone_annotations / j2objc-annotations / JSpecify | 33.5.0-android / 1.0.3 / 9999.0-empty / 2.41.0 / 3.1 / 1.0.0 | Apache-2.0 | 其中 Guava 与 failureaccess 的 POM 未直接列 license 字段，依据上游 LICENSE 为 Apache-2.0 |
 | ONNX Runtime Android | 1.28.0 | MIT License | <https://github.com/microsoft/onnxruntime/blob/main/LICENSE> |
 | Zip4j | 2.11.6 | Apache-2.0 | `THIRD_PARTY_LICENSES/Apache-2.0.txt` |
+| Junrar（RAR/CBR 只读解压） | 8.1.2 | UnRAR License（非 OSI） | 许可全文见 `THIRD_PARTY_LICENSES/UnRAR.txt`；仅用于解压，不修改/不反向/不用于重建 RAR 压缩算法或开发 RAR 兼容压缩器 |
+| Apache Commons Compress / IO / Lang / Codec | 1.28.0 / 2.20.0 / 3.18.0 / 1.19.0 | Apache-2.0 | 同上；7z/CB7 读取使用 Commons Compress + XZ |
+| XZ for Java | 1.12 | Public Domain | <https://tukaani.org/xz/java.html> |
+| SLF4J API / NOP | 2.0.17 | MIT License | <https://www.slf4j.org/license.html>；仅保留 NOP 绑定，不输出第三方库日志 |
 | PDFBox-Android | 2.0.27.0 | Apache-2.0 | 同上 |
 | Bouncy Castle（bcprov / bcpkix / bcutil-jdk15to18） | 1.72 | Bouncy Castle Licence | <https://www.bouncycastle.org/licence.html> |
 | OpenCV Java / Android | 4.12.0 | Apache-2.0 | 同上 |
@@ -124,6 +128,7 @@
 - `LICENSE`：AGPL-3.0 全文与原项目版权声明。
 - `THIRD_PARTY_LICENSES/voxnexus-mt/`：VoxNexus NOTICE（原样保留）、VoxNexus MT Community License 1.0、Gemma Terms of Use、Engine MIT License。
 - `THIRD_PARTY_LICENSES/Apache-2.0.txt`：Apache License 2.0 全文。
+- `THIRD_PARTY_LICENSES/UnRAR.txt`：UnRAR License 全文（Junrar 解压实现遵循，仅用于 RAR 解压）。
 - `assets/licenses/opencv-fsr.txt`：随 APK 分发的 OpenCV FSR 许可文本（OpenCV Contrib 4.12.0 来源说明 + Apache-2.0）。
 - `ACKNOWLEDGMENTS.md`：完整鸣谢与第三方组件来源索引。
 - `COMPLIANCE_AUDIT.md`：全量开源合规审查记录、风险分级与整改清单。

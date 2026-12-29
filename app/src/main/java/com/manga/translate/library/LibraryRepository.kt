@@ -21,9 +21,7 @@ import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.exception.ZipException
-import net.lingala.zip4j.model.FileHeader
 import kotlinx.coroutines.CancellationException
 
 class LibraryRepository(private val context: Context) {
@@ -205,7 +203,10 @@ class LibraryRepository(private val context: Context) {
         val folder = stagedImport.folder
 
         val archiveExt = archiveName.substringAfterLast('.', "").lowercase(Locale.US)
-        val tempSuffix = if (archiveExt == "zip") ".zip" else ".cbz"
+        val tempSuffix = when (archiveExt) {
+            "zip", "cbz", "rar", "cbr", "7z", "cb7" -> ".$archiveExt"
+            else -> ".archive"
+        }
         val tempFile = File(context.cacheDir, "temp_cbz_${System.currentTimeMillis()}$tempSuffix")
         var importedCount = 0
         var committed = false
@@ -237,19 +238,19 @@ class LibraryRepository(private val context: Context) {
             
             AppLogger.log("LibraryRepo", "Archive copied to temp file: ${tempFile.length()} bytes")
 
-            ZipFile(tempFile).use { zipFile ->
-                val headers = zipFile.fileHeaders.orEmpty()
-                AppLogger.log("LibraryRepo", "Archive total entries: ${headers.size}")
-                val archiveStats = validateArchive(headers)
+            ArchiveReaders.open(tempFile, archiveName).use { reader ->
+                val entries = reader.entries()
+                AppLogger.log("LibraryRepo", "Archive (${reader.format.label}) total entries: ${entries.size}")
+                val archiveStats = validateArchive(entries)
                 if (!riskGate.allow(archiveStats.totalUncompressedBytes)) {
                     throw ImportCancelledByUserException()
                 }
 
-                for (header in headers) {
+                for (entry in entries) {
                     currentCoroutineContext().ensureActive()
-                    if (header.isDirectory) continue
+                    if (entry.isDirectory) continue
 
-                    val entryName = extractImportImageName(header.fileName)
+                    val entryName = extractImportImageName(entry.name)
                     if (entryName == null) continue
 
                     try {
@@ -257,8 +258,8 @@ class LibraryRepository(private val context: Context) {
                             destinationFolder = folder,
                             sourceName = entryName,
                             isAvif = ImageFileSupport.isAvifFile(entryName),
-                            openInput = { zipFile.getInputStream(header) },
-                            maxInputBytes = header.uncompressedSize,
+                            openInput = { reader.openEntry(entry) },
+                            maxInputBytes = entry.uncompressedSize.takeIf { it > 0L } ?: Long.MAX_VALUE,
                             onAvifConversionStarted = onAvifConversionStarted,
                             riskGate = riskGate
                         ) ?: continue
@@ -266,7 +267,9 @@ class LibraryRepository(private val context: Context) {
                     } catch (e: Exception) {
                         if (e is CancellationException) throw e
                         if (e is ImportFileException) throw e
-                        logArchiveEntryImportFailure(header, e)
+                        if (e is ArchivePasswordRequiredException) throw e
+                        if (e is ArchiveInvalidException) throw e
+                        logArchiveEntryImportFailure(entry.name, e)
                     }
                 }
             }
@@ -294,7 +297,12 @@ class LibraryRepository(private val context: Context) {
                     importedCount = 0,
                     errorMessageRes = e.messageRes
                 )
-                is ZipException -> CbzImportResult(
+                is ArchivePasswordRequiredException -> CbzImportResult(
+                    folder = null,
+                    importedCount = 0,
+                    errorMessageRes = R.string.cbz_import_password_protected
+                )
+                is ArchiveInvalidException, is ZipException -> CbzImportResult(
                     folder = null,
                     importedCount = 0,
                     errorMessageRes = R.string.cbz_import_invalid_archive
@@ -599,40 +607,42 @@ class LibraryRepository(private val context: Context) {
         }
     }
 
-    private fun validateArchive(headers: List<FileHeader>): ArchiveStats {
-        if (headers.size > MAX_ARCHIVE_ENTRY_COUNT) {
+    private fun validateArchive(entries: List<ArchiveEntry>): ArchiveStats {
+        if (entries.size > MAX_ARCHIVE_ENTRY_COUNT) {
             throw ImportFileException(R.string.cbz_import_too_many_entries)
         }
 
         var totalUncompressed = 0L
         var totalCompressed = 0L
-        for (header in headers) {
-            if (header.isDirectory) continue
-            val uncompressed = header.uncompressedSize
-            val compressed = header.compressedSize
-            if (uncompressed < 0L || compressed < 0L) {
-                throw ImportFileException(R.string.cbz_import_invalid_archive)
-            }
-            if (uncompressed > 0L && compressed == 0L) {
-                throw ImportFileException(R.string.cbz_import_invalid_archive)
-            }
-            val wholeRatio = if (compressed == 0L) 0L else uncompressed / compressed
-            if (
-                compressed > 0L && (
-                    wholeRatio > MAX_ARCHIVE_COMPRESSION_RATIO ||
-                        (wholeRatio == MAX_ARCHIVE_COMPRESSION_RATIO && uncompressed % compressed != 0L)
-                    )
-            ) {
-                throw ImportFileException(R.string.cbz_import_invalid_archive)
+        for (entry in entries) {
+            if (entry.isDirectory) continue
+            val uncompressed = entry.uncompressedSize
+            val compressed = entry.compressedSize
+            if (uncompressed < 0L) continue
+            if (compressed >= 0L) {
+                if (uncompressed > 0L && compressed == 0L) {
+                    throw ImportFileException(R.string.cbz_import_invalid_archive)
+                }
+                val wholeRatio = if (compressed == 0L) 0L else uncompressed / compressed
+                if (
+                    compressed > 0L && (
+                        wholeRatio > MAX_ARCHIVE_COMPRESSION_RATIO ||
+                            (wholeRatio == MAX_ARCHIVE_COMPRESSION_RATIO && uncompressed % compressed != 0L)
+                        )
+                ) {
+                    throw ImportFileException(R.string.cbz_import_invalid_archive)
+                }
             }
             if (totalUncompressed > Long.MAX_VALUE - uncompressed) {
                 throw ImportFileException(R.string.cbz_import_invalid_archive)
             }
             totalUncompressed += uncompressed
-            if (totalCompressed > Long.MAX_VALUE - compressed) {
-                throw ImportFileException(R.string.cbz_import_invalid_archive)
+            if (compressed > 0L) {
+                if (totalCompressed > Long.MAX_VALUE - compressed) {
+                    throw ImportFileException(R.string.cbz_import_invalid_archive)
+                }
+                totalCompressed += compressed
             }
-            totalCompressed += compressed
         }
         ensureRemainingSpace(rootDir, totalUncompressed)
         AppLogger.log(
@@ -856,8 +866,8 @@ class LibraryRepository(private val context: Context) {
         }
     }
 
-    private fun logArchiveEntryImportFailure(header: FileHeader, error: Exception) {
-        AppLogger.log("LibraryRepo", "Archive entry import failed: ${header.fileName}", error)
+    private fun logArchiveEntryImportFailure(entryName: String, error: Exception) {
+        AppLogger.log("LibraryRepo", "Archive entry import failed: $entryName", error)
     }
 
     private class ImportCancelledByUserException : CancellationException("Import cancelled by user")

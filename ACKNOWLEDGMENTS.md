@@ -1,6 +1,6 @@
 # 鸣谢与第三方组件 — LongMaoManga Offline Fork
 
-> 更新日期：2026-12-25  
+> 更新日期：2026-12-28  
 > 本文件是面向开发与维护的完整鸣谢/来源索引；正式许可义务、免责声明和原生库风险说明以 `THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md` 为准。
 
 ## 原项目
@@ -44,6 +44,13 @@
 | JSpecify | 1.0.0 | Apache-2.0 | <https://jspecify.dev/> |
 | Microsoft ONNX Runtime Android | 1.28.0 | MIT | <https://github.com/microsoft/onnxruntime> |
 | Zip4j | 2.11.6 | Apache-2.0 | <https://github.com/srikanth-lingala/zip4j> |
+| Junrar（仅用于解压 RAR/CBR） | 8.1.2 | UnRAR License（非 OSI；不得用于开发 RAR 兼容压缩器） | <https://github.com/junrar/junrar> |
+| Apache Commons Compress | 1.28.0 | Apache-2.0 | <https://commons.apache.org/proper/commons-compress/> |
+| Apache Commons IO | 2.20.0 | Apache-2.0 | <https://commons.apache.org/proper/commons-io/> |
+| Apache Commons Lang | 3.18.0 | Apache-2.0 | <https://commons.apache.org/proper/commons-lang/> |
+| Apache Commons Codec | 1.19.0 | Apache-2.0 | <https://commons.apache.org/proper/commons-codec/> |
+| XZ for Java | 1.12 | Public Domain | <https://tukaani.org/xz/java.html> |
+| SLF4J API / NOP | 2.0.17 | MIT | <https://www.slf4j.org/> |
 | Apache PDFBox-Android | 2.0.27.0 | Apache-2.0 | <https://github.com/TomRoush/PdfBox-Android> · <https://pdfbox.apache.org/> |
 | Bouncy Castle（bcprov / bcpkix / bcutil-jdk15to18） | 1.72 | Bouncy Castle Licence（MIT 风格） | <https://www.bouncycastle.org/licence.html> |
 | OpenCV Java/Android | 4.12.0 | Apache-2.0 | <https://opencv.org/> |
@@ -79,5 +86,5 @@
 
 - 逐项依赖版本与许可证声明核对：见 `COMPLIANCE_AUDIT.md`（含 `:app:dependencies` 的实际解析结论）。
 - 正式第三方声明：`THIRD_PARTY_NOTICES.md`。
-- 许可原文：`THIRD_PARTY_LICENSES/`（Apache-2.0、VoxNexus NOTICE/LICENSE/Gemma Terms/ENGINE-LICENSE）与 `assets/licenses/opencv-fsr.txt`（OpenCV FSR）。
+- 许可原文：`THIRD_PARTY_LICENSES/`（Apache-2.0、UnRAR.txt、VoxNexus NOTICE/LICENSE/Gemma Terms/ENGINE-LICENSE）与 `assets/licenses/opencv-fsr.txt`（OpenCV FSR）。
 - 本项目自身：仓库 `LICENSE` 保留上游 AGPL-3.0 声明；应用内「关于与鸣谢」页按产品要求显示 MITNC-1.0，并集中列出所用开源模块名称与许可协议，同时展示版本、作者、仓库地址、离线引擎名称与 “Powered by VoxNexus”。

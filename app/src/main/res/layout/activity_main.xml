@@ -34,22 +34,20 @@
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/main_tabs"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/main_tab_height"
             android:background="@android:color/transparent"
             app:tabIndicator="@drawable/bg_tab_indicator"
             app:tabIndicatorColor="@android:color/transparent"
-            app:tabIndicatorAnimationMode="elastic"
+            app:tabIndicatorAnimationMode="linear"
             app:tabIndicatorFullWidth="true"
             app:tabIndicatorGravity="center"
             app:tabIndicatorHeight="@dimen/main_tab_height"
-            app:tabInlineLabel="true"
             app:tabIconTint="@color/tab_icon_tint"
             app:tabMode="fixed"
             app:tabGravity="fill"
             app:tabMaxWidth="0dp"
-            android:minHeight="@dimen/main_tab_height"
-            app:tabPaddingStart="4dp"
-            app:tabPaddingEnd="4dp"
+            app:tabPaddingStart="2dp"
+            app:tabPaddingEnd="2dp"
             app:tabRippleColor="@android:color/transparent"
             app:tabSelectedTextColor="?attr/heroTextColor"
             app:tabTextAppearance="@style/Widget.MangaTranslator.TabText"
@@ -64,7 +62,7 @@
         android:layout_marginBottom="8dp"
         android:background="@drawable/bg_progress_dock"
         android:elevation="6dp"
-        android:maxWidth="180dp"
+        android:maxWidth="220dp"
         android:orientation="horizontal"
         android:paddingStart="0dp"
         android:paddingTop="8dp"
@@ -85,6 +83,20 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:textColor="?attr/buttonTextColor" />
+
+        <ImageButton
+            android:id="@+id/global_progress_cancel"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/translation_cancel_action"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            android:tint="?attr/buttonTextColor"
+            android:visibility="gone" />
     </LinearLayout>
 
     <FrameLayout

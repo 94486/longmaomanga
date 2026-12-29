@@ -409,7 +409,7 @@ internal class FolderTranslationCoordinator(
                 if (cancellationRequested.get()) {
                     AppLogger.log("Library", "Batch translation canceled")
 
-                    ui.showToast(R.string.translation_canceled)
+                    ui.showToast(R.string.translation_canceled_resumable)
                     taskProgress.cancel(
                         appContext.getString(R.string.translation_keepalive_title),
                         appContext.getString(R.string.translation_canceled)
@@ -562,7 +562,7 @@ internal class FolderTranslationCoordinator(
                     cacheFolderStatusAfterTranslation(folder, images, failed = true)
                     AppLogger.log("Library", "Folder translation canceled: ${folder.name}")
 
-                    ui.showToast(R.string.translation_canceled)
+                    ui.showToast(R.string.translation_canceled_resumable)
                     taskProgress.cancel(
                         appContext.getString(R.string.translation_keepalive_title),
                         appContext.getString(R.string.translation_canceled)
@@ -708,7 +708,7 @@ internal class FolderTranslationCoordinator(
                     cacheFolderStatusAfterTranslation(folder, images, failed = true)
                     AppLogger.log("Library", "Full-page translation canceled: ${folder.name}")
 
-                    ui.showToast(R.string.translation_canceled)
+                    ui.showToast(R.string.translation_canceled_resumable)
                     taskProgress.cancel(
                         appContext.getString(R.string.translation_keepalive_title),
                         appContext.getString(R.string.translation_canceled)

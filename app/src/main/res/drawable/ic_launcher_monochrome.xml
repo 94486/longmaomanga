@@ -4,22 +4,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 单色主题图标：龙猫抱着漫画书 -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M39.6,39.4 C36.3,35.1 35.4,29.3 38.4,26.6 C41.9,23.7 47.2,28.1 49.9,35.5 Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M63.4,39.4 C66.7,35.1 67.6,29.3 64.6,26.6 C61.1,23.7 55.8,28.1 53.1,35.5 Z" />
+    <!-- 单色主题图标：龙猫抱着漫画书与译转气泡（整体内收 10% 与前景一致） -->
+    <group android:scaleX="0.90" android:scaleY="0.90" android:pivotX="54" android:pivotY="54">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M36.4,40.2 C32,37 30.2,30.8 33,26.8 C36.6,22.8 43.2,25.2 47.2,32.4 L49.6,38.6 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M71.6,40.2 C76,37 77.8,30.8 75,26.8 C71.4,22.8 64.8,25.2 60.8,32.4 L58.4,38.6 Z" />
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M35.5,46 C35.5,38.5 42.4,34.5 51.5,34.5 C60.6,34.5 67.5,38.5 67.5,46 L67.5,57 C67.5,65.5 61,72 51.5,72 C42,72 35.5,65.5 35.5,57 Z M40.85,50.7 a2.45,2.95 0 1 0 4.9,0 a2.45,2.95 0 1 0 -4.9,0 Z M57.25,50.7 a2.45,2.95 0 1 0 4.9,0 a2.45,2.95 0 1 0 -4.9,0 Z" />
+        android:pathData="M54,32.2 C66.6,32.2 76.4,40.6 76.4,54.2 C76.4,63.4 74.2,71.2 70,77 L38,77 C33.8,71.2 31.6,63.4 31.6,54.2 C31.6,40.6 41.4,32.2 54,32.2 Z M41.5,49.8 a3,3.95 0 1 0 6,0 a3,3.95 0 1 0 -6,0 Z M60.5,49.8 a3,3.95 0 1 0 6,0 a3,3.95 0 1 0 -6,0 Z" />
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M28.5,68.8 C35,66.4 44,66.4 52,69.6 C60,66.4 69,66.4 75.5,68.8 L75.5,79.8 C69,77.8 60,78.3 52,81.6 C44,78.3 35,77.8 28.5,79.8 Z M51.4,68.4 L52.6,68.4 L52.6,82 L51.4,82 Z" />
+        android:pathData="M28.2,63.8 C35,61.4 44.2,61.8 54,65.2 C63.8,61.8 73,61.4 79.8,63.8 L79.8,77.4 C73,75.2 63.8,75.6 54,79.2 C44.2,75.6 35,75.2 28.2,77.4 Z M52.8,65 L55.2,65 L55.2,80 L52.8,80 Z M68.2,64.4 H74.8 A5.2,5.2 0 0 1 80,69.6 V74.4 A5.2,5.2 0 0 1 74.8,79.6 H71.4 L66.4,84.2 L65.4,79.5 A5.2,5.2 0 0 1 63,74.4 V69.6 A5.2,5.2 0 0 1 68.2,64.4 Z" />
     <path
-        android:pathData="M69.4,61.7 H74.6 A6.2,6.2 0 0 1 80.8,67.9 V73.1 A6.2,6.2 0 0 1 74.6,79.3 H69.4 A6.2,6.2 0 0 1 63.2,73.1 V67.9 A6.2,6.2 0 0 1 69.4,61.7 Z M66.6,68.1 H76.6 M74.5,66.2 L76.9,68.1 L74.5,70 M76.8,72.4 H66.8 M68.9,70.5 L66.5,72.4 L68.9,74.3"
+        android:pathData="M68.2,64.4 H74.8 A5.2,5.2 0 0 1 80,69.6 V74.4 A5.2,5.2 0 0 1 74.8,79.6 H71.4 L66.4,84.2 L65.4,79.5 A5.2,5.2 0 0 1 63,74.4 V69.6 A5.2,5.2 0 0 1 68.2,64.4 Z M67.2,69.3 H75.4 M73.3,67.4 L75.7,69.3 L73.3,71.2 M76.2,74.5 H68 M70.1,72.6 L67.7,74.5 L70.1,76.4"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="2"
+        android:strokeWidth="2.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000" />
+    </group>
 </vector>

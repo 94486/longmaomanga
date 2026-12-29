@@ -12,15 +12,10 @@ import android.widget.TextView
 import com.manga.translate.app.MainPagerAdapter
 import com.manga.translate.databinding.ActivityMainBinding
 import com.manga.translate.databinding.FragmentLibraryBinding
-import com.manga.translate.databinding.FragmentReadingBinding
 import com.manga.translate.databinding.FragmentSettingsBinding
 import com.manga.translate.model.FloatingOverlayMode
 import com.manga.translate.model.TranslationLanguage
-import com.manga.translate.settings.CustomThemeColors
-import com.manga.translate.theming.CustomThemeUiApplier
-import com.manga.translate.theming.ThemePaletteRuntime
 import java.io.File
-import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,9 +31,6 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PaperThemeUiTest {
-    @After
-    fun clearPalette() = ThemePaletteRuntime.clear()
-
     @Test
     fun `main pager exposes only library and settings`() {
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
@@ -49,28 +41,16 @@ class PaperThemeUiTest {
     }
 
     @Test @Config(qualifiers = "ru-sw600dp-w1280dp-h800dp-night-mdpi")
-    fun `tablet tabs use full height across themes and window widths`() {
-        val themes = listOf(
-            R.style.Theme_MangaTranslator,
-            R.style.Theme_MangaTranslator_Pastel,
-            R.style.Theme_MangaTranslator_DeepSea,
-            R.style.Theme_MangaTranslator_Retro,
-            R.style.Theme_MangaTranslator_Custom_Light,
-            R.style.Theme_MangaTranslator_Custom_Dark
-        )
-        for (theme in themes) {
-            ThemePaletteRuntime.clear()
-            if (theme == R.style.Theme_MangaTranslator_Custom_Light ||
-                theme == R.style.Theme_MangaTranslator_Custom_Dark) {
-                ThemePaletteRuntime.activate(CustomThemeColors.DEFAULT)
-            }
+    fun `tablet tabs use full height across window widths`() {
+        run {
+            val theme = R.style.Theme_MangaTranslator
             val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
             for (width in listOf(600, 800, 1280)) {
                 val main = ActivityMainBinding.inflate(LayoutInflater.from(context))
-                listOf(R.string.tab_library, R.string.tab_settings).forEach {
-                    main.mainTabs.addTab(main.mainTabs.newTab().setText(it))
+                listOf(R.string.tab_library, R.string.tab_settings).forEachIndexed { index, title ->
+                    val icon = if (index == 0) R.drawable.ic_tab_library else R.drawable.ic_tab_settings
+                    main.mainTabs.addTab(main.mainTabs.newTab().setText(title).setIcon(icon))
                 }
-                CustomThemeUiApplier.apply(main.root)
                 main.root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
                 main.root.layout(0, 0, width, 800)
@@ -101,54 +81,26 @@ class PaperThemeUiTest {
     @Test @Config(qualifiers = "en-w320dp-h640dp-notnight-mdpi")
     fun `English action labels wrap without overlapping`() = verifyPaperUi("en-light")
 
-    @Test @Config(qualifiers = "zh-rCN-w320dp-h640dp-notnight-mdpi")
-    fun `Chinese retro UI renders with classic Windows 95 colors`() =
-        verifyPaperUi("zh-retro", R.style.Theme_MangaTranslator_Retro)
-
     @Test @Config(qualifiers = "pt-rBR-w320dp-h640dp-notnight-mdpi")
     fun `Portuguese paper UI remains scrollable`() = verifyPaperUi("pt-light")
 
     @Test @Config(qualifiers = "ru-w320dp-h640dp-night-mdpi")
     fun `Russian labels fit the dark paper UI`() = verifyPaperUi("ru-dark")
 
-    @Test @Config(qualifiers = "en-w320dp-h640dp-notnight-mdpi")
-    fun `custom colors preserve action tiles switches and transparent reader controls`() {
-        val palette = ThemePaletteRuntime.activate(CustomThemeColors.DEFAULT)
-        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_MangaTranslator_Custom_Light)
-        val inflater = LayoutInflater.from(context)
-        val library = FragmentLibraryBinding.inflate(inflater)
-        val settings = FragmentSettingsBinding.inflate(inflater)
-        val reader = FragmentReadingBinding.inflate(inflater)
-        val actionBackground = library.importCbzButton.background
-        val switchBackground = settings.modelIoLoggingSwitch.background
-        val readerBackground = reader.readingAddButton.background
-        CustomThemeUiApplier.apply(library.root)
-        CustomThemeUiApplier.apply(settings.root)
-        CustomThemeUiApplier.apply(reader.root)
-        assertSame(actionBackground, library.importCbzButton.background)
-        assertSame(switchBackground, settings.modelIoLoggingSwitch.background)
-        assertSame(readerBackground, reader.readingAddButton.background)
-        assertTrue(settings.themeButton.text.isNotEmpty())
-        assertTrue(ColorUtils.calculateContrast(palette.heroText, palette.heroStart) >= 4.5)
-    }
-
-    private fun verifyPaperUi(name: String, theme: Int = R.style.Theme_MangaTranslator) {
-        ThemePaletteRuntime.clear()
+    private fun verifyPaperUi(name: String) {
+        val theme = R.style.Theme_MangaTranslator
         val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), theme)
         val inflater = LayoutInflater.from(context)
         val main = ActivityMainBinding.inflate(inflater)
         val controller = Robolectric.buildActivity(AppCompatActivity::class.java)
         controller.get().setTheme(theme)
         controller.setup().get().setContentView(main.root)
-        listOf(R.string.tab_library, R.string.tab_settings).forEach {
-            main.mainTabs.addTab(main.mainTabs.newTab().setText(it))
+        listOf(R.string.tab_library, R.string.tab_settings).forEachIndexed { index, title ->
+            val icon = if (index == 0) R.drawable.ic_tab_library else R.drawable.ic_tab_settings
+            main.mainTabs.addTab(main.mainTabs.newTab().setText(title).setIcon(icon))
         }
         main.mainTabs.getTabAt(0)!!.select()
         val library = FragmentLibraryBinding.inflate(inflater)
-        val tileBackground = library.importCbzButton.background
-        CustomThemeUiApplier.apply(library.root)
-        assertSame(tileBackground, library.importCbzButton.background)
-
         // Render the actual page resources in the shared notebook backing without starting
         // the translation services or the activity's network/update lifecycle.
         val pager = main.mainPager

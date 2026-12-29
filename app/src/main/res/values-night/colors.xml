@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="dialog_accent">#E8876F</color>
+    <color name="dialog_accent">#D8A092</color>
+    <!-- 深色下主按钮略提亮但仍保持低饱和，暖白文字对比度 ≥4.5。 -->
+    <color name="primary_action">#AE5442</color>
+    <color name="primary_action_end">#9C4A3A</color>
+    <color name="primary_action_pressed">#934234</color>
+    <color name="primary_action_pressed_end">#853B2E</color>
+    <color name="primary_action_disabled">#5B514C</color>
+    <color name="input_outline">#6B6057</color>
 </resources>

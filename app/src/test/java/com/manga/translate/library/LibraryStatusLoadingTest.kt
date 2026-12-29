@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.RectF
 import androidx.test.core.app.ApplicationProvider
 import com.manga.translate.model.BubbleTranslation
+import com.manga.translate.model.FolderStatus
 import com.manga.translate.model.TranslationMetadata
 import com.manga.translate.model.TranslationResult
 import com.manga.translate.storage.TranslationStore
@@ -112,6 +113,19 @@ class LibraryStatusLoadingTest {
             assertEquals(1, refreshed.items.single().imageCount)
             assertFalse(refreshed.items.single().statusLoaded)
         } finally { folder.deleteRecursively() }
+    }
+
+    @Test fun `finished task refresh recomputes cached folder badge from disk`() = runBlocking {
+        withLoader { folder, loader, store ->
+            val image = File(folder, "1.jpg").apply { writeText("image") }
+            assertEquals(FolderStatus.UNTRANSLATED, loader.refreshFolderStatusFromDisk(folder))
+            val result = TranslationResult(image.name, 10, 10, emptyList(),
+                TranslationMetadata(mode = TranslationMetadata.MODE_STANDARD))
+            store.save(image, result)
+            assertEquals(FolderStatus.TRANSLATED, loader.refreshFolderStatusFromDisk(folder))
+            store.translationFileFor(image).delete()
+            assertEquals(FolderStatus.UNTRANSLATED, loader.refreshFolderStatusFromDisk(folder))
+        }
     }
 
     private suspend fun withLoader(block: suspend (File, LibraryPageLoader, TranslationStore) -> Unit) {

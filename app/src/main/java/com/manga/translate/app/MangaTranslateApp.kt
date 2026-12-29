@@ -5,10 +5,9 @@ import android.app.Application
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDelegate
 import com.manga.translate.di.AppContainer
-import com.manga.translate.model.ThemeMode
+import com.manga.translate.offline.LocalOcrAvailability
 import com.manga.translate.platform.AppLogger
 import com.manga.translate.storage.TranslationTaskPersistence
-import com.manga.translate.theming.ThemePaletteRuntime
 import com.manga.translate.rendering.TypesetOverlays
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +21,7 @@ class MangaTranslateApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLogger.init(this)
+        LocalOcrAvailability.refresh(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 syncAppLocales()
@@ -48,17 +48,11 @@ class MangaTranslateApp : Application() {
         CoroutineScope(Dispatchers.IO).launch {
             appContainer.libraryPreferencesGateway.clearObsoleteTypesettingFlags()
             TypesetOverlays.clearObsoleteCaches(cacheDir)
-            runCatching { com.manga.translate.offline.OfflineModelStore.ensureExtracted(this@MangaTranslateApp) }
-                .onFailure { AppLogger.log("App", "Offline model extraction failed", it) }
+            runCatching { com.manga.translate.offline.OfflineEngineSelfCheck.warmUp(this@MangaTranslateApp) }
+                .onFailure { AppLogger.log("App", "Offline engine warm-up failed", it) }
         }
         val settingsStore = appContainer.settingsStore
-        val themeMode = settingsStore.loadThemeMode()
-        if (themeMode == ThemeMode.CUSTOM) {
-            ThemePaletteRuntime.activate(settingsStore.loadCustomThemeColors())
-        } else {
-            ThemePaletteRuntime.clear()
-        }
-        AppCompatDelegate.setDefaultNightMode(themeMode.nightMode)
+        AppCompatDelegate.setDefaultNightMode(settingsStore.loadThemeMode().nightMode)
         val crashStateStore = appContainer.crashStateStore
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         val taskPersistence = TranslationTaskPersistence(this)
@@ -69,10 +63,10 @@ class MangaTranslateApp : Application() {
             taskPersistence.clear()
             previousHandler?.uncaughtException(thread, throwable)
         }
-        // Never auto-resume after process restart. Page progress lives in *.ocr.json / *.json;
-        // re-running a dead task only re-triggers crashes (e.g. native model load).
+        // Never auto-resume after process restart; page progress lives in *.ocr.json / *.json.
+        // The resumable record is kept so the user can manually continue from the library.
         if (taskPersistence.load() != null) {
-            AppLogger.log("Library", "Discarding pending translation on cold start")
+            AppLogger.log("Library", "Discarding active translation on cold start; resumable task kept for manual resume")
             taskPersistence.clear()
         }
     }

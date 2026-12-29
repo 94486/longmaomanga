@@ -711,6 +711,7 @@ class ReadingFragment : Fragment() {
         syncWebtoonEditSession()
         val viewport = readingSessionViewModel.state.value.viewport
         val targetIndex = (viewport?.imageIndex ?: readingSessionViewModel.state.value.index).coerceIn(0, images.lastIndex)
+        updatePageInfo(folder.name, targetIndex + 1, images.size)
         scrollWebtoonTo(WebtoonScrollAnchor(targetIndex, viewport?.topOffset ?: 0))
         startWebtoonTranslationWatcher()
     }
@@ -1321,18 +1322,7 @@ class ReadingFragment : Fragment() {
         }
         syncReaderChrome()
         val button = binding.readingEditButton
-        val density = resources.displayMetrics.density
         if (isEditMode) {
-            button.layoutParams = button.layoutParams.apply {
-                width = (36f * density).toInt()
-                height = (36f * density).toInt()
-            }
-            button.setPadding(
-                (6f * density).toInt(),
-                (6f * density).toInt(),
-                (6f * density).toInt(),
-                (6f * density).toInt()
-            )
             button.setImageResource(R.drawable.ic_check)
             button.setColorFilter(0xFF22C55E.toInt())
             button.contentDescription = getString(R.string.reading_confirm_edit)
@@ -1341,16 +1331,6 @@ class ReadingFragment : Fragment() {
             binding.readingClearButton.setColorFilter(Color.WHITE)
             binding.readingCancelEditButton.visibility = View.VISIBLE
         } else {
-            button.layoutParams = button.layoutParams.apply {
-                width = (18f * density).toInt()
-                height = (18f * density).toInt()
-            }
-            button.setPadding(
-                (3f * density).toInt(),
-                (3f * density).toInt(),
-                (3f * density).toInt(),
-                (3f * density).toInt()
-            )
             button.setImageResource(android.R.drawable.ic_menu_edit)
             button.setColorFilter(Color.WHITE)
             button.contentDescription = getString(R.string.reading_edit_bubbles)

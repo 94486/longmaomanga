@@ -1,9 +1,9 @@
 # 全量开源许可合规审查记录 — LongMaoManga Offline Fork
 
-- **审查日期**：2026-12-25
+- **审查日期**：2026-12-28
 - **审查对象**：LongMaoManga 仓库源码、构建配置、AGP/Gradle 依赖图、APK 内的 Java/Kotlin 运行库、原生动态库、模型/提示词/图片资源及全部仓库文档
 - **审查方法**：
-  1. 通过 Gradle 解析 `releaseRuntimeClasspath`（114 个坐标）、`debugUnitTestRuntimeClasspath`（149 个坐标）、`debugAndroidTestRuntimeClasspath`（21 个坐标），逐个读取本地 Gradle 缓存中的 POM `<licenses>` 元数据，并与上游项目 LICENSE 核对（Guava 等 POM 未声明项按上游仓库确认）。
+  1. 通过 Gradle 解析 `releaseRuntimeClasspath`（122 个坐标）、`debugUnitTestRuntimeClasspath`（149 个坐标）、`debugAndroidTestRuntimeClasspath`（21 个坐标），逐个读取本地 Gradle 缓存中的 POM `<licenses>` 元数据，并与上游项目 LICENSE 核对（Guava 等 POM 未声明项按上游仓库确认）。
   2. 检查 `app/build.gradle.kts`、`build.gradle.kts`、`settings.gradle.kts`、`gradle/wrapper/gradle-wrapper.properties` 的直接依赖与构建工具版本。
   3. 解包检查 APK 的 `lib/`、`assets/`、`META-INF/` 与实际打包的原生库 `DT_NEEDED` 依赖。
   4. 核对模型、提示词、图片/字体、原生 C++ 源码、根 `LICENSE` 与 README/AGENTS 文档。
@@ -13,7 +13,7 @@
 
 | 检查项 | 结论 | 后续动作 |
 |---|---|---|
-| 发布包依赖清单 | 已覆盖 `releaseRuntimeClasspath` 114 个解析坐标，以及测试依赖与构建工具 | 增删依赖时同步更新 `ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_NOTICES.md` |
+| 发布包依赖清单 | 已覆盖 `releaseRuntimeClasspath` 122 个解析坐标，以及测试依赖与构建工具 | 增删依赖时同步更新 `ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_NOTICES.md` |
 | 应用内许可展示 | 仅展示版本、离线引擎名称与 “Powered by VoxNexus”；APK 许可资源仅 OpenCV FSR 与 AndroidX `META-INF` 声明 | 保持最小展示边界，不向界面堆入许可全文 |
 | AGPL-3.0 修改声明 | 仓库文档已记录 fork 来源、主要修改与许可义务 | 对外分发时提供完整对应源码，并补齐逐文件显著修改声明（F-03） |
 | VoxNexus 模型许可 | 非 OSI 开源；商业使用需注册、满足营收阈值并署名 | 随分发包附许可、Gemma 条款与 NOTICE（F-04） |
@@ -21,13 +21,15 @@
 
 ## 一、全量许可证分布
 
-### 1.1 发布 APK 实际包含的组件（runtime，114 个解析坐标）
+### 1.1 发布 APK 实际包含的组件（runtime，122 个解析坐标）
 
 | 许可家族 | 数量/范围 | 主要组件 | 与 AGPL-3.0 兼容性 | 义务与本仓库状态 |
 |---|---|---|---|---|
 | **AGPL-3.0** | 本项目 + 1 个模型 | 龙猫漫画源码/资源/提示词；`mixed-dual-s-e5_float16.tflite`（Ultralytics YOLO26s-seg 模型） | 本体 | 保留原项目版权与 `LICENSE`；对外分发需提供完整对应源码；修改声明待补强（F-03） |
-| **Apache-2.0** | 约 105 个坐标（101 个 POM 声明为 Apache + avif-coder 声明中含 Apache + Guava 家族 3 个按上游确认） | AndroidX/Jetpack、Material Components、Kotlin/Kotlinx、OkHttp/Okio、LiteRT、Zip4j、PDFBox-Android、Guava/failureaccess/error_prone/j2objc、JSpecify、OpenCV 4.12.0、OpenCV FSR | 兼容 | 须附版权与 Apache-2.0 文本；`THIRD_PARTY_LICENSES/Apache-2.0.txt` 已提供，`THIRD_PARTY_NOTICES.md`/`ACKNOWLEDGMENTS.md` 已列名；`assets/licenses/opencv-fsr.txt` 随 APK |
-| **MIT** | 1 个运行库坐标 + 原生引擎 | ONNX Runtime Android 1.28.0；VoxNexus 原生引擎 / llama.cpp / ggml（`ENGINE-LICENSE`） | 兼容 | 保留 MIT 版权与许可声明；`THIRD_PARTY_LICENSES/voxnexus-mt/ENGINE-LICENSE`；ONNX Runtime 链接与说明已列 |
+| **Apache-2.0** | 约 109 个坐标（原 105 个 + Apache Commons Compress / IO / Lang / Codec 4 个） | AndroidX/Jetpack、Material Components、Kotlin/Kotlinx、OkHttp/Okio、LiteRT、Zip4j、Apache Commons Compress / IO / Lang / Codec、PDFBox-Android、Guava/failureaccess/error_prone/j2objc、JSpecify、OpenCV 4.12.0、OpenCV FSR | 兼容 | 须附版权与 Apache-2.0 文本；`THIRD_PARTY_LICENSES/Apache-2.0.txt` 已提供，`THIRD_PARTY_NOTICES.md`/`ACKNOWLEDGMENTS.md` 已列名；`assets/licenses/opencv-fsr.txt` 随 APK |
+| **MIT** | 3 个运行库坐标 + 原生引擎 | ONNX Runtime Android 1.28.0；SLF4J API / NOP 2.0.17；VoxNexus 原生引擎 / llama.cpp / ggml（`ENGINE-LICENSE`） | 兼容 | 保留 MIT 版权与许可声明；`THIRD_PARTY_LICENSES/voxnexus-mt/ENGINE-LICENSE`；ONNX Runtime / SLF4J 链接与说明已列 |
+| **UnRAR License（非 OSI 认可）** | 1 个坐标 | Junrar 8.1.2（仅用于 RAR/CBR 只读解压） | 条件适用：允许免费用于处理 RAR 归档，但禁止用其重建 RAR 压缩算法或开发 RAR 兼容压缩器 | `THIRD_PARTY_LICENSES/UnRAR.txt` 已保存，关于页/README/鸣谢已列名并注明仅解压；本项目不修改、不反向工程、不用于压缩；见 F-09 |
+| **Public Domain** | 1 个坐标 | XZ for Java 1.12（7z/CB7 解压依赖） | 兼容 | 无需署名，已在鸣谢与声明中列名 |
 | **BSD-2-Clause / BSD-3-Clause** | avif-coder 坐标声明 + 随包原生库 | `libaom.so`、`libdav1d.so`（BSD-2-Clause + AOM Patent License）；avif-coder POM 声明的 3-Clause BSD | BSD-2/3 本身兼容，但与 GPLv2-only `libx265.so` 同包导致整体冲突 | **未随包附 BSD 声明**；并入 F-01 整改 |
 | **Bouncy Castle Licence** | 3 个坐标 | bcprov / bcpkix / bcutil-jdk15to18 1.72（PDFBox-Android 传递依赖） | 兼容（MIT 风格） | 文档已列；建议保留 `https://www.bouncycastle.org/licence.html` 文本链接 |
 | **GPL-2.0-only + LGPL-3.0** | avif-coder 随包原生库 | `libx265.so`（GPL-2.0-only）；`libheif.so`、`libde265.so`（LGPL-3.0） | **GPL-2.0-only 与 AGPL-3.0 不兼容**；LGPL-3.0 义务未履行 | **高风险未整改，见 F-01** |
@@ -127,13 +129,19 @@
 - 应用内「关于与鸣谢」页展示软件名称、作者、仓库地址、离线引擎名称与 “Powered by VoxNexus”，集中列出第三方开源模块名称与许可协议（协议栏按产品要求显示 MITNC-1.0）；不展示原项目链接/名称、修改说明或完整第三方许可全文，无额外许可查看页，无 VoxNexus 许可副本资源打入 APK；仅保留 `assets/licenses/opencv-fsr.txt` 随原生 FSR 二进制分发。
 - 应用无 `INTERNET` 权限，暂不触发 AGPL §13；未来若增加联网功能需重新审查。
 
+### F-09【低 / 条件性】归档读取新增第三方库（Junrar / Commons Compress / XZ / SLF4J）
+
+- **新增坐标**：`com.github.junrar:junrar:8.1.2`、`org.apache.commons:commons-compress:1.28.0`、`commons-io:commons-io:2.20.0`、`org.apache.commons:commons-lang3:3.18.0`、`commons-codec:commons-codec:1.19.0`、`org.tukaani:xz:1.12`、`org.slf4j:slf4j-api:2.0.17`、`org.slf4j:slf4j-nop:2.0.17`，runtime 解析坐标由 114 增至 122。
+- **用途**：`ArchiveReaders.kt` 只读导入 ZIP/CBZ、RAR/CBR（RAR4/RAR5）与 7z/CB7；不提供压缩或修改归档功能。
+- **UnRAR 限制**：UnRAR License 非 OSI 认可，允许在软件中免费处理 RAR 归档，但规定相关代码不得用于重建 RAR 压缩算法或开发 RAR 兼容压缩器。本项目仅调用 Junrar 解压 RAR/CBR，不修改或反向其算法，也不对外提供压缩能力；已保存全文并随文档列名。若后续需要严格 OSI 许可集合或分发场景另有要求，可移除 RAR 支持或改为外部工具。
+
 ## 三、验证记录
 
-- 依赖解析：`releaseRuntimeClasspath` 114 个坐标、`debugUnitTestRuntimeClasspath` 149 个坐标、`debugAndroidTestRuntimeClasspath` 21 个坐标；逐个 POM 许可证核对完成（Guava 等未声明项按上游确认）。
-- 五语本地化字符串键集合一致（各 757 项；基础资源另含 3 项 `translatable=false` 的开源模块许可清单，共 760 项）。
-- 定向单测：`FloatingOverlayModeTest`、`SettingsStoreTest`、`FloatingControllerUiTest`、`VersionInfoTest` → `BUILD SUCCESSFUL`（覆盖单击重译、双击切换、三击移除与旧偏好迁移）。
-- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；`0.1.3-offline`（versionCode 4），APK 520,168,915 bytes（SHA-256 `AEE8A2C46C3BED82F4FE68420D378177FB0E9437E1F746CB04112D682EEB245B`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
-- 安装：`0.1.3-offline` 已推送安装到天玑与骁龙设备；全量 `testDebugUnitTest` 存在与本次改动无关的既有失败（AtomicFileWrite IO、翻译流程等），未在本次处理。
+- 依赖解析：`releaseRuntimeClasspath` 122 个坐标、`debugUnitTestRuntimeClasspath` 157 个坐标、`debugAndroidTestRuntimeClasspath` 21 个坐标；逐个 POM 许可证核对完成（Guava 等未声明项按上游确认）。新增归档读取依赖（Junrar、Commons Compress/IO/Lang/Codec、XZ for Java、SLF4J）及其 UnRAR 许可限制见 F-09。
+- 五语本地化字符串键集合一致（各 603 个可翻译 key；基础资源另含 3 项 `translatable=false` 的开源模块许可清单）。
+- 定向单测：`ArchiveReadersTest`、`TranslationQualityInspectorTest`、`TranslationTaskResumeTest`、`TranslationTaskHandoffTest`、`SettingsStoreTest`、`PaperThemeUiTest`、`DialogButtonLayoutTest`、`FloatingControllerUiTest`、`AboutPageUiTest` 共 9 类通过（覆盖归档读取、译后质检、任务续跑、三档主题、设置旧偏好回落、关于与鸣谢页）；新增的书库徽标刷新用例 `LibraryStatusLoadingTest.finished task refresh recomputes cached folder badge from disk` 通过（该类其余两条既有用例受 AtomicFileWrite IO 与旧版快照版本断言影响，与本次改动无关）。全量 `testDebugUnitTest` 存在与本次改动无关的既有失败，未在本次处理。
+- 构建：`:app:assembleDebug` → `BUILD SUCCESSFUL`；`0.1.7-offline`（versionCode 8，暖纸低饱和配色：浅色 bg `#F4F0E8`、accent `#A24C3B`，深色 bg `#141312`、accent `#D8A092`，图标底色同步去饱和），APK 522,264,709 bytes（SHA-256 `e65bcdcebd14601bb7e72e8ca594c130cc92c28b4f7a67d032f275d8cf05111f`）；APK 内无 VoxNexus 许可资源，仅 `assets/licenses/opencv-fsr.txt`。
+- 真机（骁龙与天玑测试机，Android 17）：0.1.7 覆盖安装启动，主界面显示「龙猫漫画翻译」「版本 0.1.7-offline」、设置页三档主题与离线引擎自检/预热正常；验证 ZIP/CBZ、7z/CB7 导入，RAR4/RAR5 归档解析与加密提示，译后质检弹窗，任务取消/续跑卡片与 8 页续跑完成，悬浮语种选择器与内置 OCR 能力对齐（无韩语/俄语项）；天玑测试机完成单页真实漫画端到端翻译（约 13 秒）、书库徽标刷新与译后质检通过。
 
 ## 四、发布前检查清单
 

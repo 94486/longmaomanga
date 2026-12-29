@@ -49,11 +49,13 @@ import com.manga.translate.model.ImageItem
 import com.manga.translate.model.PageTranslationStatus
 import com.manga.translate.model.TranslationLanguage
 import com.manga.translate.platform.AppLogger
+import com.manga.translate.platform.GlobalTaskProgressStore
 import com.manga.translate.platform.ResourceAssessment
 import com.manga.translate.platform.ResourceWarningDialogs
 import com.manga.translate.platform.showWithScrollableMessage
 import com.manga.translate.reader.ReadingSessionViewModel
 import com.manga.translate.translation.FolderTranslationTaskFactory
+import com.manga.translate.storage.TranslationTaskDescriptor
 import com.manga.translate.storage.TranslationTaskPersistence
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -124,6 +126,8 @@ class LibraryFragment : Fragment() {
         get() = pageViewModel.state.value.filter
         set(value) = pageViewModel.setFilter(value)
     private var pendingFloatingTranslateLanguage: TranslationLanguage? = null
+    private var activeTaskFolders: List<File> = emptyList()
+    private var translationTaskWasActive: Boolean = false
     private val modelErrorController by lazy(LazyThreadSafetyMode.NONE) {
         ModelErrorDialogController(this, dialogs)
     }
@@ -494,16 +498,13 @@ class LibraryFragment : Fragment() {
 
         binding.addFolderFab.setOnClickListener { showCreateEntryDialog() }
         binding.importEhviewerButton.setOnClickListener { importFromEhViewer() }
+        binding.libraryResumeTaskCard.setOnClickListener { resumeLastTranslationTask() }
+        binding.libraryResumeTaskDismiss.setOnClickListener { dismissResumableTask() }
         binding.floatingTranslateButton.setOnClickListener { handleFloatingTranslateClick() }
         binding.importCbzButton.setOnClickListener {
             pendingArchiveImportCollection = null
             pickArchiveOrPdfFiles.launch(
-                arrayOf(
-                    "application/vnd.comicbook+zip",
-                    "application/x-cbz",
-                    "application/zip",
-                    "application/pdf"
-                )
+                ARCHIVE_PDF_MIME_TYPES
             )
         }
         listOf(
@@ -531,6 +532,7 @@ class LibraryFragment : Fragment() {
         binding.folderTranslate.setOnClickListener { translateFolder() }
         binding.folderRead.setOnClickListener { startReading() }
         binding.folderCollectionRead.setOnClickListener { startReading() }
+        binding.folderQualityCheck.setOnClickListener { currentFolder?.let { runQualityCheck(it) } }
         binding.folderSelectAll.setOnClickListener { handleSelectAllClick() }
         binding.folderDeleteSelected.setOnClickListener { handleDeleteSelectedClick() }
         binding.folderCancelSelection.setOnClickListener { exitActiveSelectionMode() }
@@ -619,7 +621,7 @@ class LibraryFragment : Fragment() {
                         rendered = state
                         if (previous == null || previous.folders !== state.folders || previous.filter != state.filter) {
                             folderAdapter.submit(state.folders)
-                            binding.libraryEmpty.setText(if (state.filter == null) R.string.folder_empty else R.string.folder_filter_empty)
+                            binding.libraryEmptyText.setText(if (state.filter == null) R.string.folder_empty else R.string.folder_filter_empty)
                             binding.libraryEmpty.isVisible = state.folders.isEmpty()
                             updateActiveFolderFilter()
                             updateLibrarySortControl()
@@ -654,8 +656,78 @@ class LibraryFragment : Fragment() {
                             selectionController.updateSelectionActions()
                         }
                 }
+                launch {
+                    GlobalTaskProgressStore.state.collect { progress ->
+                        val active = progress.running && progress.translationTask && !progress.terminal
+                        if (active && !translationTaskWasActive) {
+                            activeTaskFolders = TranslationTaskPersistence(requireContext().applicationContext)
+                                .load()?.tasks?.map { File(it.folderPath) }?.distinct().orEmpty()
+                        }
+                        val finished = translationTaskWasActive && !active
+                        translationTaskWasActive = active
+                        refreshResumeTaskCard()
+                        if (finished && activeTaskFolders.isNotEmpty()) {
+                            pageViewModel.refreshFolderStatuses(activeTaskFolders)
+                            activeTaskFolders = emptyList()
+                        }
+                    }
+                }
             }
         }
+    }
+
+    private fun refreshResumeTaskCard() {
+        val binding = _binding ?: return
+        val persistence = TranslationTaskPersistence(requireContext().applicationContext)
+        val descriptor = persistence.loadResumable()
+        val progress = GlobalTaskProgressStore.state.value
+        val translationActive = progress.running && progress.translationTask && !progress.terminal
+        if (descriptor == null || translationActive) {
+            binding.libraryResumeTaskCard.isVisible = false
+            return
+        }
+        binding.libraryResumeTaskDetail.text = getString(
+            R.string.library_resume_task_detail,
+            resumableTaskLabel(descriptor)
+        )
+        binding.libraryResumeTaskCard.isVisible = true
+    }
+
+    private fun resumableTaskLabel(descriptor: TranslationTaskDescriptor): String {
+        val label = when (descriptor.mode) {
+            TranslationTaskPersistence.MODE_COLLECTION ->
+                descriptor.collectionFolderPath?.let(::File)?.name
+            TranslationTaskPersistence.MODE_BATCH -> getString(
+                R.string.library_resume_task_batch,
+                descriptor.tasks.map { File(it.folderPath).absolutePath }.distinct().size
+            )
+            else -> descriptor.tasks.firstOrNull()?.folderPath?.let(::File)?.name
+        }
+        return label?.takeIf { it.isNotBlank() } ?: getString(R.string.library_resume_task_title)
+    }
+
+    private fun resumeLastTranslationTask() {
+        val appContext = requireContext().applicationContext
+        val persistence = TranslationTaskPersistence(appContext)
+        val descriptor = persistence.resumableDescriptor()
+        if (descriptor == null) {
+            persistence.clearResumable()
+            refreshResumeTaskCard()
+            Toast.makeText(requireContext(), R.string.library_resume_task_missing, Toast.LENGTH_LONG).show()
+            return
+        }
+        AppLogger.log(
+            "Library",
+            "Resuming last translation task mode=${descriptor.mode} folders=${descriptor.tasks.size}"
+        )
+        _binding?.libraryResumeTaskCard?.isVisible = false
+        TranslationKeepAliveService.startTranslationTask(appContext, descriptor)
+    }
+
+    private fun dismissResumableTask() {
+        TranslationTaskPersistence(requireContext().applicationContext).clearResumable()
+        refreshResumeTaskCard()
+        Toast.makeText(requireContext(), R.string.library_resume_task_dismissed, Toast.LENGTH_SHORT).show()
     }
 
     private fun handleFloatingTranslateClick() {
@@ -791,6 +863,7 @@ class LibraryFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        refreshResumeTaskCard()
         modelErrorController.onResume()
         errorController.render(pageViewModel.pendingErrors.value)
         currentFolder?.let { folder ->
@@ -1281,12 +1354,7 @@ class LibraryFragment : Fragment() {
             onArchiveSelected = {
                 pendingArchiveImportCollection = parentFolder
                 pickArchiveOrPdfFiles.launch(
-                    arrayOf(
-                        "application/vnd.comicbook+zip",
-                        "application/x-cbz",
-                        "application/zip",
-                        "application/pdf"
-                    )
+                    ARCHIVE_PDF_MIME_TYPES
                 )
             }
         )
@@ -1719,6 +1787,67 @@ class LibraryFragment : Fragment() {
     }
 
     private var readingLaunchJob: Job? = null
+    private var qualityCheckJob: Job? = null
+
+    private fun runQualityCheck(folder: File) {
+        qualityCheckJob?.cancel()
+        uiCallbacks.setFolderStatus(getString(R.string.quality_check_running))
+        qualityCheckJob = viewLifecycleOwner.lifecycleScope.launch {
+            val report = withContext(Dispatchers.IO) {
+                val images = if (repository.isCollectionFolder(folder)) {
+                    buildChapterImagesForCollection(folder).flatMap { it.second }
+                } else {
+                    repository.listImages(folder)
+                }
+                TranslationQualityInspector(translationStore, ocrStore).inspect(folder, images)
+            }
+            if (!isAdded || currentFolder?.absolutePath != folder.absolutePath ||
+                !binding.folderDetailContainer.isVisible) {
+                uiCallbacks.setFolderStatus("")
+                return@launch
+            }
+            showQualityCheckReport(folder, report)
+        }
+    }
+
+    private fun showQualityCheckReport(folder: File, report: TranslationQualityReport) {
+        val issues = report.issues
+        val builder = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.quality_check_title)
+            .setNegativeButton(R.string.quality_check_redo) { _, _ -> runQualityCheck(folder) }
+            .setPositiveButton(R.string.quality_check_close, null)
+        if (issues.isEmpty()) {
+            builder.setMessage(getString(R.string.quality_check_all_ok, report.totalPages))
+        } else {
+            val labels = issues.map { issue ->
+                val typeLabel = getString(qualityIssueLabelRes(issue.type))
+                val chapter = issue.chapterName
+                if (chapter.isNullOrBlank()) {
+                    getString(R.string.quality_check_item, issue.pageIndex + 1, typeLabel)
+                } else {
+                    getString(R.string.quality_check_chapter_item, chapter, issue.pageIndex + 1, typeLabel)
+                }
+            }.toTypedArray()
+            builder.setTitle(
+                getString(R.string.quality_check_summary, report.totalPages, report.passedPages, issues.size)
+            ).setItems(labels) { dialog, which ->
+                dialog.dismiss()
+                launchReader(issues[which].imageFile, explicitFolder = folder)
+            }
+        }
+        builder.setOnDismissListener {
+            if (qualityCheckJob?.isActive != true) uiCallbacks.setFolderStatus("")
+        }
+        builder.show()
+    }
+
+    private fun qualityIssueLabelRes(type: TranslationQualityIssueType): Int = when (type) {
+        TranslationQualityIssueType.FAILED -> R.string.quality_issue_failed
+        TranslationQualityIssueType.PARTIAL -> R.string.quality_issue_partial
+        TranslationQualityIssueType.EMPTY_TRANSLATION -> R.string.quality_issue_empty
+        TranslationQualityIssueType.UNTRANSLATED -> R.string.quality_issue_untranslated
+        TranslationQualityIssueType.STALE_SOURCE -> R.string.quality_issue_stale
+    }
 
     private fun startReading() {
         exitActiveSelectionMode()
@@ -2049,3 +2178,17 @@ class LibraryFragment : Fragment() {
     }
 
 }
+
+private val ARCHIVE_PDF_MIME_TYPES = arrayOf(
+    "application/vnd.comicbook+zip",
+    "application/x-cbz",
+    "application/zip",
+    "application/x-zip-compressed",
+    "application/vnd.comicbook-rar",
+    "application/x-cbr",
+    "application/x-rar-compressed",
+    "application/vnd.rar",
+    "application/x-7z-compressed",
+    "application/pdf",
+    "application/octet-stream"
+)

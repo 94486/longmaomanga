@@ -1,17 +1,10 @@
 <resources>
-    <string name="folder_vl_full_visual">VL 完整畫面</string>
     <string name="folder_vl_full_visual_info_title">VL 畫面模式說明</string>
-    <string name="folder_vl_full_visual_info_desc">VL 畫面模式說明</string>
     <string name="folder_vl_full_visual_note">開啟：保留完整畫面並標註 ID，讓 AI 結合漫畫畫面翻譯。關閉：僅保留氣泡和文字區域，其餘填白。長圖仍按偵測分塊傳送。</string>
-    <string name="translation_request_settings_button">AI 請求設定</string>
-    <string name="translation_request_settings_button_format">AI 請求設定：並行 %1$d，合併 %2$d 頁</string>
-    <string name="translation_request_settings_title">AI 請求設定</string>
-    <string name="translation_batch_pages_title">每次請求合併頁數</string>
     <string name="translation_batch_pages_hint">每次請求合併頁數（1–500）</string>
     <string name="translation_batch_pages_note">將多頁合併交給 AI 翻譯，結果仍逐頁儲存。填 1 不合併，建議 5～15 頁。頁數過多可能降低品質、增加手機負擔或導致譯文不完整，VL 模式尤其如此。 VL 模式每次最多合併 50 頁，設定超過 50 頁時按 50 頁處理。處理視窗由軟體依記憶體與實際合併頁數自動調整。</string>
-    <string name="exclamation_mark" translatable="false">!</string>
     <!-- Global / Pipeline -->
-    <string name="app_name">龍貓漫畫</string>
+    <string name="app_name">龍貓漫畫翻譯</string>
     <string name="preview_image">檢測預覽</string>
     <string name="detecting_bubbles">文字區域檢測中…</string>
     <string name="recognizing_bubbles">OCR 識別中（%1$d 個區域）…</string>
@@ -20,50 +13,32 @@
 
     <!-- Main Tabs -->
     <string name="tab_library">漫畫庫</string>
-    <string name="tab_reading">閱讀</string>
     <string name="tab_settings">設定</string>
 
     <!-- Settings / API -->
-    <string name="settings_group_api">API</string>
-    <string name="settings_group_api_title">主模型與介面配置</string>
     <string name="settings_group_translation">翻譯與懸浮</string>
-    <string name="settings_group_translation_title">翻譯與 OCR 工作流程</string>
     <string name="settings_group_experience">外觀</string>
     <string name="settings_group_reading">閱讀與氣泡</string>
-    <string name="settings_group_experience_title">閱讀體驗與介面行為</string>
-    <string name="settings_group_support">資料與關於</string>
-    <string name="settings_group_support_title">日誌、版本與問題排查</string>
+    <string name="settings_group_support">資料與日誌</string>
     <string name="api_url_hint">LLM API 位址</string>
     <string name="api_key_hint">API Key</string>
     <string name="api_format_button">API 格式</string>
-    <string name="api_format_title">API 格式</string>
-    <string name="api_format_format">API 格式：%1$s</string>
     <string name="api_format_openai_compatible">OpenAI 相容</string>
     <string name="api_format_openai_responses">OpenAI Responses</string>
     <string name="api_format_gemini">Gemini</string>
-    <string name="model_name_hint">模型名稱</string>
     <string name="api_timeout_hint">API 逾時 (秒, 30–1200)</string>
     <string name="api_timeout_policy_description">實際請求時長上限會受合併頁數和重試次數影響。</string>
     <string name="api_retry_count_hint">API 最大重試次數 (1–50)</string>
-    <string name="floating_api_timeout_hint">懸浮翻譯 API 逾時 (秒, 30–1200)</string>
     <string name="max_concurrency_hint">AI API 呼叫並行數 (1–100)</string>
-    <string name="api_settings_note_openai">填寫服務商提供的 API 基礎地址，例如 https://api.siliconflow.cn/v1；自動補全 /chat/completions。</string>
-    <string name="api_settings_note_openai_responses">例如 https://api.openai.com/v1；自動補全 /responses。</string>
-    <string name="api_settings_note_gemini">範例 URL：https://generativelanguage.googleapis.com/v1beta</string>
-    <string name="api_url_required">請先填寫 API 位址</string>
     <string name="missing_api_settings">離線翻譯引擎尚未就緒，請重新啟動應用程式或重新安裝完整應用程式後重試。</string>
     <string name="missing_translate_api_settings">離線翻譯引擎無法使用，請確認已安裝完整應用程式後重試。</string>
 
     <!-- Settings / Display -->
-    <string name="text_layout_horizontal">漫畫優先橫排</string>
-    <string name="bubble_vertical_text">氣泡優先直排</string>
     <string name="model_io_logging">記錄翻譯請求日誌</string>
     <string name="theme_setting_button">主題設定</string>
     <string name="theme_setting_title">主題設定</string>
-    <string name="theme_setting_format">主題設定：%1$s</string>
     <string name="language_setting_button">介面語言</string>
     <string name="language_setting_title">語言設定</string>
-    <string name="language_setting_format">語言設定：%1$s</string>
     <string name="language_follow_system">跟隨系統</string>
     <string name="language_simplified_chinese">簡體中文</string>
     <string name="language_traditional_chinese">繁體中文</string>
@@ -72,103 +47,34 @@
     <string name="language_portuguese_brazil">巴西葡萄牙語</string>
     <string name="reading_display_button">閱讀設定</string>
     <string name="reading_display_title">閱讀顯示</string>
-    <string name="reading_display_format">閱讀顯示：%1$s</string>
     <string name="reading_page_animation_button">翻頁動畫</string>
     <string name="reading_page_animation_title">翻頁動畫</string>
-    <string name="reading_page_animation_format">翻頁動畫：%1$s</string>
     <string name="reading_display_fit_width">等寬顯示</string>
     <string name="reading_display_fit_height">等高顯示</string>
     <string name="reading_page_animation_none">無動畫</string>
     <string name="reading_page_animation_horizontal_slide">水平平移</string>
     <string name="reading_page_loading_placeholder">此頁未載入</string>
     <string name="theme_follow_system">跟隨系統</string>
-    <string name="theme_dark">暗色</string>
-    <string name="theme_light">白色</string>
-    <string name="theme_pastel">粉彩</string>
-    <string name="theme_deep_sea">深海</string>
-    <string name="theme_retro">復古 Windows 95</string>
-    <string name="theme_custom">自訂</string>
-    <string name="custom_theme_title">自訂主題色</string>
-    <string name="custom_theme_colors_button">自訂顏色</string>
-    <string name="custom_theme_primary_colors">主要顏色</string>
-    <string name="custom_theme_secondary_colors">次要顏色</string>
-    <string name="custom_theme_auto_generate">自動產生次要顏色</string>
-    <string name="custom_theme_background">背景</string>
-    <string name="custom_theme_surface">卡片</string>
-    <string name="custom_theme_surface_alt">次級面板與標籤</string>
-    <string name="custom_theme_accent">強調</string>
-    <string name="custom_theme_accent_content">標題與重點文字</string>
-    <string name="custom_theme_foreground">正文文字</string>
-    <string name="custom_theme_muted_foreground">次要文字</string>
-    <string name="custom_theme_outline">邊框與分隔線</string>
-    <string name="custom_theme_button_fill">按鈕背景</string>
-    <string name="custom_theme_button_pressed">按鈕按下</string>
-    <string name="custom_theme_button_text">按鈕文字</string>
-    <string name="custom_theme_hero_start">頂部與狀態列</string>
-    <string name="custom_theme_hero_end">頂部漸層結束</string>
-    <string name="custom_theme_hue">色相</string>
-    <string name="custom_theme_saturation">飽和度</string>
-    <string name="custom_theme_brightness">明度</string>
-    <string name="custom_theme_reset">恢復預設</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">淺色</string>
 
     <!-- Settings / Model & Params -->
-    <string name="fetch_models">取得模型列表</string>
-    <string name="ai_provider_profiles_button">AI 供應商配置</string>
-    <string name="ai_provider_profiles_button_format">AI 供應商配置：%1$s（%2$d 個）</string>
-    <string name="ai_provider_profiles_none">未啟用</string>
-    <string name="ai_provider_profiles_title">AI 供應商配置</string>
     <string name="ai_provider_profiles_section_label">配置檔列表</string>
-    <string name="ai_provider_profiles_current">目前配置：%1$s</string>
-    <string name="ai_provider_profiles_current_none">目前配置：未啟用</string>
-    <string name="ai_provider_profiles_note">儲存主模型、OCR、懸浮窗翻譯及請求參數等設定。切換配置時，這些設定會一起切換。</string>
-    <string name="ai_provider_profiles_empty">還沒有已儲存的配置。</string>
     <string name="ai_provider_profiles_apply">切換到選中配置</string>
     <string name="ai_provider_profiles_save_new">新建並儲存目前配置</string>
     <string name="ai_provider_profiles_overwrite">用目前設定覆蓋目前配置</string>
     <string name="ai_provider_profiles_delete">刪除選中配置</string>
-    <string name="ai_provider_profiles_name_title">新建配置</string>
-    <string name="ai_provider_profiles_name_hint">配置名稱</string>
-    <string name="ai_provider_profiles_name_empty">請輸入配置名稱</string>
-    <string name="ai_provider_profiles_name_duplicate">已存在同名配置，請更換名稱</string>
-    <string name="ai_provider_profiles_saved">配置已儲存</string>
-    <string name="ai_provider_profiles_overwritten">目前配置已更新</string>
-    <string name="ai_provider_profiles_overwrite_missing">目前沒有啟用中的配置可更新</string>
-    <string name="ai_provider_profiles_applied">已切換配置：%1$s</string>
-    <string name="ai_provider_profiles_delete_confirm">確定刪除配置「%1$s」嗎？</string>
-    <string name="ai_provider_profiles_deleted">配置已刪除</string>
-    <string name="ai_provider_profiles_select_required">請先選擇一個配置</string>
-    <string name="ai_provider_profiles_write_failed">配置檔寫入失敗，原有配置未變更</string>
-    <string name="fetch_models_title">模型列表</string>
-    <string name="fetch_models_loading">正在取得模型列表…</string>
-    <string name="fetch_models_failed_title">取得模型列表失敗</string>
-    <string name="fetch_models_failed_message">取得失敗：
-%1$s</string>
-    <string name="llm_params_button">AI 參數設定</string>
     <string name="llm_params_title">AI 參數設定</string>
-    <string name="custom_request_params_button">自訂請求參數</string>
-    <string name="custom_request_params_button_format">自訂請求參數：%1$d 項</string>
-    <string name="custom_request_params_title">自訂請求參數</string>
     <string name="custom_request_params_note">為主模型新增額外請求參數，支援文字、數字、布林值、null 及 JSON 物件或陣列。參數名稱不能重複，也不能覆蓋內建參數。</string>
     <string name="custom_request_params_add">新增一項參數</string>
     <string name="custom_request_params_enabled">啟用</string>
     <string name="custom_request_param_key_hint">參數鍵名</string>
     <string name="custom_request_param_value_hint">參數值</string>
     <string name="custom_request_params_section_label">請求本體附加欄位</string>
-    <string name="custom_request_params_row_title">參數 %1$d</string>
     <string name="custom_request_params_delete_action">刪除</string>
-    <string name="custom_request_params_provider_primary">主供應商</string>
-    <string name="custom_request_params_empty_row_error">參數鍵名不能為空</string>
-    <string name="custom_request_params_duplicate_error_scoped">供應商「%1$s」存在重複的自訂參數鍵：%2$s</string>
     <string name="custom_request_params_conflict_error">自訂參數不能覆蓋內建欄位：%1$s</string>
-    <string name="custom_request_params_saved">自訂請求參數已儲存</string>
-    <string name="ocr_settings_button">OCR 設定</string>
-    <string name="translation_style_button">翻譯文風設定</string>
     <string name="translation_style_title">翻譯文風設定</string>
     <string name="translation_style_hint">文風要求（如自然口語、保留敬語）</string>
-    <string name="translation_style_note">描述你希望的譯文風格、語氣或特殊要求，例如「自然口語，保留人物敬語」。</string>
-    <string name="translation_style_saved">文風設定已儲存</string>
-    <string name="translation_style_reset">恢復預設</string>
-    <string name="ocr_settings_title">OCR 設定</string>
     <string name="floating_translate_settings_button">懸浮翻譯與手勢</string>
     <string name="floating_translate_settings_title">懸浮翻譯與手勢</string>
     <string name="normal_bubble_render_settings_button">普通氣泡外觀</string>
@@ -183,7 +89,6 @@
     <string name="normal_bubble_auto_adapt_color">普通氣泡自適應背景色</string>
     <string name="normal_bubble_free_auto_adapt_color">自動適配背景</string>
     <string name="bubble_font_settings_button">字型設定</string>
-    <string name="bubble_font_settings_button_uploaded">字型設定（已上傳）</string>
     <string name="bubble_font_settings_title">字型設定</string>
     <string name="bubble_font_settings_note">閱讀與懸浮窗共用字型。上傳後可隨時切換，無需重複上傳。部分系統字型的中文顯示效果相同。</string>
     <string name="bubble_font_upload_button">上傳字型檔案</string>
@@ -209,15 +114,6 @@
     <string name="floating_bubble_shape_hint">氣泡形狀</string>
     <string name="floating_bubble_shape_rectangle">預設矩形</string>
     <string name="floating_bubble_shape_inscribed_ellipse">內接橢圓</string>
-    <string name="floating_bubble_horizontal_text">懸浮窗優先橫排</string>
-    <string name="floating_api_url_hint">懸浮窗翻譯 API 位址</string>
-    <string name="floating_api_key_hint">懸浮窗翻譯 API Key</string>
-    <string name="floating_model_name_hint">懸浮窗翻譯模型名稱</string>
-    <string name="floating_use_vl_direct_translate">VL 整頁直譯</string>
-    <string name="floating_use_vl_direct_translate_note">將待翻譯區域交給 AI 看圖翻譯，無需 OCR 辨識。需使用支援圖片輸入的模型。</string>
-    <string name="floating_use_vl_direct_translate_warning">已開啟 VL 整頁直譯，請使用支援圖片輸入的模型。</string>
-    <string name="floating_proofreading_mode">校對模式</string>
-    <string name="floating_proofreading_mode_note">翻譯後自動進入編輯模式，可增刪和調整氣泡。</string>
     <string name="floating_auto_close_on_screen_change">翻頁時自動清除譯文</string>
     <string name="floating_auto_close_on_screen_change_note">翻頁時自動關閉譯文氣泡，會增加少量效能消耗。</string>
     <string name="floating_overlay_mode_hint">氣泡顯示方式</string>
@@ -226,10 +122,6 @@
     <string name="floating_overlay_mode_note">半透明：氣泡最高 80% 不透明，仍可直接操作下方應用程式。不透明：氣泡完全不透明，但顯示期間會攔截螢幕觸控、凍結畫面；如需清屏，請先將某個懸浮球手勢設為「清屏」，再在螢幕上執行該手勢。</string>
     <string name="floating_overlay_mode_requires_clear_screen">不透明模式需要至少將一個懸浮球手勢設為「清除螢幕」，否則氣泡顯示期間無法退出凍結畫面。</string>
     <string name="floating_detection_region_title">翻譯檢測區域</string>
-    <string name="floating_detection_region_note">設定頂部和底部不翻譯的範圍，避開狀態列等內容（0–90%）。</string>
-    <string name="floating_detection_top_inset_hint">頂部留空比例（%）</string>
-    <string name="floating_detection_bottom_inset_hint">底部留空比例（%）</string>
-    <string name="floating_gesture_settings_title">懸浮球手勢</string>
     <string name="floating_single_tap_action_hint">單擊</string>
     <string name="floating_double_tap_action_hint">雙擊</string>
     <string name="floating_long_press_action_hint">長按</string>
@@ -240,39 +132,21 @@
     <string name="floating_gesture_action_none">無操作</string>
     <string name="floating_gesture_action_swipe_translate">劃屏翻譯</string>
     <string name="floating_ocr_concurrency_hint">懸浮窗 OCR 並行上限 (1–50)</string>
-    <string name="floating_ai_api_concurrency_hint">懸浮窗 AI API 並行上限 (1–50)</string>
     <string name="ocr_use_local">使用本地 OCR</string>
     <string name="ocr_api_format_openai_compatible">OpenAI 相容</string>
-    <string name="ocr_api_format_hint">OCR API 格式</string>
-    <string name="ocr_api_url_hint">OCR API 位址</string>
-    <string name="ocr_api_key_hint">OCR API Key</string>
-    <string name="ocr_model_name_hint">OCR 模型名稱</string>
-    <string name="ocr_api_reuse_main_hint">重用主 API</string>
-    <string name="ocr_api_timeout_hint">OCR API 逾時 (秒, 30–1200)</string>
     <string name="ocr_api_concurrency_hint">API OCR 並行數 (1–50)</string>
     <string name="ocr_settings_note_local">使用內建模型辨識文字，自動匹配語言。辨識俄語需關閉此項並設定 OCR API。</string>
-    <string name="ocr_settings_note_api">API OCR 使用所選視覺模型及其供應商的連線設定。</string>
     <string name="missing_ocr_api_settings">請在 OCR 設定中選擇支援視覺輸入的模型。</string>
-    <string name="llm_params_invalid">參數格式有誤，已忽略無效項</string>
     <string name="llm_params_note">留空使用模型預設</string>
-    <string name="thinking_length_button">思考長度</string>
-    <string name="thinking_length_title">思考長度</string>
-    <string name="thinking_length_format">思考長度：%1$s</string>
     <string name="thinking_length_auto">自動</string>
     <string name="thinking_length_low">低</string>
     <string name="thinking_length_medium">中</string>
     <string name="thinking_length_high">高</string>
     <string name="thinking_length_xhigh">極高</string>
-    <string name="thinking_length_requires_enable">請先啟用思考</string>
     <string name="custom_request_params_invalid_value">自訂參數值格式無效：%1$s</string>
     <string name="llm_param_temperature">temperature</string>
     <string name="llm_param_top_p">top_p</string>
     <string name="llm_param_top_k">top_k</string>
-    <string name="llm_param_enable_thinking">啟用思考</string>
-    <string name="thinking_mode_title">思考模式</string>
-    <string name="thinking_mode_format">思考模式：%1$s</string>
-    <string name="thinking_mode_model_default">跟隨模型預設</string>
-    <string name="thinking_mode_disabled">關閉思考</string>
     <string name="llm_param_frequency_penalty">frequency_penalty</string>
     <string name="llm_param_presence_penalty">presence_penalty</string>
 
@@ -289,7 +163,6 @@
     <string name="logs_empty">暫無日誌</string>
 
     <!-- Library / Entry -->
-    <string name="library_quick_actions">快捷入口</string>
     <string name="library_quick_actions_title">匯入與工具</string>
     <string name="import_anyway">仍然匯入</string>
     <string name="import_cancel">取消匯入</string>
@@ -300,21 +173,17 @@
     <string name="memory_size_unknown">未知</string>
     <string name="resource_continue_anyway">仍然繼續</string>
     <string name="resource_cancel">取消</string>
-    <string name="library_collection_label">Collection</string>
     <string name="library_collection_title">我的漫畫</string>
     <string name="library_sort_by_name">名稱</string>
     <string name="library_sort_by_time">時間</string>
     <string name="library_sort_order_asc">升序</string>
     <string name="library_sort_order_desc">降序</string>
-    <string name="library_action_panel_label">操作面板</string>
     <string name="library_pages_label">頁面列表</string>
-    <string name="floating_translate_button">懸浮窗翻譯</string>
     <string name="overlay_permission_required_title">需要懸浮窗權限</string>
     <string name="overlay_permission_required_message">請先授予懸浮窗權限，才能啟用懸浮球。</string>
     <string name="overlay_permission_failed_title">未取得懸浮窗權限</string>
     <string name="overlay_permission_failed_message">未檢測到懸浮窗權限，功能無法啟動。</string>
     <string name="overlay_exit_button">退出</string>
-    <string name="overlay_edit_mode_option_format">編輯模式：%1$s</string>
     <string name="overlay_swipe_translate_button">劃屏翻譯</string>
     <string name="overlay_add_bubble_button">新增氣泡</string>
     <string name="overlay_add_bubble_mode_active">正在框選氣泡</string>
@@ -329,8 +198,6 @@
     <string name="screen_capture_permission_required_title">需要螢幕擷取權限</string>
     <string name="screen_capture_permission_required_message">請授權螢幕擷取，用於識別目前螢幕文字區域。</string>
     <string name="screen_capture_permission_failed">未取得螢幕擷取權限，無法進行懸浮識別。</string>
-    <string name="common_on">開</string>
-    <string name="common_off">關</string>
     <string name="floating_progress_capturing">正在擷取螢幕…</string>
     <string name="floating_progress_detecting">正在檢測文字區域…</string>
     <string name="floating_progress_recognizing">正在識別文字（%1$d 個區域）…</string>
@@ -354,8 +221,6 @@
     <string name="create_collection">新建資料夾集合</string>
     <string name="create_chapter">新建子章節</string>
     <string name="create_entry_title">建立項目</string>
-    <string name="import_ehviewer">從漫畫資料夾匯入</string>
-    <string name="import_cbz">從 CBZ/ZIP/PDF 匯入</string>
     <string name="folder_name_hint">資料夾名稱</string>
     <string name="folder_create_failed">建立失敗，請檢查名稱</string>
     <string name="folder_empty">暫無漫畫資料夾</string>
@@ -434,19 +299,14 @@
     <string name="translation_source_german">德文</string>
     <string name="translation_source_italian">義大利文</string>
     <string name="translation_source_russian">俄文</string>
-    <string name="folder_use_vl_direct_translate">VL 整頁直譯</string>
     <string name="folder_use_vl_direct_translate_info_title">VL 整頁直譯說明</string>
-    <string name="folder_use_vl_direct_translate_info_desc">VL 整頁直譯說明</string>
     <string name="folder_use_vl_direct_translate_note">讓 AI 結合畫面直接翻譯，無需 OCR 辨識。需使用支援圖片輸入的模型。</string>
-    <string name="folder_use_vl_direct_translate_warning">已開啟 VL 整頁直譯，請使用支援圖片輸入的模型。</string>
     <string name="folder_vl_model_required">目前離線版本不支援 VL 整頁直譯。</string>
     <string name="folder_full_translate">全文速譯</string>
     <string name="folder_full_translate_info_title">全文速譯說明</string>
     <string name="folder_full_translate_info">開啟後，軟體會依裝置記憶體自動劃分處理視窗，條漫模式下銜接相鄰頁，並沿用已有譯名表。首張譯圖可能需要等待較久；想盡快看到譯文可關閉。</string>
     <string name="folder_full_translate_info_desc">全文速譯說明</string>
-    <string name="folder_glossary_processing">譯名處理</string>
     <string name="folder_glossary_processing_info_title">譯名處理說明</string>
-    <string name="folder_glossary_processing_info_desc">譯名處理說明</string>
     <string name="folder_glossary_processing_note">統一人名、地名等譯名。關閉後仍使用現有譯名，但不新增；全文速譯始終開啟此功能。</string>
     <string name="folder_only_translate_bubbles">僅翻譯氣泡</string>
     <string name="folder_only_translate_bubbles_info_title">僅翻譯氣泡說明</string>
@@ -494,7 +354,7 @@
     <string name="chapter_import_select_folders">選擇要匯入的子章節資料夾</string>
     <string name="chapter_import_source_title">選擇匯入方式</string>
     <string name="chapter_import_from_folder">從資料夾匯入</string>
-    <string name="chapter_import_from_file">從 CBZ/ZIP/PDF 檔案匯入</string>
+    <string name="chapter_import_from_file">從壓縮包或 PDF 檔案匯入</string>
     <string name="ehviewer_import_name_title">匯入後資料夾名稱</string>
     <string name="import_folder_exists">資料夾已存在，請換個名稱</string>
     <string name="chapter_import_no_folders">所選目錄下沒有可匯入的子章節資料夾</string>
@@ -509,14 +369,14 @@
     <string name="avif_conversion_progress">正在將 AVIF 圖片轉換為 PNG…</string>
 
     <!-- Import / CBZ -->
-    <string name="cbz_import_failed">CBZ/ZIP 匯入失敗，請重試</string>
+    <string name="cbz_import_failed">壓縮包匯入失敗，請重試</string>
     <string name="cbz_import_cannot_read">無法讀取所選壓縮包，請確認檔案存在且可存取。</string>
-    <string name="cbz_import_invalid_archive">所選檔案不是有效的 CBZ/ZIP 壓縮包，或檔案已損壞。</string>
+    <string name="cbz_import_invalid_archive">所選檔案不是有效的 ZIP/CBZ、RAR/CBR 或 7Z/CB7 壓縮包，或檔案已損壞。</string>
     <string name="cbz_import_too_many_entries">壓縮包條目過多，無法匯入。</string>
     <string name="cbz_import_entry_too_large">壓縮包中的圖片檔案過大，無法匯入。</string>
-    <string name="cbz_import_failed_unknown">CBZ/ZIP 匯入失敗，請確認檔案未損壞後重試。</string>
+    <string name="cbz_import_failed_unknown">壓縮包匯入失敗，請確認檔案未損壞後重試。</string>
     <string name="cbz_import_no_images">壓縮包中未找到可匯入圖片</string>
-    <string name="cbz_import_done">CBZ/ZIP 匯入完成，已匯入 %1$d 張圖片</string>
+    <string name="cbz_import_done">壓縮包匯入完成，已匯入 %1$d 張圖片</string>
     <string name="pdf_import_failed">PDF 匯入失敗，請重試</string>
     <string name="pdf_import_cannot_open">無法開啟 PDF 檔案，請確認檔案未損壞、未加密且格式有效。</string>
     <string name="pdf_import_too_many_pages">PDF 頁數過多（超過 750 頁），無法匯入。</string>
@@ -562,7 +422,6 @@
     <string name="model_response_truncated">模型回應達到輸出長度上限。請檢查「AI 參數設定」中的「單次請求輸出上限」及服務商的限制。若已開啟思考，可嘗試縮短思考長度或關閉思考後重試。</string>
     <string name="model_text_budget_exceeded">本次請求超出已設定的模型輸入或輸出額度。請縮短內容或檢查模型能力設定。</string>
     <string name="model_text_budget_exhausted">本次請求已用盡共用的重試次數或時間預算。</string>
-    <string name="model_response_blank_bubbles">模型返回空白結果：%1$s 模式下有 %2$d 個氣泡未返回有效翻譯內容。</string>
     <string name="error_page_prefix">頁面：</string>
     <string name="translation_continue">重試</string>
     <string name="translation_skip">跳過</string>
@@ -613,7 +472,6 @@
 
     <!-- Update -->
     <!-- About / Crash / Permission -->
-    <string name="about_button">關於與鳴謝</string>
     <string name="about_page_title">關於與鳴謝</string>
     <string name="about_navigate_back">返回</string>
     <string name="about_version_format">版本 %1$s</string>
@@ -648,14 +506,11 @@
     <string name="global_progress_in_progress">%1$s中</string>
     <string name="global_progress_count">%1$s %2$d/%3$d</string>
     <string name="floating_region_full_screen">全螢幕</string>
-    <string name="floating_region_margin_value">%1$s：%2$d</string>
         <string name="floating_menu_open_settings">開啟設定</string>
-    <string name="floating_translation_count_format">%1$d 則</string>
     <string name="floating_region_hint_drag">拖曳框選辨識區域，選區外不會被辨識</string>
     <string name="floating_region_hint_selected">辨識區域 %1$d × %2$d，可拖曳調整</string>
     <string name="floating_region_reset">重選</string>
     <string name="floating_region_done">完成</string>
-    <string name="floating_region_configuration_note">拖曳框選後點選確認，下次翻譯生效。可重新框選，寬高均不能小於螢幕的 10%。</string>
     <string name="folder_style_follow_global">跟隨全域文風</string>
     <string name="folder_style_note">關閉「跟隨全域」後，可單獨設定文風；合集內章節共用。留空則不附加文風要求。</string>
     <string name="floating_capture_protected">螢幕畫面為空或可能受擷取限制，無法辨識。請切換至允許擷取螢幕的頁面後重試。</string>
@@ -668,16 +523,6 @@
     <string name="backup_export_continue">選擇儲存位置</string>
     <string name="ocr_api_supplement">AI OCR 補充模式（低信心度區域使用 API 辨識）</string>
     <string name="ocr_manual_api">手動框選氣泡預設使用 API OCR</string>
-    <string name="ocr_supplement_level_label">AI OCR 補充強度：%1$s</string>
-    <string name="ocr_supplement_off">關閉</string>
-    <string name="ocr_supplement_low">低級</string>
-    <string name="ocr_supplement_medium">中級</string>
-    <string name="ocr_supplement_high">高級</string>
-    <string name="ocr_supplement_off_description">僅使用本機 OCR，不呼叫補充 API。</string>
-    <string name="ocr_supplement_low_description">僅在信心度未達本機合格門檻或辨識為空時，使用 API 重新辨識整塊區域。</string>
-    <string name="ocr_supplement_medium_description">同時複核信心度偏低的區域，提升辨識品質；API 請求會增加。</string>
-    <string name="ocr_supplement_high_description">更積極地複核品質不佳的區域；API 請求和耗時可能明顯增加。</string>
-    <string name="local_ocr_concurrency_hint">本機 OCR 並行數 (0=自動, 1–8)</string>
     <string name="reading_save_failed">閱讀頁儲存失敗</string>
     <string name="custom_prompt_title">自訂提示詞</string>
     <string name="custom_prompt_mode">提示詞模式</string>
@@ -685,10 +530,6 @@
     <string name="custom_prompt_import">匯入 JSON</string>
     <string name="custom_prompt_export">匯出 JSON</string>
     <string name="custom_prompt_reset">還原目前模式內建提示詞</string>
-    <string name="custom_prompt_reset_confirm">確定還原目前模式的內建提示詞？已儲存的自訂內容將被移除。</string>
-    <string name="custom_prompt_save">儲存目前模式</string>
-    <string name="custom_prompt_saved">已儲存目前模式提示詞</string>
-    <string name="custom_prompt_error">操作失敗。請檢查檔案權限及 JSON：最大 256 KiB；欄位和型別須與內建範本一致，不得有重複鍵、額外欄位或非標準 JSON 註解；範例須包含 role 和非空 content，role 僅限 system、user、assistant；保留 {{STYLE_HINT}} 和 {{TARGET_LANGUAGE}} 目標語言變數。</string>
     <string-array name="custom_prompt_modes">
         <item>一般翻譯</item>
         <item>全文速譯</item>
@@ -700,27 +541,15 @@
     </string-array>
     <string name="floating_only_bubbles_on">僅識別氣泡：開</string>
     <string name="floating_only_bubbles_off">僅識別氣泡：關</string>
-    <string name="local_network_permission_button">授權存取區域網路 AI / OCR 服務</string>
-    <string name="local_network_permission_description">Android 17 需要區域網路權限才能連線至本機 AI 或 OCR 服務。你可以在應用程式設定中授予鄰近裝置權限。</string>
-    <string name="local_network_open_settings">開啟應用程式設定</string>
-    <string name="local_network_permission_granted">已授予區域網路存取權限</string>
     <string name="normal_bubble_text_fill_percent_label" formatted="false">一般氣泡文字填充比例</string>
     <string name="normal_bubble_free_text_fill_percent_label" formatted="false">游離氣泡文字填充比例</string>
     <string name="floating_bubble_text_fill_percent_label" formatted="false">懸浮視窗氣泡文字填充比例</string>
     <string name="bubble_text_fill_percent_range" formatted="false">20–100（%）</string>
     <string name="bubble_text_fill_percent_note" formatted="false">100% 使用自動調整字級，降低比例可縮小文字；20% 為自動字級的五分之一。不會改變氣泡大小。</string>
-    <string name="model_context_title">模型上下文設定</string>
-    <string name="model_context_scope">供應商：%1$s\n模型：%2$s\n位址：%3$s</string>
-    <string name="model_context_unsaved">目前設定（未存為供應商）</string>
-    <string name="model_context_unknown">未設定</string>
     <string name="model_context_input">最大輸入（token）</string>
     <string name="model_context_output">最大輸出（token）</string>
     <string name="model_context_total">總上下文（token）</string>
     <string name="model_context_note">請依服務商公布的能力填寫。留空的上限由服務端決定，應用程式依已填寫的上限為文字工作分批。模型回報超限時，應用程式會按完整頁面縮小批次。\n\n此處填寫的是模型能力。如需指定請求的輸出額度，請填寫「AI 參數設定」中的「單次請求輸出上限」。設定僅適用於目前的供應商、位址、介面格式和模型。</string>
-    <string name="model_context_invalid">請輸入 1–2147483647 的整數，留空使用預設值。</string>
-    <string name="model_context_clear">清空</string>
-    <string name="model_context_save_failed">儲存失敗或目前模型設定已變更，請重新開啟後再試。</string>
-    <string name="model_context_missing_identity">請先填寫模型名稱和介面位址。</string>
     <string name="llm_param_max_output_tokens">單次請求輸出上限（token）</string>
     <string name="reading_page_jump_title">跳轉到指定頁面</string>
     <string name="reading_back_to_library">返回漫畫庫</string>
@@ -732,38 +561,15 @@
     <string name="custom_prompt_pack_export">匯出提示詞包</string>
     <string name="custom_prompt_pack_import">匯入提示詞包</string>
     <string name="custom_prompt_pack_hint">ZIP 包包含目前語言的所有模式（含草稿）。匯入成功後立即覆寫並儲存目前語言的全部模式。</string>
-    <string name="custom_prompt_pack_imported">已匯入並儲存目前語言的所有模式提示詞</string>
-    <string name="custom_prompt_pack_error">提示詞包操作失敗。請檢查檔案權限；ZIP 根目錄須包含全部 7 個模式的 JSON 檔案，不可重複或包含其他檔案，每個檔案不得超過 256 KiB，並須符合對應模式的提示詞協定。</string>
-    <string name="ai_catalog_button">AI 配置</string>
-    <string name="ai_roles_button">設定目前翻譯主 AI</string>
     <string name="ai_ocr_model">選擇 OCR 模型</string>
-    <string name="ai_no_visual">暫無支援視覺輸入的模型</string>
-    <string name="ai_main_model">主翻譯 AI</string>
-    <string name="ai_vl_model">VL 翻譯 AI</string>
-    <string name="ai_follow_main">跟隨主翻譯 AI</string>
-    <string name="ai_new_provider">新增 API 供應商</string>
-    <string name="ai_switch_provider">切換供應商</string>
-    <string name="ai_delete_provider">刪除 %1$s 及其下的 %2$d 個模型？</string>
-    <string name="ai_vision">視覺輸入</string>
-    <string name="ai_reasoning">思考能力</string>
-    <string name="ai_efforts">支援的思考程度</string>
-    <string name="ai_effort">使用的思考程度</string>
-    <string name="ai_supported">支援</string>
-    <string name="ai_unsupported">不支援</string>
     <string name="ai_vl_disabled">目前離線版本僅支援離線文字翻譯，已使用離線翻譯繼續。</string>
-    <string name="ai_invalid_value">請輸入有效值</string>
-    <string name="ai_none">尚未選擇模型</string>
-    <string name="ai_lookup">正在查詢 Models.dev…</string>
-    <string name="ai_missing_metadata">未找到明確的模型資訊，請手動設定。</string>
     <string name="translation_target_language_button">翻譯目標語言</string>
-    <string name="translation_target_language_button_format">翻譯目標語言：%1$s</string>
     <string name="translation_target_language_dialog_title">設定翻譯目標語言</string>
     <string name="translation_target_language_saved">翻譯目標語言已更新為 %1$s</string>
         <string name="quick_import_folder">匯入資料夾</string>
     <string name="quick_import_archive">匯入壓縮檔</string>
     <string name="quick_floating">懸浮翻譯</string>
     <string name="overlay_translate_screen_button">翻譯目前畫面</string>
-    <string name="overlay_edit_translation_button">編輯譯文</string>
     <string name="floating_only_bubbles_label">僅辨識氣泡</string>
     <string name="settings_gesture_options">更多手勢與效能</string>
     <string name="language_japanese">日語</string>
@@ -802,4 +608,44 @@
     <string name="floating_bubble_render_summary">不透明度 %1$d%% · %2$s</string>
     <string name="floating_overlay_mode_short_translucent">半透明穿透</string>     <string name="floating_overlay_mode_short_opaque">不透明凍結</string>
     <string name="about_offline_engine">離線翻譯引擎：VoxNexus-MT-0.6B\nPowered by VoxNexus</string>
+    <string name="cbz_import_password_protected">此壓縮包已加密，請先解除密碼保護後重試。</string>
+    <string name="folder_quality_check">譯後質檢</string>
+    <string name="quality_check_running">正在檢查譯文…</string>
+    <string name="quality_check_title">譯後質檢清單</string>
+    <string name="quality_check_summary">共檢查 %1$d 頁：%2$d 頁通過，%3$d 頁需關注</string>
+    <string name="quality_check_all_ok">共檢查 %1$d 頁，全部通過。沒有發現未翻譯、失敗或過期的頁面。</string>
+    <string name="quality_check_redo">重新檢測</string>
+    <string name="quality_check_close">關閉</string>
+    <string name="quality_check_item">第 %1$d 頁 · %2$s</string>
+    <string name="quality_check_chapter_item">%1$s · 第 %2$d 頁 · %3$s</string>
+    <string name="quality_issue_failed">翻譯失敗</string>
+    <string name="quality_issue_partial">部分氣泡待翻譯</string>
+    <string name="quality_issue_untranslated">未翻譯</string>
+    <string name="quality_issue_empty">有原文但無譯文</string>
+    <string name="quality_issue_stale">原圖已變更，譯文可能過期</string>
+    <string name="settings_engine_self_check_title">離線引擎自檢</string>
+    <string name="settings_engine_self_check_value">檢查模型、OCR 與翻譯引擎</string>
+    <string name="engine_self_check_checking">正在檢查離線引擎…</string>
+    <string name="engine_self_check_status_ready">全部就緒</string>
+    <string name="engine_self_check_status_incomplete">有缺失項</string>
+    <string name="engine_self_check_component_ready">✓ %1$s：就緒</string>
+    <string name="engine_self_check_component_missing">✗ %1$s：缺失</string>
+    <string name="engine_self_check_component_optional">– %1$s：未內建（可選）</string>
+    <string name="engine_component_detection">版面與氣泡檢測模型</string>
+    <string name="engine_component_ocr">本地 OCR 文字識別模型</string>
+    <string name="engine_component_korean">韓語 OCR 模型</string>
+    <string name="engine_component_translation">VoxNexus 離線翻譯模型</string>
+    <string name="engine_component_native">文字修補與排版原生元件</string>
+    <string name="engine_self_check_warmup">預熱引擎</string>
+    <string name="engine_self_check_redetect">重新檢測</string>
+    <string name="engine_self_check_warming">正在預熱離線引擎…</string>
+    <string name="engine_self_check_warm_done">離線引擎已預熱，首次翻譯將更快就緒。</string>
+    <string name="engine_self_check_warm_failed">引擎預熱失敗，請查看日誌或重新檢查模型。</string>
+    <string name="library_resume_task_title">繼續上次任務</string>
+    <string name="library_resume_task_detail">%1$s · 已完成的頁面會自動跳過</string>
+    <string name="library_resume_task_batch">%1$d 個資料夾</string>
+    <string name="library_resume_task_missing">上次任務的資料夾或圖片已不存在，無法繼續。</string>
+    <string name="library_resume_task_dismissed">已忽略上次任務</string>
+    <string name="library_resume_task_dismiss">忽略上次任務</string>
+    <string name="translation_canceled_resumable">已取消翻譯，可在書庫首頁繼續上次任務</string>
 </resources>

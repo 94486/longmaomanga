@@ -101,6 +101,27 @@ internal class LibraryViewModel(
         }
     }
 
+    /** Refreshes cached display badges for folders touched by a finished background task. */
+    fun refreshFolderStatuses(folders: Collection<File>) {
+        if (folders.isEmpty()) return
+        val targets = LinkedHashSet<File>()
+        for (folder in folders) {
+            targets += folder.absoluteFile
+            folder.absoluteFile.parentFile
+                ?.takeIf { repository.isCollectionFolder(it) }
+                ?.let(targets::add)
+        }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                for (folder in targets) {
+                    currentCoroutineContext().ensureActive()
+                    if (folder.exists()) loader.refreshFolderStatusFromDisk(folder)
+                }
+            }
+            loadFolders()
+        }
+    }
+
     fun loadImages(folder: File) {
         if (state.value.folder != folder) return
         val generation = ++contentGeneration

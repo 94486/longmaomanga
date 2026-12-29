@@ -22,7 +22,6 @@ import com.manga.translate.model.FloatingBallGestureAction
 import com.manga.translate.model.ThemeMode
 import com.manga.translate.model.TranslationResult
 import com.manga.translate.settings.SettingsStore
-import com.manga.translate.theming.ThemePaletteRuntime
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -395,7 +394,7 @@ class FloatingControllerUiTest {
         }
     }
 
-    @Test fun overlayHonorsExplicitThemeAndCustomTextColor() {
+    @Test fun overlayHonorsExplicitThemeAndButtonTextColor() {
         val controller = Robolectric.buildService(FloatingBallOverlayService::class.java).create()
         try {
             val service = controller.get()
@@ -413,7 +412,6 @@ class FloatingControllerUiTest {
                 assertNotEquals(0, color)
             }
         } finally {
-            ThemePaletteRuntime.clear()
             controller.destroy()
         }
     }

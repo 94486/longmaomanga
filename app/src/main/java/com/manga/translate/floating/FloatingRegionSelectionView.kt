@@ -18,8 +18,8 @@ internal class FloatingRegionSelectionView(
     initialSelection: RectF
 ) : View(context) {
     private val density = resources.displayMetrics.density
-    private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x990B0D12.toInt() }
-    private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x24D2573E }
+    private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x9914100D.toInt() }
+    private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x24B25C4B }
     private val outerStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2.4f * density
@@ -28,11 +28,11 @@ internal class FloatingRegionSelectionView(
     private val innerStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
-        color = 0xE6D2573E.toInt()
+        color = 0xE6B25C4B.toInt()
     }
     private val handleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xFFD2573E.toInt()
+        color = 0xFFB25C4B.toInt()
     }
     private val handleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -41,7 +41,7 @@ internal class FloatingRegionSelectionView(
     }
     private val labelBackgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xE6171A22.toInt()
+        color = 0xE61A1512.toInt()
     }
     private val labelTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()

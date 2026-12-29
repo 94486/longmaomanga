@@ -405,7 +405,7 @@ class FloatingBallOverlayService : Service() {
             manager.createNotificationChannel(channel)
         }
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_translate)
             .setContentTitle(getString(R.string.floating_service_title))
             .setContentText(getString(R.string.floating_service_message))
             .setOngoing(true)
@@ -455,8 +455,8 @@ class FloatingBallOverlayService : Service() {
             )
             background = GradientDrawable().apply {
                 cornerRadius = 20f * density
-                setColor(0xF2171A22.toInt())
-                setStroke((1f * density).toInt().coerceAtLeast(1), 0x33FFFFFF)
+                setColor(0xF21A1512.toInt())
+                setStroke((1f * density).toInt().coerceAtLeast(1), 0x33FFF6EC)
             }
             visibility = View.GONE
         }
@@ -894,8 +894,10 @@ class FloatingBallOverlayService : Service() {
 
     private fun createMenuHeader(): View {
         val density = resources.displayMetrics.density
-        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF221E1A.toInt())
-        val muted = resolveFloatingMenuColor(R.attr.mutedTextColor, 0xFF6B6257.toInt())
+        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF26221E.toInt())
+        val muted = resolveFloatingMenuColor(R.attr.mutedTextColor, 0xFF6E675F.toInt())
+        val primaryAction = ContextCompat.getColor(controllerThemeContext, R.color.primary_action)
+        val primaryActionEnd = ContextCompat.getColor(controllerThemeContext, R.color.primary_action_end)
         val header = LinearLayout(controllerThemeContext).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -915,7 +917,7 @@ class FloatingBallOverlayService : Service() {
             includeFontPadding = false
             background = GradientDrawable().apply {
                 cornerRadius = 10f * density
-                colors = intArrayOf(0xFFBE4C35.toInt(), 0xFF8F3A2A.toInt())
+                colors = intArrayOf(primaryAction, primaryActionEnd)
             }
             layoutParams = LinearLayout.LayoutParams((32f * density).toInt(), (32f * density).toInt())
         }
@@ -979,9 +981,9 @@ class FloatingBallOverlayService : Service() {
     ): MenuRow {
         val density = resources.displayMetrics.density
         val menuContext = controllerThemeContext
-        val accent = resolveFloatingMenuColor(android.R.attr.colorAccent, 0xFFB23A2A.toInt())
-        val error = resolveFloatingMenuColor(android.R.attr.colorError, 0xFFDC2626.toInt())
-        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF221E1A.toInt())
+        val accent = resolveFloatingMenuColor(android.R.attr.colorAccent, 0xFFA24C3B.toInt())
+        val error = resolveFloatingMenuColor(android.R.attr.colorError, 0xFFC24136.toInt())
+        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF26221E.toInt())
         val iconColor = when {
             primary -> 0xFFFFFFFF.toInt()
             destructive -> error
@@ -1125,9 +1127,9 @@ class FloatingBallOverlayService : Service() {
     ): ActionTile {
         val density = resources.displayMetrics.density
         val menuContext = controllerThemeContext
-        val accent = resolveFloatingMenuColor(android.R.attr.colorAccent, 0xFFB23A2A.toInt())
-        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF221E1A.toInt())
-        val tileColor = resolveFloatingMenuColor(R.attr.surfaceAltColor, 0xFFF2EADC.toInt())
+        val accent = resolveFloatingMenuColor(android.R.attr.colorAccent, 0xFFA24C3B.toInt())
+        val textColor = resolveFloatingMenuColor(R.attr.dialogTextColor, 0xFF26221E.toInt())
+        val tileColor = resolveFloatingMenuColor(R.attr.surfaceAltColor, 0xFFEEE8DC.toInt())
         val root = LinearLayout(menuContext).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -1180,7 +1182,7 @@ class FloatingBallOverlayService : Service() {
 
     private fun createMenuDivider(): View {
         val density = resources.displayMetrics.density
-        val outline = resolveFloatingMenuColor(R.attr.outlineColor, 0xFFE5DAC8.toInt())
+        val outline = resolveFloatingMenuColor(R.attr.outlineColor, 0xFFDED6C8.toInt())
         return View(controllerThemeContext).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,

@@ -277,9 +277,15 @@ class TranslationKeepAliveService : Service() {
                 }
                 translationJob = null
                 taskRegistry.finishTranslation()
+                val terminalState = GlobalTaskProgressStore.state.value.takeIf { it.taskId == progress.taskId }
+                val completedSuccessfully = failure == null &&
+                    terminalState?.terminal == true && !terminalState.canceled && !terminalState.error
                 GlobalTaskProgressStore.release(progress.taskId)
                 LibraryUiBridge.clearModelErrors(progress.taskId)
                 maybeNotifyTranslationFinished()
+                if (completedSuccessfully && descriptor.mode != TranslationTaskPersistence.MODE_TYPESET) {
+                    taskPersistence.clearResumable()
+                }
                 taskPersistence.clear()
                 releaseLocalModelLease()
                 releaseWakeLock()
@@ -611,7 +617,7 @@ class TranslationKeepAliveService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val notification = NotificationCompat.Builder(context, ALERT_CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.stat_notify_error)
+                .setSmallIcon(R.drawable.ic_stat_translate)
                 .setContentTitle(context.getString(R.string.model_response_failed_title))
                 .setContentText(context.getString(R.string.model_error_attention_message))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -693,7 +699,7 @@ class TranslationKeepAliveService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_menu_upload)
+                .setSmallIcon(R.drawable.ic_stat_translate)
                 .setContentTitle(title)
                 .setContentText(content)
                 .setSubText(message)
@@ -742,11 +748,6 @@ class TranslationKeepAliveService : Service() {
                 requestCode = RESULT_NOTIFICATION_REQUEST_CODE
             )
             val isSuccess = !isError && !isCanceled
-            val icon = when {
-                isError -> android.R.drawable.stat_notify_error
-                isCanceled -> android.R.drawable.ic_menu_close_clear_cancel
-                else -> android.R.drawable.stat_sys_upload_done
-            }
             val category = when {
                 isError -> NotificationCompat.CATEGORY_ERROR
                 else -> NotificationCompat.CATEGORY_STATUS
@@ -759,7 +760,7 @@ class TranslationKeepAliveService : Service() {
                 context,
                 if (isSuccess) SUCCESS_RESULT_CHANNEL_ID else RESULT_CHANNEL_ID
             )
-                .setSmallIcon(icon)
+                .setSmallIcon(R.drawable.ic_stat_translate)
                 .setContentTitle(resultTitle)
                 .setContentText(context.getString(R.string.translation_result_message, taskLabel))
                 .setStyle(

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 状态栏通知小图标：纯白单色剪影，由系统着色。龙猫头剪影 + 摊开的书。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 左耳 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M6.3,8.4 C5.0,7.5 4.5,5.8 5.4,4.8 C6.5,3.8 8.4,4.7 9.5,6.3 L10.1,7.6 Z" />
+    <!-- 右耳 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17.7,8.4 C19.0,7.5 19.5,5.8 18.6,4.8 C17.5,3.8 15.6,4.7 14.5,6.3 L13.9,7.6 Z" />
+    <!-- 头部剪影，挖空双眼 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,6.6 C15.5,6.6 18.3,9.1 18.3,12.4 C18.3,14.8 17.6,16.8 16.4,18.2 L7.6,18.2 C6.4,16.8 5.7,14.8 5.7,12.4 C5.7,9.1 8.5,6.6 12,6.6 Z M9.4,11.7 a1.05,1.35 0 1 0 2.1,0 a1.05,1.35 0 1 0 -2.1,0 Z M12.5,11.7 a1.05,1.35 0 1 0 2.1,0 a1.05,1.35 0 1 0 -2.1,0 Z" />
+    <!-- 摊开的书，挖空书脊 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M3.4,19.3 C6.1,18.4 9.2,18.7 12,20.2 C14.8,18.7 17.9,18.4 20.6,19.3 L20.6,21.6 C17.9,20.7 14.8,21.0 12,22.4 C9.2,21.0 6.1,20.7 3.4,21.6 Z M11.35,19.5 L12.65,19.5 L12.65,22.6 L11.35,22.6 Z" />
+</vector>

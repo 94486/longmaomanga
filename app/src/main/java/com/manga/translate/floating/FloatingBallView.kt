@@ -15,7 +15,7 @@ import android.view.animation.LinearInterpolator
 import kotlin.math.min
 
 /**
- * 悬浮球：品牌靛蓝渐变球体 + 「译」字，外圈显示识别/翻译状态。
+ * 悬浮球：品牌朱砂渐变球体 + 「译」字，外圈显示识别/翻译状态。
  * BUSY 旋转弧、DONE 绿色环、EMPTY 琥珀色环、ERROR 红色环，终态短暂显示后回到 IDLE。
  */
 open class FloatingBallView @JvmOverloads constructor(
@@ -134,7 +134,7 @@ open class FloatingBallView @JvmOverloads constructor(
         // 渐变球体
         fillPaint.shader = LinearGradient(
             cx - radius, cy - radius, cx + radius, cy + radius,
-            intArrayOf(0xFFD96C4F.toInt(), 0xFFBE4E35.toInt(), 0xFF983623.toInt()),
+            intArrayOf(0xFFC9634E.toInt(), 0xFFAD5140.toInt(), 0xFF8C4133.toInt()),
             null, Shader.TileMode.CLAMP
         )
         fillPaint.alpha = 0xFF
@@ -158,12 +158,12 @@ open class FloatingBallView @JvmOverloads constructor(
                 ringPaint.strokeWidth = 3.0f * density
                 canvas.drawArc(ringRect, ringAngle, 260f, false, ringPaint)
             }
-            State.DONE -> drawFullRing(canvas, 0xFF34D399.toInt())
-            State.EMPTY -> drawFullRing(canvas, 0xFFFBBF24.toInt())
-            State.ERROR -> drawFullRing(canvas, 0xFFF87171.toInt())
+            State.DONE -> drawFullRing(canvas, 0xFF5F8F6B.toInt())
+            State.EMPTY -> drawFullRing(canvas, 0xFFD9A04A.toInt())
+            State.ERROR -> drawFullRing(canvas, 0xFFD9534A.toInt())
             State.IDLE -> when (sessionDisplay) {
-                SessionDisplay.TRANSLATION -> drawFullRing(canvas, 0xFF10B981.toInt())
-                SessionDisplay.ORIGINAL -> drawFullRing(canvas, 0xFF64748B.toInt())
+                SessionDisplay.TRANSLATION -> drawFullRing(canvas, 0xFF5F8F6B.toInt())
+                SessionDisplay.ORIGINAL -> drawFullRing(canvas, 0xFF8A7A6A.toInt())
                 SessionDisplay.NONE -> {
                     ringPaint.color = 0x4DFFFFFF
                     ringPaint.strokeWidth = 1.8f * density
@@ -182,8 +182,8 @@ open class FloatingBallView @JvmOverloads constructor(
         val badgeCx = cx + radius * 0.66f
         val badgeCy = cy + radius * 0.66f
         badgeFillPaint.color = when (sessionDisplay) {
-            SessionDisplay.TRANSLATION -> 0xFF10B981.toInt()
-            else -> 0xFF64748B.toInt()
+            SessionDisplay.TRANSLATION -> 0xFF5F8F6B.toInt()
+            else -> 0xFF8A7A6A.toInt()
         }
         badgeStrokePaint.strokeWidth = 1.6f * density
         canvas.drawCircle(badgeCx, badgeCy, badgeRadius, badgeFillPaint)
