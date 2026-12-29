@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.manga.translate.R
+import com.manga.translate.model.FolderStatus
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -83,6 +84,9 @@ class ImportCoordinatorTest {
             assertEquals(listOf(context.getString(R.string.cbz_import_done, 1)), ui.successes)
             val folder = repository.listFolders().single { it != collection }
             assertArrayEquals(imageBytes, repository.listImages(folder).single().readBytes())
+            assertEquals(1, preferences.getCachedFolderStats(folder)?.imageCount)
+            assertEquals(FolderStatus.UNTRANSLATED, preferences.getCachedFolderStatus(folder))
+            assertTrue(ui.refreshFoldersCount >= 1)
         } finally {
             scope.cancel()
         }
@@ -92,6 +96,7 @@ class ImportCoordinatorTest {
         val errors = mutableListOf<Int>()
         val successes = mutableListOf<String>()
         var onShowProgress: () -> Unit = {}
+        var refreshFoldersCount = 0
 
         override fun showToast(resId: Int) { errors.add(resId) }
         override fun showToastMessage(message: String) { successes.add(message) }
@@ -106,7 +111,7 @@ class ImportCoordinatorTest {
             onRetry: (() -> Unit)?,
             onSkip: (() -> Unit)?
         ) = Unit
-        override fun refreshFolders() = Unit
+        override fun refreshFolders() { refreshFoldersCount += 1 }
         override fun refreshImages(folder: File) = Unit
         override fun isUiAttached() = true
         override fun isFragmentActive() = true

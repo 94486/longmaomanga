@@ -317,9 +317,15 @@ class TranslationKeepAliveService : Service() {
             } catch (e: Exception) {
                 AppLogger.log("Typesetting", "Folder preparation failed", e)
                 progress.fail(title, getString(R.string.typeset_failed))
+                LibraryUiBridge.dispatch(progress.taskId) {
+                    LibraryUiBridge.showToast(R.string.typeset_failed)
+                }
             } catch (e: LinkageError) {
                 AppLogger.log("Typesetting", "Native runtime unavailable", e)
                 progress.fail(title, getString(R.string.typeset_failed))
+                LibraryUiBridge.dispatch(progress.taskId) {
+                    LibraryUiBridge.showToast(R.string.typeset_failed)
+                }
             }
         }
         val cancellation = TranslationCancellationRegistry.register {

@@ -29,6 +29,7 @@
         app:layout_constraintBottom_toTopOf="@id/library_selection_actions">
 
         <com.manga.translate.platform.SafeNestedScrollView
+            android:id="@+id/library_scroll"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:clipChildren="false"

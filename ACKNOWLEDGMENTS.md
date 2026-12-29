@@ -1,6 +1,6 @@
 # 鸣谢与第三方组件 — LongMaoManga Offline Fork
 
-> 更新日期：2026-12-28  
+> 更新日期：2026-12-29  
 > 本文件是面向开发与维护的完整鸣谢/来源索引；正式许可义务、免责声明和原生库风险说明以 `THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md` 为准。
 
 ## 原项目
@@ -22,6 +22,7 @@
 |---|---|---|
 | 双标签气泡/文字分割模型（`mixed-dual-s-e5_float16.tflite`） | 基于 Ultralytics YOLO26s-seg 训练，<https://github.com/ultralytics/ultralytics> | AGPL-3.0（与本项目整体许可兼容） |
 | PP-OCRv6 Small LiteRT 模型与字符表 | <https://huggingface.co/litert-community/PP-OCRv6-Small-LiteRT>（上游 PaddleOCR） | Apache-2.0 |
+| Comic Text Mask 文字笔画蒙版模型（`comic-text-mask.tflite`） | 作者 TareHimself，<https://github.com/TareHimself/comic-text-mask>（随包许可文本见 `assets/models/typesetting/LICENSE`） | MIT |
 | 可选韩文 OCR 模型（当前未打包） | <https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx> | Apache-2.0 |
 | OpenCV 4.12.0（Java/Android 及 `libopencv_java4.so`） | <https://opencv.org/> | Apache-2.0 |
 | OpenCV FSR 文字修补（`inpainting_fsr.impl.hpp`，`libtypeset_fsr.so`） | OpenCV Contrib 4.12.0 `xphoto`，<https://github.com/opencv/opencv_contrib/tree/4.12.0/modules/xphoto/src> | Apache-2.0（`assets/licenses/opencv-fsr.txt`） |

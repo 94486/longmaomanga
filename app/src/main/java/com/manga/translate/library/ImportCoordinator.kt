@@ -128,15 +128,15 @@ internal class ImportCoordinator(
                             importedFolder,
                             images
                         )
+                        preferencesGateway.setCachedFolderStatus(
+                            importedFolder,
+                            FolderStatus.UNTRANSLATED
+                        )
+                        preferencesGateway.setCachedFolderStats(
+                            importedFolder,
+                            imageCount = images.size
+                        )
                         if (targetCollection != null) {
-                            preferencesGateway.setCachedFolderStatus(
-                                importedFolder,
-                                FolderStatus.UNTRANSLATED
-                            )
-                            preferencesGateway.setCachedFolderStats(
-                                importedFolder,
-                                imageCount = images.size
-                            )
                             preferencesGateway.setCachedFolderStatus(
                                 targetCollection,
                                 FolderStatus.UNTRANSLATED

@@ -280,6 +280,7 @@ internal class FolderTranslationCoordinator(
             onFinished = {
                 cacheCollectionStatus(collectionFolder)
                 ui.refreshImages(collectionFolder)
+                ui.refreshFolders()
             }
         )
     }
@@ -470,6 +471,7 @@ internal class FolderTranslationCoordinator(
                 val pendingImages = resolvePendingImages(images, force)
                 if (pendingImages.isEmpty()) {
                     cacheFolderStatusAfterTranslation(folder, images, failed = false)
+                    ui.refreshFolders()
 
                     taskProgress.complete(
                         appContext.getString(R.string.translation_keepalive_title),
@@ -528,6 +530,14 @@ internal class FolderTranslationCoordinator(
                 )
                 failed = standardExecution.hasFailures
 
+                AppLogger.log(
+                    "Library",
+                    "Folder translation ${if (failed) "completed with failures" else "completed"}: ${folder.name}"
+                )
+                scheduler.finalizeFolderProgress(folder, failed)
+                cacheFolderStatusAfterTranslation(folder, images, failed)
+                ui.refreshImages(folder)
+                ui.refreshFolders()
                 if (failed) {
                     taskProgress.fail(
                         appContext.getString(R.string.translation_keepalive_title),
@@ -539,18 +549,12 @@ internal class FolderTranslationCoordinator(
                         appContext.getString(R.string.translation_done)
                     )
                 }
-                AppLogger.log(
-                    "Library",
-                    "Folder translation ${if (failed) "completed with failures" else "completed"}: ${folder.name}"
-                )
-                scheduler.finalizeFolderProgress(folder, failed)
-                cacheFolderStatusAfterTranslation(folder, images, failed)
-                ui.refreshImages(folder)
             } catch (e: LlmRequestException) {
                 failed = true
                 AppLogger.log("Library", "Translation aborted for folder ${folder.name}", e)
                 ui.showApiError(e.errorCode.value, e.responseBody)
                 cacheFolderStatusAfterTranslation(folder, images, failed = true)
+                ui.refreshFolders()
 
                 taskProgress.fail(
                     appContext.getString(R.string.translation_keepalive_title),
@@ -563,6 +567,7 @@ internal class FolderTranslationCoordinator(
                     AppLogger.log("Library", "Folder translation canceled: ${folder.name}")
 
                     ui.showToast(R.string.translation_canceled_resumable)
+                    ui.refreshFolders()
                     taskProgress.cancel(
                         appContext.getString(R.string.translation_keepalive_title),
                         appContext.getString(R.string.translation_canceled)
@@ -575,6 +580,7 @@ internal class FolderTranslationCoordinator(
                 AppLogger.log("Library", "Folder translation crashed: ${folder.name}", e)
                 failed = true
                 cacheFolderStatusAfterTranslation(folder, images, failed = true)
+                ui.refreshFolders()
 
                 taskProgress.fail(
                     appContext.getString(R.string.translation_keepalive_title),
@@ -622,6 +628,7 @@ internal class FolderTranslationCoordinator(
                 val pendingImages = resolvePendingImages(images, force)
                 if (pendingImages.isEmpty()) {
                     cacheFolderStatusAfterTranslation(folder, images, failed = false)
+                    ui.refreshFolders()
 
                     taskProgress.complete(
                         appContext.getString(R.string.translation_keepalive_title),
@@ -675,6 +682,10 @@ internal class FolderTranslationCoordinator(
                 )
                 failed = failed || fullExecution.hasFailures
 
+                scheduler.finalizeFolderProgress(folder, failed)
+                cacheFolderStatusAfterTranslation(folder, images, failed)
+                ui.refreshImages(folder)
+                ui.refreshFolders()
                 if (failed) {
                     taskProgress.fail(
                         appContext.getString(R.string.translation_keepalive_title),
@@ -690,11 +701,9 @@ internal class FolderTranslationCoordinator(
                     "Library",
                     "Full-page translation ${if (failed) "completed with failures" else "completed"}: ${folder.name}"
                 )
-                scheduler.finalizeFolderProgress(folder, failed)
-                cacheFolderStatusAfterTranslation(folder, images, failed)
-                ui.refreshImages(folder)
             } catch (e: LlmRequestException) {
                 cacheFolderStatusAfterTranslation(folder, images, failed = true)
+                ui.refreshFolders()
                 AppLogger.log("Library", "Full-page translation aborted", e)
                 ui.showApiError(e.errorCode.value, e.responseBody)
 
@@ -709,6 +718,7 @@ internal class FolderTranslationCoordinator(
                     AppLogger.log("Library", "Full-page translation canceled: ${folder.name}")
 
                     ui.showToast(R.string.translation_canceled_resumable)
+                    ui.refreshFolders()
                     taskProgress.cancel(
                         appContext.getString(R.string.translation_keepalive_title),
                         appContext.getString(R.string.translation_canceled)
@@ -721,6 +731,7 @@ internal class FolderTranslationCoordinator(
                 AppLogger.log("Library", "Full-page translation crashed: ${folder.name}", e)
                 failed = true
                 cacheFolderStatusAfterTranslation(folder, images, failed = true)
+                ui.refreshFolders()
 
                 taskProgress.fail(
                     appContext.getString(R.string.translation_keepalive_title),

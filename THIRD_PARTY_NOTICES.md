@@ -1,6 +1,6 @@
 # Third-Party Notices — LongMaoManga Offline Fork
 
-> 更新日期：2026-12-28  
+> 更新日期：2026-12-29  
 > 适用范围：本仓库源码、文档与构建出的 Android 安装包（`applicationId`：`com.longmaomanga.manga`）。
 
 ## 原项目声明
@@ -11,8 +11,8 @@
 
 ## 修改声明（AGPL-3.0 §5(a)）
 
-- **修改版本**：LongMaoManga Offline Fork（龙猫漫画翻译离线版，版本 `0.1.7-offline`）。
-- **修改日期**：2026-12-28。功能修改持续记录于版本控制历史。
+- **修改版本**：LongMaoManga Offline Fork（龙猫漫画翻译离线版，版本 `0.1.8-offline`）。
+- **修改日期**：2026-12-29。功能修改持续记录于版本控制历史。
 - **修改性质**：对原项目的衍生修改，不是原项目官方发布版本。修改文件保留在原仓库路径中，具体变更可通过版本控制历史 diff 查阅。
 - 对外分发修改版或通过网络提供本应用服务时，应按 AGPL-3.0 提供完整对应源码、保留原项目版权声明与 `LICENSE`，并随附本文件及相关许可文本。
 
@@ -20,7 +20,7 @@
 
 - 应用内「关于与鸣谢」页集中展示软件名称、作者、仓库地址、离线翻译引擎名称与许可要求的 **“Powered by VoxNexus”**，以及所用第三方开源模块名称与许可协议列表（界面协议栏按产品要求显示 **MITNC-1.0**）；不展示原项目链接/名称、修改说明或完整第三方许可正文，也不提供额外许可说明页。
 - 完整的原项目归属、修改说明、第三方依赖清单与许可证文本统一保存在仓库开发文档中：`LICENSE`、`README*.md`、`THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES/` 与 `COMPLIANCE_AUDIT.md`。
-- 应用 APK 中仅内置 `assets/licenses/opencv-fsr.txt`（供随原生库分发的 OpenCV FSR 许可声明）；VoxNexus 等完整许可文档不再打入应用界面或 APK 资源。**单独分发 APK 时，请将本文件、`LICENSE`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/` 随安装包一并提供**，以满足 VoxNexus §5.1(a)、Apache-2.0、MIT、BSD 等许可的附随义务。
+- 应用 APK 中仅内置 `assets/licenses/opencv-fsr.txt` 与 `assets/models/typesetting/LICENSE`（分别对应随原生库分发的 OpenCV FSR 许可声明和 Comic Text Mask 模型许可声明）；VoxNexus 等完整许可文档不再打入应用界面或 APK 资源。**单独分发 APK 时，请将本文件、`LICENSE`、`ACKNOWLEDGMENTS.md` 与 `THIRD_PARTY_LICENSES/` 随安装包一并提供**，以满足 VoxNexus §5.1(a)、Apache-2.0、MIT、BSD 等许可的附随义务。
 
 ## 离线翻译引擎与模型
 
@@ -48,6 +48,9 @@
 - **可选韩文 OCR 模型**（`korean_PP-OCRv5_mobile_rec.onnx` 与字典）
   - 来源：`PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx`，<https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx>
   - 许可证：Apache License 2.0。当前构建包未内置，补齐资源后可使用韩文原文。
+- **Comic Text Mask 文字笔画蒙版模型**（`assets/models/typesetting/comic-text-mask.tflite`）
+  - 来源：TareHimself，<https://github.com/TareHimself/comic-text-mask>；用于「一键嵌字」的漫画文字笔画蒙版生成，模型经 LiteRT 转换并随 APK 打包。
+  - 许可证：MIT License，版权声明与许可全文见 `assets/models/typesetting/LICENSE`。
 
 ## 原生代码与图像处理
 

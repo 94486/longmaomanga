@@ -41,6 +41,7 @@ object OfflineEngineSelfCheck {
     private const val DETECTION_MODEL = "models/detection/mixed-dual-s-e5_float16.tflite"
     private const val OCR_DET_MODEL = "models/detection/ppocrv6_small_det_640_fp32.tflite"
     private const val OCR_CHARS = "models/ocr/characters.json"
+    private const val TYPESETTING_MODEL = "models/typesetting/comic-text-mask.tflite"
     private val OCR_REC_MODELS = listOf(320, 640, 960).map { "models/ocr/ppocrv6_small_rec_${it}_fp32.tflite" }
 
     private val REQUIRED_NATIVE_LIBS = listOf(
@@ -49,7 +50,8 @@ object OfflineEngineSelfCheck {
         "libggml.so",
         "libggml-base.so",
         "libc++_shared.so",
-        "libopencv_java4.so"
+        "libopencv_java4.so",
+        "libtypeset_fsr.so"
     )
     private const val GGML_CPU_PREFIX = "libggml-cpu-android"
 
@@ -68,7 +70,8 @@ object OfflineEngineSelfCheck {
             val libDir = File(app.applicationInfo.nativeLibraryDir ?: "")
             libDir.isDirectory &&
                 REQUIRED_NATIVE_LIBS.all { File(libDir, it).isFile } &&
-                libDir.listFiles()?.any { it.isFile && it.name.startsWith(GGML_CPU_PREFIX) } == true
+                libDir.listFiles()?.any { it.isFile && it.name.startsWith(GGML_CPU_PREFIX) } == true &&
+                hasAsset(TYPESETTING_MODEL)
         }.getOrDefault(false)
 
         val report = EngineCheckReport(

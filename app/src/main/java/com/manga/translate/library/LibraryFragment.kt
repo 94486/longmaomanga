@@ -127,7 +127,8 @@ class LibraryFragment : Fragment() {
         set(value) = pageViewModel.setFilter(value)
     private var pendingFloatingTranslateLanguage: TranslationLanguage? = null
     private var activeTaskFolders: List<File> = emptyList()
-    private var translationTaskWasActive: Boolean = false
+    private var lastRefreshedTaskId: String? = null
+    private var pendingLibraryScrollToTop: Boolean = false
     private val modelErrorController by lazy(LazyThreadSafetyMode.NONE) {
         ModelErrorDialogController(this, dialogs)
     }
@@ -620,7 +621,15 @@ class LibraryFragment : Fragment() {
                         val previous = rendered
                         rendered = state
                         if (previous == null || previous.folders !== state.folders || previous.filter != state.filter) {
-                            folderAdapter.submit(state.folders)
+                            folderAdapter.submit(state.folders) {
+                                if (pendingLibraryScrollToTop && pageViewModel.state.value.folder == null) {
+                                    pendingLibraryScrollToTop = false
+                                    _binding?.let { binding ->
+                                        binding.folderList.scrollToPosition(0)
+                                        binding.libraryScroll.scrollTo(0, 0)
+                                    }
+                                }
+                            }
                             binding.libraryEmptyText.setText(if (state.filter == null) R.string.folder_empty else R.string.folder_filter_empty)
                             binding.libraryEmpty.isVisible = state.folders.isEmpty()
                             updateActiveFolderFilter()
@@ -658,18 +667,26 @@ class LibraryFragment : Fragment() {
                 }
                 launch {
                     GlobalTaskProgressStore.state.collect { progress ->
-                        val active = progress.running && progress.translationTask && !progress.terminal
-                        if (active && !translationTaskWasActive) {
+                        val active = progress.running && progress.translationTask
+                        if (active && activeTaskFolders.isEmpty()) {
                             activeTaskFolders = TranslationTaskPersistence(requireContext().applicationContext)
                                 .load()?.tasks?.map { File(it.folderPath) }?.distinct().orEmpty()
                         }
-                        val finished = translationTaskWasActive && !active
-                        translationTaskWasActive = active
-                        refreshResumeTaskCard()
-                        if (finished && activeTaskFolders.isNotEmpty()) {
-                            pageViewModel.refreshFolderStatuses(activeTaskFolders)
+                        // Wait for release (running=false) instead of the terminal snapshot:
+                        // the coordinator writes the folder status cache after publishing terminal.
+                        val finished = progress.translationTask && progress.terminal && !progress.running
+                        val taskId = progress.taskId
+                        if (finished && taskId != null && taskId != lastRefreshedTaskId) {
+                            lastRefreshedTaskId = taskId
+                            val folders = activeTaskFolders
                             activeTaskFolders = emptyList()
+                            if (folders.isNotEmpty()) {
+                                pageViewModel.refreshFolderStatuses(folders)
+                            } else {
+                                pageViewModel.loadFolders()
+                            }
                         }
+                        refreshResumeTaskCard()
                     }
                 }
             }
@@ -1418,7 +1435,12 @@ class LibraryFragment : Fragment() {
             riskAlreadyAccepted = riskAlreadyAccepted,
             onConfirmMemoryRisk = ::awaitImportMemoryWarning,
             onShowFolderList = {
-                if (targetCollection == null) showFolderList() else showFolderDetail(targetCollection)
+                if (targetCollection == null) {
+                    pendingLibraryScrollToTop = true
+                    showFolderList()
+                } else {
+                    showFolderDetail(targetCollection)
+                }
             },
             targetCollection = targetCollection,
             onImportFinished = onImportFinished
